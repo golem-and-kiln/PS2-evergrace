@@ -841,7 +841,7 @@ PackedLookup_FindFirstActive = 0x0014DC70; // type:func
 RangeRule_CheckValue = 0x001A96E0; // type:func
 Font_DecodeNextGlyph = 0x00193600; // type:func
 
-// game: eg_band_10_w1
+// game: boot/vif1_chain_buffer
 EgBoot_ResetSlotTables = 0x00103960; // type:func
 EgBoot_IsVifModeEnabled = 0x0010B2C0; // type:func
 EgBoot_WriteGroupTag = 0x001020A0; // type:func
@@ -877,7 +877,7 @@ g_egboot_scratch_bank_ptr_1 = 0x0032B3C4; // type:data
 g_egboot_scratch_bank_ptr_2 = 0x0032B3C8; // type:data
 g_egboot_scratch_bank_ptr_3 = 0x0032B3CC; // type:data
 
-// game: eg_band_10_w2
+// game: boot/gs_write_gif
 EgBoot_SetGsPabe = 0x001023E8; // type:func
 EgBoot_SetGsFogColor = 0x001024B8; // type:func
 EgBoot_WriteGsRegSplit = 0x00102778; // type:func
@@ -902,7 +902,7 @@ g_egboot_static_nodes_220 = 0x001E8890; // type:data
 g_egboot_root_scene_node = 0x001F7E80; // type:data
 g_egboot_scene_dirty_flag = 0x0032B404; // type:data
 
-// game: eg_band_10_w3
+// game: boot/target_cull_flag
 EgBoot_UpdateSceneNodeVisibility = 0x00101C28; // type:func
 EgBoot_BuildVif1DefaultPacket = 0x00106FF0; // type:func
 g_egboot_visibility_mode = 0x0032B3F8; // type:data
@@ -917,7 +917,7 @@ g_egboot_vif_init_block_e = 0x001E0C90; // type:data
 g_egboot_vif_init_block_f = 0x001E0CB0; // type:data
 g_egboot_vif_init_block_g = 0x001E0CA0; // type:data
 
-// game: eg_band_11_w1
+// game: core/overlay_gif_packet
 EgCore_BeginGifTexPacket = 0x0011AEB8; // type:func
 EgCore_ClearTransientTaskSlots = 0x00115EE0; // type:func
 EgCore_ClearAllTaskSlots = 0x00115F28; // type:func
@@ -941,7 +941,7 @@ g_egcore_overlay_locked = 0x0032B410; // type:data
 g_egcore_gif_cursor = 0x0032B4E8; // type:data
 g_egcore_attach_slots = 0x0179DA20; // type:data
 
-// game: eg_band_11_w2
+// game: core/quad_viewport_probe
 EgCore_InitProbeVolume = 0x00115590; // type:func
 EgCore_SelectModelAnimClip = 0x0011FDD8; // type:func
 EgCore_UpdateActorAttachStatus = 0x00118B78; // type:func
@@ -955,10 +955,10 @@ g_egcore_display_env_flag = 0x0032B3B4; // type:data
 g_egcore_draw_pool_cursor = 0x0032B3EC; // type:data
 g_egcore_draw_slice_cursor = 0x0032B3F0; // type:data
 
-// game: eg_band_11_w3
+// game: core/uv_shift_packed
 EgCore_ScrollModelUvCoords = 0x0011F8A8; // type:func
 
-// game: eg_band_12_w1
+// game: field/packet_entity_offset
 EgField_TagNodeChains = 0x00120A38; // type:func
 EgField_IsEntityAnimSynced = 0x00120A00; // type:func
 EgField_ResetAreaFlags = 0x0012A0D8; // type:func
@@ -979,7 +979,7 @@ g_egfield_spawn_pos = 0x001F7BC0; // type:data
 g_egfield_spawn_slots_a = 0x001E5718; // type:data
 g_egfield_spawn_slots_b = 0x001E55D8; // type:data
 
-// game: eg_band_12_w2
+// game: field/setup_spawn_slots
 EgField_ScaleMeshToScratchpad = 0x00122EA8; // type:func
 EgField_UpdateFallDamage = 0x00123B30; // type:func
 EgField_ApplyRootMotion = 0x001264A8; // type:func
@@ -1013,7 +1013,7 @@ g_egfield_spawn_slots_g = 0x001E55B0; // type:data
 g_egfield_spawn_slots_h = 0x001E57B8; // type:data
 g_egfield_spawn_slots_i = 0x001E5600; // type:data
 
-// game: eg_band_12_w3
+// game: field/push_impulses_player
 EgField_UpdateSkyMatrices = 0x0012B930; // type:func
 EgField_ApplyPushImpulses = 0x0012CAD8; // type:func
 EgField_ApplyPushImpulsesWithState = 0x0012FD78; // type:func
@@ -1037,7 +1037,7 @@ g_egfield_fall_slope_scale = 0x0032A648; // type:data
 g_egfield_equip_slots = 0x001F8400; // type:data
 g_egfield_player_rigs = 0x001F8140; // type:data
 
-// game: eg_band_13_w1
+// game: equip/motion_primary_crest
 EgEquip_UpdateEntityVisualScale = 0x0013F1B8; // type:func
 EgEquip_CheckPrimaryMotionBounds = 0x0013A040; // type:func
 EgEquip_SetEntityRecordFlags = 0x0013EBE0; // type:func
@@ -1058,7 +1058,7 @@ g_egequip_speed_multiplier = 0x0032AA08; // type:data
 g_egequip_scale_step = 0x0032AA6C; // type:data
 g_egequip_active_count = 0x0032BE3C; // type:data
 
-// game: eg_band_13_w2
+// game: equip/motion_compute_target
 EgEquip_CheckActionRangeAndAnim = 0x00139808; // type:func
 EgEquip_UpdateLockedTarget = 0x00138030; // type:func
 EgEquip_ComputeEvadePoint = 0x00139708; // type:func
@@ -1081,7 +1081,7 @@ g_egequip_default_state_id = 0x0032B3D0; // type:data
 g_egequip_locked_target_id = 0x0032B418; // type:data
 g_egequip_alert_entry_count = 0x0032BCE8; // type:data
 
-// game: eg_band_13_w3
+// game: equip/action_state_root
 EgEquip_ApplyActionRootMotionAndAdvance = 0x0013BAD0; // type:func
 EgEquip_IsPlayerInCylinderRange = 0x001375F0; // type:func
 EgEquip_UpdateSpawnMaterializeEffect = 0x0013C770; // type:func
@@ -1100,7 +1100,7 @@ g_egequip_init_flag = 0x0032B504; // type:data
 g_egequip_reward_table = 0x0032B518; // type:data
 g_egequip_work_buffers = 0x0179E138; // type:data
 
-// game: eg_band_14_w1
+// game: actor/calc_weight_idle
 EgActor_FindSlotResult = 0x0014DD00; // type:func
 EgActor_HasActiveTargetId = 0x0014E398; // type:func
 EgActor_FindNearbyWorldObject = 0x00149960; // type:func
@@ -1142,7 +1142,7 @@ g_egactor_aggro_scale_b = 0x0032AB48; // type:data
 g_egactor_aggro_high_bias_b = 0x0032AB4C; // type:data
 g_egactor_aggro_low_bias_b = 0x0032AB50; // type:data
 
-// game: eg_band_14_w2
+// game: actor/motion_calc_weight
 EgActor_ResetSlotTables = 0x0014F4D0; // type:func
 EgActor_StepChaseMotion = 0x0014B5A0; // type:func
 EgActor_StepPatrolMotion = 0x00146BB0; // type:func
@@ -1191,7 +1191,7 @@ g_egactor_facing_far_bias = 0x0032AEE0; // type:data
 g_egactor_facing_near_divisor = 0x0032AEE4; // type:data
 g_egactor_facing_near_bias = 0x0032AEE8; // type:data
 
-// game: eg_band_14_w3
+// game: actor/attack_motion_weight
 EgActor_SelectFlankAngle = 0x00145B98; // type:func
 EgActor_UpdateWarpScaleAndPos = 0x001435E8; // type:func
 EgActor_CalcAttackWeightA = 0x0014BBD0; // type:func
@@ -1229,7 +1229,7 @@ g_egactor_leap_yaw_scale = 0x0032AD74; // type:data
 g_egactor_leap_yaw_offset = 0x0032AD78; // type:data
 g_egactor_melee_turn_scale = 0x0032AF8C; // type:data
 
-// game: eg_band_15_w1
+// game: script/slot_state_tag
 EgScript_InitOverlayState = 0x00153DA0; // type:func
 EgScript_AllocSlotTag = 0x00151F98; // type:func
 EgScript_ResetCombatEffectSlots = 0x001534B0; // type:func
@@ -1246,13 +1246,13 @@ g_egscript_gs_upload_pending = 0x0032B53C; // type:data
 g_egscript_render_buffer_config = 0x001F5CB0; // type:data
 g_egscript_render_slot_pool = 0x0032B718; // type:data
 
-// game: eg_band_15_w2
+// game: script/select_slot_upload
 EgScript_SelectRenderSlot = 0x00153200; // type:func
 EgScript_UploadVramTextures = 0x00151A68; // type:func
 g_egscript_render_bank = 0x001F5CC8; // type:data
 g_egscript_vram_texture_handles = 0x001F69C8; // type:data
 
-// game: eg_band_15_w3
+// game: script/effect_slots_upload
 EgScript_UpdateCombatEffectSlots = 0x001532C8; // type:func
 EgScript_UploadSceneVramResources = 0x00151B78; // type:func
 g_egscript_wind_pos_scale = 0x0032B038; // type:data
@@ -1277,7 +1277,7 @@ g_egscript_render_ctx_b = 0x001E09B0; // type:data
 g_egscript_render_ctx_c = 0x001E09F0; // type:data
 g_egscript_vram_extra_texture_handle = 0x001F69E0; // type:data
 
-// game: eg_band_16_w1
+// game: combat/effect_task_cancel
 EgCombat_InitFadeTask = 0x00165FB0; // type:func
 EgCombat_DispatchUnitEvent = 0x0016F0E0; // type:func
 EgCombat_UpdateScreenMetrics = 0x0016ECF0; // type:func
@@ -1299,7 +1299,7 @@ g_egcombat_slot_pool = 0x0032BE48; // type:data
 g_egcombat_queue_banks = 0x001FA480; // type:data
 g_egcombat_queue_offsets = 0x001FA3D0; // type:data
 
-// game: eg_band_16_w2
+// game: combat/prompt_slot_queue
 EgCombat_SwapQueueBankPair = 0x0016EE18; // type:func
 EgCombat_AllocAltRenderSlot = 0x0016D428; // type:func
 EgCombat_AllocRenderSlot = 0x0016D310; // type:func
@@ -1324,7 +1324,7 @@ g_egcombat_dialog_subtitle = 0x001F78A8; // type:data
 g_egcombat_menu_labels = 0x001F7B90; // type:data
 g_egcombat_font_char_width = 0x0032B6E8; // type:data
 
-// game: eg_band_16_w3
+// game: combat/loop_wrap_body
 EgCombat_StepAndWrapBodyVec = 0x00166288; // type:func
 EgCombat_RunTitleOverlayLoop = 0x00163770; // type:func
 EgCombat_RunCameraPreviewLoop = 0x00161AE8; // type:func
@@ -1350,7 +1350,7 @@ g_egcombat_display_mode = 0x001F8302; // type:data
 g_egcombat_prev_menu_state = 0x0032B520; // type:data
 g_egcombat_submenu = 0x001F7190; // type:data
 
-// game: eg_band_17_w1
+// game: menu/slot_task_alloc
 EgMenu_ResetRenderSlot = 0x001783E8; // type:func
 EgMenu_ClearDrawPackets = 0x001703F8; // type:func
 EgMenu_LagrangeInterpolate = 0x00179AF8; // type:func
@@ -1364,7 +1364,7 @@ g_egmenu_tasks = 0x00237930; // type:data
 g_egmenu_render_slots = 0x00280090; // type:data
 g_egmenu_free_slot_count = 0x0032B720; // type:data
 
-// game: eg_band_17_w2
+// game: menu/spawn_task_draw
 EgMenu_UpdateAllTasks = 0x00178278; // type:func
 EgMenu_SpawnDefaultTask = 0x001760F8; // type:func
 EgMenu_SpawnChildTask = 0x001751A8; // type:func
@@ -1375,7 +1375,7 @@ g_egmenu_task_entities = 0x001FD910; // type:data
 g_egmenu_callback_table = 0x002EBDD0; // type:data
 g_egmenu_default_task_cb = 0x002EBDFC; // type:data
 
-// game: eg_band_17_w3
+// game: menu/draw_packet_asset
 EgMenu_InitAssetTables = 0x001719F8; // type:func
 EgMenu_ResetAllState = 0x001717D0; // type:func
 EgMenu_ProcessDrawPacketStage2 = 0x00170560; // type:func
@@ -1395,7 +1395,7 @@ g_egmenu_work_buffers = 0x002AA2F0; // type:data
 g_egmenu_alt_sub_entities = 0x001F9530; // type:data
 g_egmenu_effect_task_cb = 0x002EBE34; // type:data
 
-// game: eg_band_18_w1
+// game: render/stream_read_packet
 EgRender_ResetSlotPool = 0x0018A698; // type:func
 EgRender_BeginStreamReader = 0x0018D358; // type:func
 EgRender_ReadStreamWord = 0x0018DBD8; // type:func
@@ -1420,7 +1420,7 @@ g_egrender_command_slots = 0x0030D9F0; // type:data
 g_egrender_command_queue_head = 0x0032B734; // type:data
 g_egrender_command_queue_tail = 0x0032BE50; // type:data
 
-// game: eg_band_18_w2
+// game: render/node_slot_effect
 EgRender_RunScriptSlot = 0x0018DA78; // type:func
 EgRender_ApplyFadeNode = 0x0018F908; // type:func
 EgRender_DispatchScriptNode = 0x0018DCD0; // type:func
@@ -1451,7 +1451,7 @@ g_egrender_input_trigger = 0x0031A30E; // type:data
 g_egrender_effect_update_table = 0x0030C6A0; // type:data
 g_egrender_layer_handles = 0x01B18A80; // type:data
 
-// game: eg_band_18_w3
+// game: render/node_motion_alloc
 EgRender_AllocScriptSlot = 0x0018DED8; // type:func
 EgRender_FindNthNearestActor = 0x0018A0B8; // type:func
 EgRender_UpdateTargetMotionNode = 0x0018F0B8; // type:func
@@ -1471,7 +1471,7 @@ g_egrender_rot_scale = 0x0032B210; // type:data
 g_egrender_anim_channels = 0x00317838; // type:data
 g_egrender_camera_scale = 0x0032B228; // type:data
 
-// game: eg_band_19_w1
+// game: anim/cmd_camera_offset
 EgAnim_SetFrameLimit = 0x00191CF0; // type:func
 EgAnim_LookupMappingId = 0x00193498; // type:func
 EgAnim_ApplyDefaultOverlayStyle = 0x00194168; // type:func
@@ -1492,7 +1492,7 @@ g_eganim_play_mode = 0x0032BC90; // type:data
 g_eganim_event_mask = 0x001F714E; // type:data
 g_eganim_shared_scalar = 0x0032B388; // type:data
 
-// game: eg_band_19_w2
+// game: anim/cmd_hud_layout
 EgAnim_LayoutHudMenuGrid = 0x0019CA50; // type:func
 EgAnim_CmdLoadPrimaryVec3 = 0x001908C0; // type:func
 EgAnim_CmdLoadSecondaryVec3 = 0x00190918; // type:func
@@ -1512,7 +1512,7 @@ g_eganim_scene_slot = 0x0032B514; // type:data
 g_eganim_default_area = 0x0032B51C; // type:data
 g_eganim_effect_descriptor = 0x01B68AC0; // type:data
 
-// game: eg_band_19_w3
+// game: anim/pad_buffered_draw
 EgAnim_ClearGsTextureMemory = 0x00193D10; // type:func
 EgAnim_RunMenuConfirmLoop = 0x00196838; // type:func
 EgAnim_FlushDoubleBufferedDraw = 0x00193ED0; // type:func
@@ -1544,7 +1544,7 @@ g_eganim_box_template_a = 0x00318BD0; // type:data
 g_eganim_box_template_b = 0x00318BB0; // type:data
 g_eganim_box_template_c = 0x00318BF0; // type:data
 
-// game: eg_band_1a_w1
+// game: world/fade_flag_channel
 EgWorld_StepFloatTowards = 0x001AF378; // type:func
 EgWorld_StartFadeOut = 0x001A20F8; // type:func
 EgWorld_EnqueuePendingEntry = 0x001A9C08; // type:func
@@ -1579,7 +1579,7 @@ g_egworld_slot_value_12 = 0x0032BD28; // type:data
 g_egworld_slot_value_13 = 0x0032BD2C; // type:data
 g_egworld_record_pool = 0x0032BE98; // type:data
 
-// game: eg_band_1a_w2
+// game: world/task_finish_group
 EgWorld_AllocChannelSlot = 0x001A7F98; // type:func
 EgWorld_AdjustFadeBanks = 0x001A3108; // type:func
 EgWorld_FinishWindowTaskA = 0x001A3918; // type:func
@@ -1599,7 +1599,7 @@ g_egworld_channel_next = 0x0031A2E4; // type:data
 g_egworld_cd_archives = 0x0031AB80; // type:data
 g_egworld_cdrom_format = 0x00327658; // type:data
 
-// game: eg_band_1a_w3
+// game: world/vec3_towards_remapped
 EgWorld_ApplyRemappedTables = 0x001AA798; // type:func
 EgWorld_WrapMoverPosition = 0x001A1EB8; // type:func
 EgWorld_StepVec3Towards = 0x001AF740; // type:func
@@ -1634,7 +1634,7 @@ g_egworld_mapped_table_c = 0x01C81D30; // type:data
 g_egworld_mc_port_info = 0x01C81E40; // type:data
 g_egworld_save_buffer = 0x01C821C0; // type:data
 
-// game: eg_band_1b_w1
+// game: util/channel_start_trigger
 EgUtil_WrapAngle = 0x001B02F8; // type:func
 EgUtil_NextCounter = 0x001B0610; // type:func
 EgUtil_SetChannelMode = 0x001B54E0; // type:func
@@ -1659,7 +1659,7 @@ g_egutil_channel_slots = 0x01C84D00; // type:data
 g_egutil_channel_subblocks = 0x01C84E00; // type:data
 g_egutil_card_state = 0x01CC6EC0; // type:data
 
-// game: eg_band_1b_w2
+// game: util/queue_card_op
 EgUtil_QueueCardOpB = 0x001BBC80; // type:func
 EgUtil_QueueCardOpD = 0x001BBCD0; // type:func
 EgUtil_QueueCardProbe = 0x001BBBD0; // type:func
@@ -1681,7 +1681,7 @@ g_egutil_spr_dma_tags = 0x01CCBD00; // type:data
 g_egutil_font_ctx = 0x01C85BC0; // type:data
 g_egutil_font_gif_packet = 0x01C85B60; // type:data
 
-// game: eg_band_1b_w3
+// game: util/card_info_poll
 EgUtil_CheckCardInfo = 0x001BBE68; // type:func
 EgUtil_PollCdStream = 0x001B0790; // type:func
 EgUtil_LoadFontTexture = 0x001B5C50; // type:func
@@ -1695,7 +1695,7 @@ g_egutil_font_clut_data = 0x0031B6C0; // type:data
 g_egutil_sif_dma_entry = 0x01CC6E20; // type:data
 g_egutil_sif_xfer_ctrl = 0x01CC6E30; // type:data
 
-// game: eg_band_10_w4
+// game: boot/node_shadow_matrix
 EgBoot_SendVif1Packet = 0x00101FB0; // type:func
 EgBoot_SyncAndSwapDisplayBuffers = 0x00103560; // type:func
 EgBoot_SyncAndSwapDisplayBuffersNoFlush = 0x00103710; // type:func
@@ -1722,7 +1722,7 @@ g_egboot_shadow_pitch_b = 0x0032A558; // type:data
 g_egboot_shadow_pitch_c = 0x0032A55C; // type:data
 g_egboot_shadow_offset_vec = 0x00323380; // type:data
 
-// game: eg_band_10_w5
+// game: boot/submit_node_cull
 EgBoot_UpdateViewScreenMatrices = 0x00101108; // type:func
 EgBoot_RunLoadOrExitMenu = 0x001012D0; // type:func
 EgBoot_RunMemoryCardBootCheck = 0x00101650; // type:func
@@ -1761,7 +1761,7 @@ g_egboot_diag_fmt_4 = 0x00323208; // type:data
 g_egboot_boot_status_arg = 0x0032B3E4; // type:data
 g_egboot_tex_data_ptr = 0x001F69D4; // type:data
 
-// game: eg_band_11_w4
+// game: core/target_region_entity
 EgCore_ClearRenderTargetRegion = 0x00111A68; // type:func
 EgCore_BuildEntityTransformMatrix = 0x00111D80; // type:func
 EgCore_UpdateCompassStripQuads = 0x0011D6B0; // type:func
@@ -1772,11 +1772,11 @@ g_egcore_hud_strip_quads = 0x0032B4EC; // type:data
 g_egcore_compass_orbit_radius = 0x0032A5A4; // type:data
 g_egcore_compass_height_scale = 0x001F5A10; // type:data
 
-// game: eg_band_11_w5
+// game: core/entity_mesh_bounds
 EgCore_CheckEntityMeshBounds = 0x001152D0; // type:func
 g_egcore_probe_init_diff = 0x003233E0; // type:data
 
-// game: eg_band_12_w4
+// game: field/state_dialog_turn
 EgField_BuildActorSpatialGrid = 0x001229B0; // type:func
 EgField_UpdateDialogFade = 0x00126348; // type:func
 EgField_TriggerEquipSkillMarker = 0x00126B20; // type:func
@@ -1801,7 +1801,7 @@ g_egfield_talk_turn_max_step = 0x0032A750; // type:data
 g_egfield_dialog_flag = 0x0032B40C; // type:data
 g_egfield_grid_max_y = 0x0032B450; // type:data
 
-// game: eg_band_12_w5
+// game: field/state_positive_mod16000
 EgField_InitActorSkeleton = 0x00120FB0; // type:func
 EgField_InitClothWork = 0x00121288; // type:func
 EgField_UploadTexClut = 0x00122010; // type:func
@@ -1841,7 +1841,7 @@ g_egfield_push_radius_z = 0x0032BE20; // type:data
 g_egfield_push_radius_sq = 0x0032BE24; // type:data
 g_egfield_gs_load_image = 0x0179DDE0; // type:data
 
-// game: eg_band_13_w4
+// game: equip/action_pattern_table
 EgEquip_CheckActorInteraction = 0x00137780; // type:func
 EgEquip_EvaluateAttackHit = 0x00137DF8; // type:func
 EgEquip_ApplyDamageAndEffects = 0x00137AD0; // type:func
@@ -1863,7 +1863,7 @@ g_egequip_chase_detect_scale = 0x0032AA50; // type:data
 g_egequip_action_handlers_a = 0x001ECC90; // type:data
 g_egequip_action_handlers_b = 0x001ECCD0; // type:data
 
-// game: eg_band_13_w5
+// game: equip/actors_target_attack
 EgEquip_StepAttackChargeAction = 0x0013C388; // type:func
 EgEquip_InitTargetActorsFrameState = 0x00136C20; // type:func
 EgEquip_UpdateTargetActors = 0x001371F8; // type:func
@@ -1878,7 +1878,7 @@ g_egequip_env_surface_attr = 0x001F5A20; // type:data
 g_egequip_floor_sentinel_y = 0x0032A894; // type:data
 g_egequip_ceil_default_y = 0x0032A898; // type:data
 
-// game: eg_band_14_w4
+// game: actor/attack_calc_weight
 EgActor_UpdateStrafeMotion = 0x00146A30; // type:func
 EgActor_UpdateWarpBehindPlayer = 0x0014ACB8; // type:func
 EgActor_UpdateHoverFlight = 0x00142190; // type:func
@@ -1943,7 +1943,7 @@ g_egactor_approach_dist_limit = 0x0032AFAC; // type:data
 g_egactor_approach_far_bias = 0x0032AFB0; // type:data
 g_egactor_approach_near_bias = 0x0032AFB4; // type:data
 
-// game: eg_band_14_w5
+// game: actor/calc_weight_entity
 EgActor_UpdateTeleportFadeSequence = 0x0014A380; // type:func
 EgActor_CalcPartnerComboWeightA = 0x001479D8; // type:func
 EgActor_CalcPartnerComboWeightB = 0x0014AE38; // type:func
@@ -2022,12 +2022,12 @@ g_egactor_charged_partner_dist_limit = 0x0032B004; // type:data
 g_egactor_charged_partner_far_bias = 0x0032B008; // type:data
 g_egactor_charged_partner_near_bias = 0x0032B00C; // type:data
 
-// game: eg_band_15_w5
+// game: script/rebuild_slot_list
 EgScript_RebuildEquipSlotList = 0x0015D550; // type:func
 g_egscript_selected_categories = 0x001E2E23; // type:data
 g_egscript_inventory_blocks = 0x001F1250; // type:data
 
-// game: eg_band_16_w4
+// game: combat/node_alloc_pass
 EgCombat_CollectVisibleRenderTargets = 0x00165D38; // type:func
 EgCombat_AllocStagePassNode = 0x00167398; // type:func
 EgCombat_AllocBatchPassNode = 0x00167D60; // type:func
@@ -2057,7 +2057,7 @@ g_egcombat_pad_input = 0xD0031A300; // type:data
 g_egcombat_menu_voice_handle = 0xD00319598; // type:data
 g_egcombat_menu_voice_table = 0xD00319590; // type:data
 
-// game: eg_band_16_w5
+// game: combat/action_timeline_dialog
 EgCombat_HandleDialogInput = 0x0016B360; // type:func
 EgCombat_UpdateAndDrawTextBox = 0x00162A20; // type:func
 EgCombat_FlushPendingVoiceSlots = 0x0016EF98; // type:func
@@ -2086,7 +2086,7 @@ g_egcombat_window_style_mid = 0xD001F7880; // type:data
 g_egcombat_window_style_main = 0xD001F78A0; // type:data
 g_egcombat_voice_3d_disabled = 0xD0032B730; // type:data
 
-// game: eg_band_17_w5
+// game: menu/effect_spawn_burst
 EgMenu_SpawnBurstEffect = 0x001748C0; // type:func
 EgMenu_UpdateTrailEffect = 0x00179298; // type:func
 EgMenu_UpdateScaleEffect = 0x00177310; // type:func
@@ -2104,7 +2104,7 @@ g_egmenu_fx_target_pos = 0x002AA2E0; // type:data
 g_egmenu_fx_anchored_callback = 0x002EBDE4; // type:data
 g_egmenu_fx_subtype_callback = 0x002EBE14; // type:data
 
-// game: eg_band_18_w4
+// game: render/node_channel_flag
 EgRender_PollAnimChannelStop = 0x0018ED50; // type:func
 EgRender_UpdateMaskFlagNode = 0x0018FBB8; // type:func
 EgRender_CompareTargetFacing = 0x0018FDE0; // type:func
@@ -2115,11 +2115,11 @@ EgRender_TeleportTargetNode = 0x0018E588; // type:func
 EgRender_StepDynamicStaticYaw = 0x0018F640; // type:func
 EgRender_StepDynamicStaticYawAnim = 0x0018F768; // type:func
 
-// game: eg_band_18_w5
+// game: render/motion_static_dynamic
 EgRender_StepDynamicStaticMotionAnim = 0x0018F348; // type:func
 EgRender_FindNthNearestStaticHost = 0x00189DC8; // type:func
 
-// game: eg_band_19_w4
+// game: anim/create_widget_cmd
 EgAnim_CreatePromptWidget = 0x0019E308; // type:func
 EgAnim_CreateListMenuWidget = 0x0019E5C0; // type:func
 EgAnim_InitListMenuSprites = 0x0019EA28; // type:func
@@ -2138,7 +2138,7 @@ g_eganim_tex_work_buf = 0x0032BE84; // type:data
 g_eganim_tex_slots = 0x0032BE80; // type:data
 g_eganim_fullscreen_sprite_desc = 0x00318800; // type:data
 
-// game: eg_band_19_w5
+// game: anim/hud_slot_overlay
 EgAnim_RenderHudSlotOverlay = 0x0019BCB0; // type:func
 EgAnim_InitEquipmentPreviewStats = 0x001941A0; // type:func
 EgAnim_DrawMenuWindowFrame = 0x001923F0; // type:func
@@ -2150,7 +2150,7 @@ g_eganim_zbuf_restore_b = 0x001E06C0; // type:data
 g_eganim_bg_tex_arena = 0x0032BE8C; // type:data
 g_eganim_bg_sprite_descs = 0x00318A90; // type:data
 
-// game: eg_band_1a_w4
+// game: world/clone_voice_bank
 EgWorld_CloneVoiceBankSlot = 0x001A92C8; // type:func
 EgWorld_StepWrappedAngle = 0x001AF4D0; // type:func
 EgWorld_CreateMenuArrowPairTask = 0x001A34E0; // type:func
@@ -2161,7 +2161,7 @@ g_egworld_angle_half_neg = 0x0032B2D8; // type:data
 g_egworld_angle_full_sub = 0x0032B2DC; // type:data
 g_egworld_angle_full_add = 0x0032B2E0; // type:data
 
-// game: eg_band_1a_w5
+// game: world/task_state_create
 EgWorld_InitSlotFocusTask = 0x001A48D0; // type:func
 EgWorld_StepMcPollState = 0x001AACB0; // type:func
 EgWorld_CreateItemPreviewTask = 0x001A3D48; // type:func
@@ -2176,7 +2176,7 @@ g_egworld_shop_tab_presets = 0x00319330; // type:data
 g_egworld_save_chunk_a_target = 0x0032B50C; // type:data
 g_egworld_save_chunk_b = 0x001F3FA8; // type:data
 
-// game: eg_band_1b_w4
+// game: util/mc_dir_search
 EgUtil_SearchCdFiles = 0x001B0900; // type:func
 EgUtil_StartSifTransfer = 0x001B67A8; // type:func
 EgUtil_GetFileAlignedSize = 0x001B8EC8; // type:func
@@ -2189,7 +2189,7 @@ g_egutil_cd_file_paths = 0x0031AE40; // type:data
 g_egutil_cd_files = 0x0031B3C0; // type:data
 g_egutil_mc_dir_entry = 0x01CC73C0; // type:data
 
-// game: eg_band_1b_w5
+// game: util/movie_frame_packet
 EgUtil_BuildMovieFramePacket = 0x001B3A68; // type:func
 EgUtil_InitMoviePlayer = 0x001B0E88; // type:func
 g_egutil_movie_mem = 0x01C84A40; // type:data
