@@ -1,0 +1,43 @@
+# splat starter configuration: Evergrace (SLUS_200.16)
+name: evergrace
+sha1: 614b9a5740868b40d980bdd7c2de4fdaf233500a
+options:
+  basename: evergrace
+  target_path: baserom/evergrace.rom
+  elf_path: build/evergrace.elf
+  base_path: ..
+  platform: ps2
+  compiler: EEGCC
+
+  gp_value: 0x00332470
+  ld_gp_expression: "0x00332470"
+
+  asm_path: asm
+  src_path: src
+  build_path: build
+  ld_script_path: build/splat.ld
+
+  symbol_addrs_path:
+    - config/symbol_addrs.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.txt
+
+  find_file_boundaries: False
+  disassemble_all: True
+  disasm_unknown: True
+  create_c_files: False
+  use_gp_rel_macro_nonmatching: True
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  mips_abi_gpr: numeric
+  mips_abi_float_regs: numeric
+
+segments:
+  - name: main
+    type: code
+    start: 0x000000
+    vram: 0x00100000
+    bss_size: 0x19A31FF
+    subsegments:
+      - [0x000000, asm]
+  - [0x22BDE1]

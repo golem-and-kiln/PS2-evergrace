@@ -1,0 +1,444 @@
+{
+  "game": "Evergrace",
+  "elf": "SLUS_200.16",
+  "gp": "0x00332470",
+  "tu_scan": {
+    "total_studio_functions": 2016,
+    "total_tu_groups": 1153,
+    "multi_function_tu_groups": 32,
+    "functions_in_multi_groups": 895,
+    "largest_tu_group_size": 107,
+    "must_cut_boundaries": [
+      {
+        "after_func": "sub_001DB3B8",
+        "after_va": "0x001db3b8",
+        "before_func": "sub_001DCB90",
+        "before_va": "0x001dcb90",
+        "duplicate_string": "NaN"
+      },
+      {
+        "after_func": "sub_00116A80",
+        "after_va": "0x00116a80",
+        "before_func": "sub_0015DF80",
+        "before_va": "0x0015df80",
+        "duplicate_string": "(r)"
+      },
+      {
+        "after_func": "sub_0015E458",
+        "after_va": "0x0015e458",
+        "before_func": "sub_00163F20",
+        "before_va": "0x00163f20",
+        "duplicate_string": "(r)"
+      },
+      {
+        "after_func": "sub_0015C438",
+        "after_va": "0x0015c438",
+        "before_func": "sub_001ACE08",
+        "before_va": "0x001ace08",
+        "duplicate_string": "(d)%s"
+      },
+      {
+        "after_func": "sub_001609A8",
+        "after_va": "0x001609a8",
+        "before_func": "sub_001997D8",
+        "before_va": "0x001997d8",
+        "duplicate_string": "TEST"
+      },
+      {
+        "after_func": "sub_0019BAC0",
+        "after_va": "0x0019bac0",
+        "before_func": "sub_0019CED0",
+        "before_va": "0x0019ced0",
+        "duplicate_string": "%d\u00a1\u00bf%d"
+      }
+    ],
+    "top_multi_tu_groups": [
+      {
+        "start_va": "0x001b63b8",
+        "end_va": "0x001bc130",
+        "function_count": 107,
+        "first_func": "sub_001B63B8",
+        "last_func": "sub_001BC0D8",
+        "sample_reasons": [
+          "static 0x0032bedc (.sbss) shared by sub_001B63B8..sub_001B8F68",
+          "static 0x01cc0000 (.bss) shared by sub_001B63B8..sub_001BB7B8",
+          "static 0x0032bee4 (.sbss) shared by sub_001B9518..sub_001B9970",
+          "static 0x0032bee0 (.sbss) shared by sub_001B9688..sub_001B98D0"
+        ]
+      },
+      {
+        "start_va": "0x00163760",
+        "end_va": "0x0016ce80",
+        "function_count": 102,
+        "first_func": "sub_00163760",
+        "last_func": "sub_0016CC10",
+        "sample_reasons": [
+          "static 0x01b17380 (.bss) shared by sub_00163760..sub_00163F20",
+          "static 0x01b10000 (.bss) shared by sub_00163F20..sub_00167AB8",
+          "static 0x0032be48 (.sbss) shared by sub_001653E8..sub_0016CC10"
+        ]
+      },
+      {
+        "start_va": "0x001caa80",
+        "end_va": "0x001d4b60",
+        "function_count": 98,
+        "first_func": "sub_001CAA80",
+        "last_func": "sub_001D3FF8",
+        "sample_reasons": [
+          ".bss address order: 0x01ccbd00 used before 0x003efff0 finishes"
+        ]
+      },
+      {
+        "start_va": "0x001381a8",
+        "end_va": "0x0013ecf8",
+        "function_count": 87,
+        "first_func": "sub_001381A8",
+        "last_func": "sub_0013EC08",
+        "sample_reasons": [
+          "static 0x0032be3c (.sbss) shared by sub_001381A8..sub_0013EC08"
+        ]
+      },
+      {
+        "start_va": "0x0019dfa0",
+        "end_va": "0x001a7108",
+        "function_count": 80,
+        "first_func": "sub_0019DFA0",
+        "last_func": "sub_001A6E58",
+        "sample_reasons": [
+          "static 0x01c80ca0 (.bss) shared by sub_0019DFA0..sub_001A1728",
+          "static 0x0032be94 (.sbss) shared by sub_0019E5C0..sub_001A1728",
+          "static 0x00f40000 (.bss) shared by sub_0019ED78..sub_001A6560",
+          "static 0x0032be98 (.sbss) shared by sub_001A1A60..sub_001A2120"
+        ]
+      },
+      {
+        "start_va": "0x00116870",
+        "end_va": "0x00121da0",
+        "function_count": 65,
+        "first_func": "sub_00116870",
+        "last_func": "sub_00121778",
+        "sample_reasons": [
+          "static 0x0179da20 (.bss) shared by sub_00116870..sub_00119D20",
+          "static 0x0179d980 (.bss) shared by sub_00118CD0..sub_00119D20",
+          "static 0x0179dc20 (.bss) shared by sub_00118978..sub_0011D910",
+          "static 0x017a0020 (.bss) shared by sub_00118978..sub_00121778"
+        ]
+      },
+      {
+        "start_va": "0x001da880",
+        "end_va": "0x001e03e0",
+        "function_count": 55,
+        "first_func": "sub_001DA880",
+        "last_func": "sub_001E0378",
+        "sample_reasons": [
+          "static 0x0032bf30 (.sbss) shared by sub_001DA880..sub_001E0378"
+        ]
+      },
+      {
+        "start_va": "0x001aaef8",
+        "end_va": "0x001aed38",
+        "function_count": 51,
+        "first_func": "sub_001AAEF8",
+        "last_func": "sub_001AEC90",
+        "sample_reasons": [
+          "static 0x01c81e40 (.bss) shared by sub_001AAEF8..sub_001ACE08",
+          "static 0x0032beb4 (.sbss) shared by sub_001AAFF0..sub_001AB4B0",
+          "static 0x01c81e40 (.bss) shared by sub_001AAEF8..sub_001ACE08",
+          "static 0x01c821c0 (.bss) shared by sub_001AB5F8..sub_001AE9C0"
+        ]
+      },
+      {
+        "start_va": "0x0010e820",
+        "end_va": "0x00115008",
+        "function_count": 27,
+        "first_func": "sub_0010E820",
+        "last_func": "sub_001145F8",
+        "sample_reasons": [
+          "static 0x00ff0010 (.bss) shared by sub_0010E820..sub_001145F8"
+        ]
+      },
+      {
+        "start_va": "0x0018d190",
+        "end_va": "0x0018e0c0",
+        "function_count": 27,
+        "first_func": "sub_0018D190",
+        "last_func": "sub_0018E060",
+        "sample_reasons": [
+          "static 0x0032be50 (.sbss) shared by sub_0018D190..sub_0018E060"
+        ]
+      },
+      {
+        "start_va": "0x00195ed8",
+        "end_va": "0x0019b368",
+        "function_count": 22,
+        "first_func": "sub_00195ED8",
+        "last_func": "sub_001997D8",
+        "sample_reasons": [
+          "static 0x0032be74 (.sbss) shared by sub_00195ED8..sub_001997D8"
+        ]
+      },
+      {
+        "start_va": "0x001a7808",
+        "end_va": "0x001a96e0",
+        "function_count": 20,
+        "first_func": "sub_001A7808",
+        "last_func": "sub_001A9670",
+        "sample_reasons": [
+          "static 0x0032bea8 (.sbss) shared by sub_001A7808..sub_001A8DA0",
+          "static 0x0032beac (.sbss) shared by sub_001A8DA0..sub_001A9670"
+        ]
+      },
+      {
+        "start_va": "0x00103838",
+        "end_va": "0x001064c0",
+        "function_count": 18,
+        "first_func": "sub_00103838",
+        "last_func": "sub_00106160",
+        "sample_reasons": [
+          "static 0x0177d300 (.bss) shared by sub_00103838..sub_00103AB0",
+          "static 0x0177d380 (.bss) shared by sub_00103960..sub_00105BB8",
+          "static 0x0177d680 (.bss) shared by sub_00103960..sub_00106160"
+        ]
+      },
+      {
+        "start_va": "0x0016ce80",
+        "end_va": "0x0016f0e0",
+        "function_count": 18,
+        "first_func": "sub_0016CE80",
+        "last_func": "sub_0016EF98",
+        "sample_reasons": [
+          "static 0x0032be4c (.sbss) shared by sub_0016CE80..sub_0016D958",
+          "static 0x01b18630 (.bss) shared by sub_0016D528..sub_0016ECF0",
+          "static 0x01b18650 (.bss) shared by sub_0016CE80..sub_0016EF98"
+        ]
+      },
+      {
+        "start_va": "0x001d67d8",
+        "end_va": "0x001d8c20",
+        "function_count": 15,
+        "first_func": "sub_001D67D8",
+        "last_func": "sub_001D8AB8",
+        "sample_reasons": [
+          "static 0x01ccee00 (.bss) shared by sub_001D67D8..sub_001D8AB8"
+        ]
+      },
+      {
+        "start_va": "0x00160168",
+        "end_va": "0x001616c8",
+        "function_count": 14,
+        "first_func": "sub_00160168",
+        "last_func": "sub_001614E0",
+        "sample_reasons": [
+          ".rodata address order: 0x003255a0 used before 0x00325588 finishes"
+        ]
+      },
+      {
+        "start_va": "0x0019c018",
+        "end_va": "0x0019df80",
+        "function_count": 13,
+        "first_func": "sub_0019C018",
+        "last_func": "sub_0019DF50",
+        "sample_reasons": [
+          "static 0x0032be90 (.sbss) shared by sub_0019C018..sub_0019D818",
+          "static 0x0032be8c (.sbss) shared by sub_0019C140..sub_0019DF50"
+        ]
+      },
+      {
+        "start_va": "0x001b4b28",
+        "end_va": "0x001b63b8",
+        "function_count": 11,
+        "first_func": "sub_001B4B28",
+        "last_func": "sub_001B6110",
+        "sample_reasons": [
+          "static 0x01c84d00 (.bss) shared by sub_001B4B28..sub_001B55D0",
+          "static 0x01c85bc0 (.bss) shared by sub_001B55D0..sub_001B6110"
+        ]
+      },
+      {
+        "start_va": "0x001a7188",
+        "end_va": "0x001a7688",
+        "function_count": 10,
+        "first_func": "sub_001A7188",
+        "last_func": "sub_001A7650",
+        "sample_reasons": [
+          "static 0x0032bea0 (.sbss) shared by sub_001A7188..sub_001A7650",
+          "static 0x0032be9c (.sbss) shared by sub_001A71B8..sub_001A7650"
+        ]
+      },
+      {
+        "start_va": "0x001b09a8",
+        "end_va": "0x001b1210",
+        "function_count": 8,
+        "first_func": "sub_001B09A8",
+        "last_func": "sub_001B1170",
+        "sample_reasons": [
+          "static 0x01c84a40 (.bss) shared by sub_001B09A8..sub_001B0E88",
+          "static 0x01c84a70 (.bss) shared by sub_001B0B80..sub_001B1170"
+        ]
+      },
+      {
+        "start_va": "0x0010c170",
+        "end_va": "0x0010e820",
+        "function_count": 7,
+        "first_func": "sub_0010C170",
+        "last_func": "sub_0010DF28",
+        "sample_reasons": [
+          "static 0x0032c940 (.bss) shared by sub_0010C170..sub_0010DF28"
+        ]
+      },
+      {
+        "start_va": "0x00193880",
+        "end_va": "0x00193ff8",
+        "function_count": 6,
+        "first_func": "sub_00193880",
+        "last_func": "sub_00193D10",
+        "sample_reasons": [
+          "static 0x0032be6c (.sbss) shared by sub_00193880..sub_00193D10"
+        ]
+      },
+      {
+        "start_va": "0x0019b470",
+        "end_va": "0x0019bff8",
+        "function_count": 6,
+        "first_func": "sub_0019B470",
+        "last_func": "sub_0019BFE0",
+        "sample_reasons": [
+          "static 0x0032be84 (.sbss) shared by sub_0019B470..sub_0019BAC0",
+          "static 0x0032be80 (.sbss) shared by sub_0019B5A8..sub_0019BFE0"
+        ]
+      },
+      {
+        "start_va": "0x0012eed8",
+        "end_va": "0x001316c8",
+        "function_count": 5,
+        "first_func": "sub_0012EED8",
+        "last_func": "sub_00130440",
+        "sample_reasons": [
+          "static 0x0032be1c (.sbss) shared by sub_0012EED8..sub_00130440"
+        ]
+      },
+      {
+        "start_va": "0x0015df80",
+        "end_va": "0x0015e628",
+        "function_count": 5,
+        "first_func": "sub_0015DF80",
+        "last_func": "sub_0015E458",
+        "sample_reasons": [
+          "string 0x0032b5a0 (.sdata) shared by sub_0015DF80..sub_0015E458"
+        ]
+      },
+      {
+        "start_va": "0x0012a598",
+        "end_va": "0x0012bc38",
+        "function_count": 4,
+        "first_func": "sub_0012A598",
+        "last_func": "sub_0012BB38",
+        "sample_reasons": [
+          "static 0x0032be04 (.sbss) shared by sub_0012A598..sub_0012BB38"
+        ]
+      },
+      {
+        "start_va": "0x0012bc38",
+        "end_va": "0x0012e758",
+        "function_count": 4,
+        "first_func": "sub_0012BC38",
+        "last_func": "sub_0012D370",
+        "sample_reasons": [
+          "static 0x0032be10 (.sbss) shared by sub_0012BC38..sub_0012D370"
+        ]
+      },
+      {
+        "start_va": "0x00131c18",
+        "end_va": "0x00133498",
+        "function_count": 2,
+        "first_func": "sub_00131C18",
+        "last_func": "sub_001321C8",
+        "sample_reasons": [
+          "static 0x0179de60 (.bss) shared by sub_00131C18..sub_001321C8"
+        ]
+      },
+      {
+        "start_va": "0x00134f28",
+        "end_va": "0x00135e58",
+        "function_count": 2,
+        "first_func": "sub_00134F28",
+        "last_func": "sub_00135500",
+        "sample_reasons": [
+          "static 0x0179e0f0 (.bss) shared by sub_00134F28..sub_00135500"
+        ]
+      },
+      {
+        "start_va": "0x0014d1f8",
+        "end_va": "0x0014daf0",
+        "function_count": 2,
+        "first_func": "sub_0014D1F8",
+        "last_func": "sub_0014D6A8",
+        "sample_reasons": [
+          "static 0x0183e130 (.bss) shared by sub_0014D1F8..sub_0014D6A8"
+        ]
+      },
+      {
+        "start_va": "0x001c0f50",
+        "end_va": "0x001c0fe8",
+        "function_count": 2,
+        "first_func": "sub_001C0F50",
+        "last_func": "sub_001C0FC0",
+        "sample_reasons": [
+          "static 0x01cc9590 (.bss) shared by sub_001C0F50..sub_001C0FC0"
+        ]
+      },
+      {
+        "start_va": "0x001c6f20",
+        "end_va": "0x001c7f88",
+        "function_count": 2,
+        "first_func": "sub_001C6F20",
+        "last_func": "sub_001C7E08",
+        "sample_reasons": [
+          "static 0x01cca540 (.bss) shared by sub_001C6F20..sub_001C7E08"
+        ]
+      }
+    ]
+  },
+  "sdk_masked_signature_count": 0,
+  "readability_and_abi": {
+    "silo_decomp_metrics": {
+      "files_scanned": 6,
+      "structs_recovered": "10 / 10 (100.00%)",
+      "struct_fields_named": "146 / 146 (100.00%)",
+      "padding_fields_excluded": 46,
+      "field_uses_named": "11 / 11 (100.00%)",
+      "bit_operations_named": "0 / 0 (100.00%)",
+      "raw_pointer_offset_casts": 0,
+      "gotos": 0,
+      "match_comments": 0
+    },
+    "reference_kfiv_decomp_metrics": null,
+    "lint_rule_counts": {
+      "files_checked": 6,
+      "clean_files": 6,
+      "total_findings": 0,
+      "rule_counts": {
+        "m2c-name": 0,
+        "raw-type": 0,
+        "short-name": 0,
+        "hex-name": 0,
+        "match-artifact": 0,
+        "local-struct": 0,
+        "generic-type": 0,
+        "offset-cast": 0,
+        "hw-define": 0,
+        "compound-assign": 0,
+        "pasted-types": 0,
+        "inline-address": 0,
+        "proto-conflict": 0,
+        "raw-case-label": 0,
+        "unnamed-bitmask": 0
+      }
+    },
+    "reference_lint_rule_counts": null,
+    "cross_tu_abi_mismatches": {},
+    "cross_tu_abi_mismatch_count": 0
+  },
+  "retail_bugs_mapped_count": 0,
+  "retail_bugs_sample": []
+}
