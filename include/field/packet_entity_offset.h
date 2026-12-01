@@ -2,6 +2,7 @@
 #define EG_FIELD_PACKET_ENTITY_OFFSET_H
 
 #include "common.h"
+#include "menu/spawn_task_draw.h"
 
 typedef struct EgFieldSceneJoint {
     u8 reserved_00[0xA0];
@@ -57,20 +58,19 @@ typedef struct EgFieldWorldPos {
 
 extern u8 g_egfield_area_flags[40];
 extern f32 g_egfield_scatter_angle_range;
-extern EgFieldWorldPos g_egfield_spawn_pos;
 extern u8 g_egfield_spawn_slots_a[32];
 extern u8 g_egfield_spawn_slots_b[32];
 
 void FlushCache(s32 mode);
 f32 sinf(f32 angle);
 f32 CRT__cosf(f32 angle);
-f32 EgField_SampleAngle(f32 max_angle);
-s32 EgField_StepEntityAnim(EgFieldEntity *entity, s32 step_param);
-void EgField_StartEntityAnimA(EgFieldEntity *entity, s32 anim_id);
-void EgField_StartEntityAnimB(EgFieldEntity *entity, s32 anim_id);
-void *EgField_ProcessPacketA(void *packet);
-void *EgField_ProcessPacketB(void *packet);
-void EgField_InitByteArray(u8 *entries, s32 count);
+f32 EgUtil_WrapAngle(f32 max_angle);
+s32 EgField_CancelActiveEntityAction(void *entity, s32 step_param);
+void EgField_UpdateAnimAndModel(EgFieldEntity *entity, s32 anim_id);
+void EgCore_UpdateModelMatrixAndQuad(void *entity);
+void *EgField_UploadTexAndClut(void *packet);
+void *EgField_UploadTexOnly(void *packet);
+void Memory_ZeroWords(void *entries, u32 count);
 
 void EgField_TagNodeChains(EgFieldEntity *entity);
 s32 EgField_IsEntityAnimSynced(EgFieldEntity *entity);

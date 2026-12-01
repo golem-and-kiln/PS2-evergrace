@@ -255,7 +255,7 @@ extern s32 EgEquip_ComputeEvadePoint(
 );
 extern s32 EgEquip_CheckActionRangeAndAnim(EgScriptW11Actor *actor, EgScriptW11State *state);
 extern s32 EgEquip_UpdateActionDecision(EgScriptW11Actor *actor, EgScriptW11State *state);
-extern s32 func_0013B480(EgScriptW11Actor *actor, EgScriptW11State *state, u8 aggro_flag);
+extern s32 EgEquip_ProcessActorDamageReaction(EgScriptW11Actor *actor, EgScriptW11State *state, u8 aggro_flag);
 extern void EgEquip_UpdateActorVerticalAndCollision(EgScriptW11Actor *actor);
 extern void EgEquip_ResetActorEquipState(EgScriptW11Actor *actor, EgScriptW11State *state, s32 increment_active);
 extern void EgEquip_UpdateEntityVisualScale(EgScriptW11Actor *actor, const EgScriptW11State *state);

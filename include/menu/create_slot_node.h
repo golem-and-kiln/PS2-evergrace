@@ -374,7 +374,7 @@ extern s32 EgRender_DispatchEffectSlot(
     EgMenuW14ActionActor *actor);
 extern s32 RangeRule_CheckValue(u32 category_id, s32 group_id, s32 test_value);
 extern void EgWorld_PushPendingItem(s16 item_id);
-extern s32 func_001A8470(
+extern s32 EgWorld_PlaySoundEffectAtTarget(
     EgMenuW14ActionActor *actor,
     u32 bank_val,
     s32 sfx_id,

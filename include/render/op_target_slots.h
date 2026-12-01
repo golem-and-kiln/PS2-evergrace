@@ -132,16 +132,9 @@ typedef struct EgRenderW6TargetBody {
     u8 flag_211;
 } EgRenderW6TargetBody;
 
-extern u32 g_egequip_default_state_id;
 extern s32 g_egcore_overlay_locked;
 
-extern s32 EgRender_DispatchEffectSlot(s32 mode, s32 stride, void *arg_a, void *scene_desc, void *arg_b);
-extern void Entity_ResetSlot(u32 slot_index);
 extern void EgWorld_AdvanceChannelFlag(u32 channel_index);
-extern f32 EgUtil_WrapAngle(f32 angle);
-extern void EgCore_SelectModelAnimClip(struct EgCoreModelUnit *model_unit, s32 clip_id);
-extern s32 EgField_UpdateEntityAnimAlt(struct EgFieldEntity *entity, s32 anim_id, s32 step_param);
-extern s32 EgField_UpdateEntityAnim(struct EgFieldEntity *entity, s32 anim_id, s32 step_param);
 
 s32 EgRender_DispatchSlotEntries(s32 unused_param, void *arg_a, EgRenderW6SceneSlotDesc *scene_desc, void *arg_b);
 void EgRender_ResetActorTaskAndSlots(s32 task_index);

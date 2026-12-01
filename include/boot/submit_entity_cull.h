@@ -261,17 +261,17 @@ extern void EgCore_SetupEntityLights(EgBootW9RenderEntity *entity);
 extern s32 Gs_AreScratchpadVerticesOutOfBounds(const void *primitive);
 extern void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc);
 
-extern void func_00106778(EgBootW9RenderEntity *node, s32 mode, void (*callback)(void));
-extern EgBootW9Qword *func_00107230(EgBootW9RenderEntity *node, EgBootW9OtBucket *ot_bucket, EgBootW9Qword *out_pkt);
-extern EgBootW9Qword *func_00107F80(EgBootW9RenderEntity *node, EgBootW9OtBucket *ot_bucket, EgBootW9Qword *out_pkt);
-extern void func_00109360(EgBootW9RenderEntity *node);
-extern void func_001094B0(EgBootW9RenderEntity *node);
-extern void func_0010CDD0(void);
-extern void func_0010D570(void);
-extern void func_0010DA40(void);
-extern void func_0010DF28(void);
-extern void func_0010F168(void);
-extern s32 func_00122BF0(const void *cull_box);
+extern void EgBoot_DispatchNodeRender(EgBootW9RenderEntity *node, s32 mode, void (*callback)(void));
+extern EgBootW9Qword *EgBoot_BuildNodeVifChainAlt(EgBootW9RenderEntity *node, EgBootW9OtBucket *ot_bucket, EgBootW9Qword *out_pkt);
+extern EgBootW9Qword *EgBoot_BuildShadowGroupVifChain(EgBootW9RenderEntity *node, EgBootW9OtBucket *ot_bucket, EgBootW9Qword *out_pkt);
+extern void EgBoot_UpdateNodeTransformYReflect(EgBootW9RenderEntity *node);
+extern void EgBoot_UpdateNodeTransformFull(EgBootW9RenderEntity *node);
+extern void EgBoot_SubmitEntityGifTexturedExtraLit(void);
+extern void EgBoot_SubmitEntityGifTexturedLitSubdiv(void);
+extern void EgBoot_SubmitEntityGifTexturedLitSpecSubdiv(void);
+extern void EgBoot_SubmitEntityGifTexturedConstLitSubdiv(void);
+extern void EgBoot_TransformProjectVerts(void);
+extern s32 EgField_IsCullBoxVisible(const void *cull_box);
 
 /* Inline helpers for pointer/callback/GIF buffer conversions and VU0 macro ops */
 static inline EgBootW9Callback egboot_w9_as_cb_scale(void (*fn)(const EgBootW9Vec4 *, s32, EgBootW9Vec4 *)) {
@@ -285,10 +285,6 @@ static inline EgBootW9Callback egboot_w9_as_cb_lit(
 
 static inline EgBootW9Qword *egboot_w9_gif_buf(u32 buf_idx) {
     return (EgBootW9Qword *)(void *)g_egcore_gif_buffers[buf_idx];
-}
-
-static inline u32 egboot_w9_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
 }
 
 static inline u32 egboot_w9_qwc_diff(const EgBootW9Qword *end_ptr, const EgBootW9Qword *base_ptr) {

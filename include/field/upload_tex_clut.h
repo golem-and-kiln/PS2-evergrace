@@ -315,8 +315,8 @@ extern void EgCore_UpdateModelMatrixAndQuad(EgCoreModelUnit *model_unit);
 extern void EgAi_CollectDropReward(EgAiEntity *entity);
 extern void EgField_OpenEntityText(EgFieldDialogEntity *entity);
 extern void EgField_ScaleMeshToScratchpad(EgFieldMeshHost *mesh_host, const EgFieldVec4 *scale);
-extern s32 func_001AFCA8(void *target, void *current, f32 ratio, f32 min_step, f32 max_step);
-extern f32 func_001B03C0(f32 a, f32 b);
+extern s32 EgWorld_ClampedLerpStepVec3Towards(void *target, void *current, f32 ratio, f32 min_step, f32 max_step);
+extern f32 EgUtil_AngleAbsDiff(f32 a, f32 b);
 
 static inline void eg_field_w8_wait_gif_dma(void) {
     while ((EGFIELD_DMAC_D2_CHCR & 0x100U) != 0U || (EGFIELD_GIF_STAT & 0xC00U) != 0U) {

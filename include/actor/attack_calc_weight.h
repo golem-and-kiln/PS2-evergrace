@@ -105,10 +105,10 @@ typedef struct {
     f32 pos_z;
 } EgActorTargetCoord;
 
-extern u8 g_egactor_stage_mode;
-extern EgActorPlayerCoord g_egactor_player_coord;
+extern u8 g_egequip_global_action_mode;
+extern EgActorPlayerCoord g_egfield_spawn_pos;
 extern f32 g_egactor_player_pos_y;
-extern f32 g_egactor_player_yaw;
+extern f32 g_egcore_hud_default_scale;
 extern f32 g_egactor_leap_fast_ascend_turn_scale;
 extern f32 g_egactor_leap_fast_finish_turn_scale;
 extern f32 g_egactor_hover_turn_step;
@@ -165,14 +165,14 @@ extern s32 rand(void);
 extern f32 sinf(f32 angle);
 extern f32 CRT__cosf(f32 angle);
 extern f32 sqrtf(f32 value);
-extern void func_00120920(EgActorFighter *entity, u32 anim_id, s32 blend_flag);
-extern void func_001395C8(EgActorFighter *entity, EgActorPlayerCoord *player_coord, EgActorTargetMetrics *metrics);
-extern void func_00139708(EgActorFighter *entity, EgActorPlayerCoord *player_coord, EgActorFighterAi *ai_state, EgActorTargetMetrics *metrics);
-extern s32 func_0013B480(EgActorFighter *entity, EgActorFighterAi *ai_state, u8 aggro_flag);
-extern EgActorTargetCoord *func_0018A0B8(EgActorFighter **entity_ref, s32 slot);
-extern void func_001AF4D0(f32 *angle_ptr, f32 target_angle, f32 step);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern void EgField_UpdateEntityAnim(EgActorFighter *entity, u32 anim_id, s32 blend_flag);
+extern void EgEquip_ComputeTargetGeometry(EgActorFighter *entity, EgActorPlayerCoord *player_coord, EgActorTargetMetrics *metrics);
+extern void EgEquip_ComputeEvadePoint(EgActorFighter *entity, EgActorPlayerCoord *player_coord, EgActorFighterAi *ai_state, EgActorTargetMetrics *metrics);
+extern s32 EgEquip_ProcessActorDamageReaction(EgActorFighter *entity, EgActorFighterAi *ai_state, u8 aggro_flag);
+extern EgActorTargetCoord *EgRender_FindNthNearestActor(EgActorFighter **entity_ref, s32 slot);
+extern void EgWorld_StepWrappedAngle(f32 *angle_ptr, f32 target_angle, f32 step);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 
 void EgActor_UpdateStrafeMotion(EgActorFighter *entity, EgActorFighterAi *ai_state);
 void EgActor_UpdateWarpBehindPlayer(EgActorFighter *entity, EgActorFighterAi *ai_state);

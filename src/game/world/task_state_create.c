@@ -40,7 +40,7 @@ void EgWorld_InitSlotFocusTask(EgWorldSlotFocusTask *task) {
     task->sprite_c = sprite;
     sprite->flag_07 = task->cursor_flag;
 
-    task->callback = EgWorld_UpdateSlotFocusTask;
+    task->callback = EgWorld_UpdateHeaderLayoutTask;
 }
 
 void EgWorld_StepMcPollState(EgWorldMcPollTask *task) {
@@ -48,7 +48,7 @@ void EgWorld_StepMcPollState(EgWorldMcPollTask *task) {
 
     switch (task->state) {
         case 7:
-            if (EgWorld_McGetBusy() <= 0) {
+            if (EgUtil_StepMemoryCard() <= 0) {
                 task->state = 8;
                 task->retry_count = 0;
                 g_egworld_mc_wait_counter = 0;
@@ -56,7 +56,7 @@ void EgWorld_StepMcPollState(EgWorldMcPollTask *task) {
             break;
 
         case 8:
-            if (EgWorld_McStartPortCheck(task->slot_index, 0) != 0) {
+            if (AsyncRequest_Submit(task->slot_index, 0) != 0) {
                 task->retry_count += 1;
                 if (task->retry_count == 5) {
                     task->state = 0x18;
@@ -67,10 +67,10 @@ void EgWorld_StepMcPollState(EgWorldMcPollTask *task) {
             break;
 
         case 9:
-            if (EgWorld_McGetBusy() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 break;
             }
-            mc_result = EgWorld_McGetResult();
+            mc_result = EgUtil_GetCardErrorCode();
             task->mc_result = (u8)mc_result;
             switch (mc_result & 0xFF) {
                 case 0:
@@ -109,7 +109,7 @@ void EgWorld_StepMcPollState(EgWorldMcPollTask *task) {
 }
 
 EgWorldItemPreviewTask *EgWorld_CreateItemPreviewTask(s32 item_sub_id, s32 item_category, s32 item_index) {
-    EgWorldItemPreviewTask *task = (EgWorldItemPreviewTask *)EgWorld_AllocMenuTask();
+    EgWorldItemPreviewTask *task = (EgWorldItemPreviewTask *)PoolAlpha_AllocSlot();
     void *box_a;
     void *box_b;
     s32 i;
@@ -117,35 +117,35 @@ EgWorldItemPreviewTask *EgWorld_CreateItemPreviewTask(s32 item_sub_id, s32 item_
     if (task == NULL) {
         return NULL;
     }
-    if (g_egworld_item_availability[item_category][item_index][item_sub_id] == 0) {
+    if (g_egscript_inventory_blocks[item_category][item_index][item_sub_id] == 0) {
         return NULL;
     }
 
     task->state = 0;
-    EgWorld_SetMenuMessage(4, item_category * 1000 + item_index * 10 + item_sub_id, 0x1F);
-    task->icon_panel = EgWorld_CreateItemIconPanel();
+    EgStage_ConfigureRenderBuffer(4, item_category * 1000 + item_index * 10 + item_sub_id, 0x1F);
+    task->icon_panel = EgWorld_CreateListWindowTask();
 
     task->item_sub_id = item_sub_id;
     task->item_category = item_category;
     task->item_index = item_index;
 
-    box_a = EgWorld_CreateMenuBox(
+    box_a = EgWorld_CreateWindowRectTask(
         &g_egworld_item_preview_box_presets[0],
         g_egworld_item_preview_box_presets[0].rect_x,
         g_egworld_item_preview_box_presets[0].rect_y,
         g_egworld_item_preview_box_presets[0].rect_w,
         g_egworld_item_preview_box_presets[0].rect_h);
     task->box_a = box_a;
-    EgWorld_InitMenuBoxDisplay(box_a);
+    TaskNode_ResetTransform(box_a);
 
-    box_b = EgWorld_CreateMenuBox(
+    box_b = EgWorld_CreateWindowRectTask(
         &g_egworld_item_preview_box_presets[1],
         g_egworld_item_preview_box_presets[1].rect_x,
         g_egworld_item_preview_box_presets[1].rect_y,
         g_egworld_item_preview_box_presets[1].rect_w,
         g_egworld_item_preview_box_presets[1].rect_h);
     task->box_b = box_b;
-    EgWorld_InitMenuBoxDisplay(box_b);
+    TaskNode_ResetTransform(box_b);
 
     task->field_18 = NULL;
     task->field_20 = NULL;
@@ -169,12 +169,12 @@ EgWorldItemPreviewTask *EgWorld_CreateItemPreviewTask(s32 item_sub_id, s32 item_
     }
 
     task->ready_flag = 0;
-    task->callback = EgWorld_UpdateItemPreviewTask;
+    task->callback = EgWorld_InitItemDetailPreview;
     return task;
 }
 
 EgWorldShopMenuTask *EgWorld_CreateShopMenuTask(void) {
-    EgWorldShopMenuTask *task = (EgWorldShopMenuTask *)EgWorld_AllocMenuTask();
+    EgWorldShopMenuTask *task = (EgWorldShopMenuTask *)PoolAlpha_AllocSlot();
     s32 pos_y;
     s32 i;
     EgWorldMenuSpriteTask *row_sprite;
@@ -213,11 +213,11 @@ EgWorldShopMenuTask *EgWorld_CreateShopMenuTask(void) {
         0x80,
         0xF42800U);
 
-    task->header_task = EgWorld_CreateShopHeaderTask(1, 4, 0, 0x1F, -0xB4, 0x1F, 0x2D, 9, 0xF44400U);
+    task->header_task = EgWorld_CreateWindowMoveTask(1, 4, 0, 0x1F, -0xB4, 0x1F, 0x2D, 9, 0xF44400U);
 
     pos_y = 0x14A;
     for (i = 0; i < 5; i++) {
-        row_sprite = EgWorld_CreateShopRowTask(
+        row_sprite = EgWorld_CreateSliderBarTask(
             &g_egworld_shop_menu_presets[9 + i].header_desc,
             g_egworld_shop_menu_presets[9 + i].uv_params,
             pos_y << 4,
@@ -232,7 +232,7 @@ EgWorldShopMenuTask *EgWorld_CreateShopMenuTask(void) {
         pos_y += 0x32;
     }
 
-    tab_a = EgWorld_CreateShopTabTask(
+    tab_a = EgWorld_CreateBobbingArrowTask(
         &g_egworld_shop_tab_presets[0].header_desc,
         g_egworld_shop_tab_presets[0].uv_params,
         0x244,
@@ -246,7 +246,7 @@ EgWorldShopMenuTask *EgWorld_CreateShopMenuTask(void) {
     task->tab_a = tab_a;
     tab_a->flag_07 = 0;
 
-    tab_b = EgWorld_CreateShopTabTask(
+    tab_b = EgWorld_CreateBobbingArrowTask(
         &g_egworld_shop_tab_presets[1].header_desc,
         g_egworld_shop_tab_presets[1].uv_params,
         0x136,
@@ -262,91 +262,92 @@ EgWorldShopMenuTask *EgWorld_CreateShopMenuTask(void) {
 
     task->flag_4d = 0;
     task->flag_4c = 0;
-    task->callback = EgWorld_UpdateShopMenuTask;
+    task->callback = EgWorld_StartSortConfirmDialog;
     task->field_34 = 0;
     task->field_48 = 0;
     return task;
 }
 
-void EgWorld_ApplyLoadedSaveState(EgWorldSaveBuffer *save_buffer) {
+void EgWorld_ApplyLoadedSaveState(void *save_buffer_raw) {
+    EgWorldSaveBuffer *save_buffer = save_buffer_raw;
     u32 active_char;
     s32 has_item_10;
     s32 has_item_1d;
     s32 active_equip_a;
 
-    EgWorld_CopyMemBlock(g_egworld_save_chunk_a_target, save_buffer->chunk_a, 0x400);
-    EgWorld_CopyMemBlock(g_egworld_save_chunk_b, save_buffer->chunk_b, 0x140);
-    EgWorld_CopyMemBlock(&g_egworld_party_state, save_buffer->party_state_raw, 0x1C);
-    EgWorld_CopyMemBlock(&g_egworld_player_status, save_buffer->player_status_raw, 0x24);
+    Memory_CopyWords(g_egworld_save_chunk_a_target, save_buffer->chunk_a, 0x400);
+    Memory_CopyWords(g_egworld_save_chunk_b, save_buffer->chunk_b, 0x140);
+    Memory_CopyWords(&g_egcore_hud_overlay, save_buffer->party_state_raw, 0x1C);
+    Memory_CopyWords(&g_egcore_party_status, save_buffer->player_status_raw, 0x24);
 
-    active_char = g_egworld_player_status.flags & 1U;
-    g_egworld_saved_word_32b460 = g_egworld_party_state.word_30;
-    g_egworld_active_equip_d = g_egworld_party_state.equip_d[active_char];
-    g_egworld_active_equip_a = g_egworld_party_state.equip_a[active_char];
-    g_egworld_active_equip_b = g_egworld_party_state.equip_b[active_char];
-    g_egworld_active_equip_c = g_egworld_party_state.equip_c[active_char];
-    EgWorld_RefreshEquipStats(1);
+    active_char = g_egcore_party_status.flags & 1U;
+    g_egutil_counter = g_egcore_hud_overlay.word_30;
+    g_egcore_overlay_timer = g_egcore_hud_overlay.equip_d[active_char];
+    g_egequip_reward_table = g_egcore_hud_overlay.equip_a[active_char];
+    g_eganim_default_area = g_egcore_hud_overlay.equip_b[active_char];
+    g_egequip_locked_target_id = g_egcore_hud_overlay.equip_c[active_char];
+    EgWorld_ApplyRemappedTables(1);
 
-    if (g_egworld_party_state.equip_a[0] == 0x24 || g_egworld_party_state.equip_a[1] == 0x24) {
-        g_egworld_party_state.equip_a[0] = 1;
-        g_egworld_party_state.equip_a[1] = 0x26;
-        g_egworld_party_state.equip_b[0] = 0;
-        g_egworld_party_state.equip_b[1] = 0;
+    if (g_egcore_hud_overlay.equip_a[0] == 0x24 || g_egcore_hud_overlay.equip_a[1] == 0x24) {
+        g_egcore_hud_overlay.equip_a[0] = 1;
+        g_egcore_hud_overlay.equip_a[1] = 0x26;
+        g_egcore_hud_overlay.equip_b[0] = 0;
+        g_egcore_hud_overlay.equip_b[1] = 0;
 
-        active_char = g_egworld_player_status.flags & 1U;
-        g_egworld_active_equip_a = g_egworld_party_state.equip_a[active_char];
-        g_egworld_active_equip_c = -1;
-        g_egworld_active_equip_b = 0;
-        g_egworld_player_status.byte_8b = 0x63;
-        g_egworld_player_status.byte_89 = 0xFF;
-        g_egworld_party_state.byte_14 = 0;
-        g_egworld_player_status.byte_7c = 0;
-        g_egworld_player_status.byte_7d = 0;
-        g_egworld_player_status.byte_7e = 0;
-        g_egworld_player_status.byte_7f = 0;
-        g_egworld_player_status.byte_80 = 0;
-        g_egworld_player_status.byte_81 = 0xFF;
-        g_egworld_player_status.byte_83 = 0x63;
-        g_egworld_player_status.byte_84 = 0;
-        g_egworld_player_status.byte_85 = 0;
-        g_egworld_player_status.byte_86 = 0;
-        g_egworld_player_status.byte_87 = 0;
-        g_egworld_player_status.byte_88 = 0;
-        g_egworld_party_state.byte_13 = 0;
+        active_char = g_egcore_party_status.flags & 1U;
+        g_egequip_reward_table = g_egcore_hud_overlay.equip_a[active_char];
+        g_egequip_locked_target_id = -1;
+        g_eganim_default_area = 0;
+        g_egcore_party_status.byte_8b = 0x63;
+        g_egcore_party_status.byte_89 = 0xFF;
+        g_egcore_hud_overlay.byte_14 = 0;
+        g_egcore_party_status.byte_7c = 0;
+        g_egcore_party_status.byte_7d = 0;
+        g_egcore_party_status.byte_7e = 0;
+        g_egcore_party_status.byte_7f = 0;
+        g_egcore_party_status.byte_80 = 0;
+        g_egcore_party_status.byte_81 = 0xFF;
+        g_egcore_party_status.byte_83 = 0x63;
+        g_egcore_party_status.byte_84 = 0;
+        g_egcore_party_status.byte_85 = 0;
+        g_egcore_party_status.byte_86 = 0;
+        g_egcore_party_status.byte_87 = 0;
+        g_egcore_party_status.byte_88 = 0;
+        g_egcore_hud_overlay.byte_13 = 0;
         return;
     }
 
-    has_item_10 = EgWorld_HasKeyItem(0x10, 1);
-    has_item_1d = EgWorld_HasKeyItem(0x1D, 0);
-    active_equip_a = g_egworld_active_equip_a;
+    has_item_10 = FlagTable_GetBit(0x10, 1);
+    has_item_1d = FlagTable_GetBit(0x1D, 0);
+    active_equip_a = g_egequip_reward_table;
 
-    if (g_egworld_party_state.equip_a[0] == 0x10 &&
-        g_egworld_party_state.equip_a[1] == 0x1D &&
+    if (g_egcore_hud_overlay.equip_a[0] == 0x10 &&
+        g_egcore_hud_overlay.equip_a[1] == 0x1D &&
         has_item_10 != 0 &&
         has_item_1d != 0) {
-        g_egworld_player_status.flags &= ~1U;
-        g_egworld_player_status.byte_8b = 0x63;
-        g_egworld_party_state.equip_c[0] = -1;
-        g_egworld_party_state.equip_a[0] = 0x0F;
-        g_egworld_player_status.byte_89 = 0xFF;
-        g_egworld_party_state.byte_14 = 0;
-        g_egworld_active_equip_a = 0x0F;
-        g_egworld_active_equip_b = 0;
-        g_egworld_active_equip_c = -1;
-        g_egworld_player_status.byte_84 = 0;
-        g_egworld_player_status.byte_85 = 0;
-        g_egworld_player_status.byte_86 = 0;
-        g_egworld_player_status.byte_87 = 0;
-        g_egworld_player_status.byte_88 = 0;
+        g_egcore_party_status.flags &= ~1U;
+        g_egcore_party_status.byte_8b = 0x63;
+        g_egcore_hud_overlay.equip_c[0] = -1;
+        g_egcore_hud_overlay.equip_a[0] = 0x0F;
+        g_egcore_party_status.byte_89 = 0xFF;
+        g_egcore_hud_overlay.byte_14 = 0;
+        g_egequip_reward_table = 0x0F;
+        g_eganim_default_area = 0;
+        g_egequip_locked_target_id = -1;
+        g_egcore_party_status.byte_84 = 0;
+        g_egcore_party_status.byte_85 = 0;
+        g_egcore_party_status.byte_86 = 0;
+        g_egcore_party_status.byte_87 = 0;
+        g_egcore_party_status.byte_88 = 0;
     } else if (active_equip_a == 0x10 && has_item_10 != 0) {
-        g_egworld_player_status.flags |= 1U;
-        g_egworld_active_equip_a = g_egworld_party_state.equip_a[1];
-        g_egworld_active_equip_b = g_egworld_party_state.equip_b[1];
-        g_egworld_active_equip_c = -1;
+        g_egcore_party_status.flags |= 1U;
+        g_egequip_reward_table = g_egcore_hud_overlay.equip_a[1];
+        g_eganim_default_area = g_egcore_hud_overlay.equip_b[1];
+        g_egequip_locked_target_id = -1;
     } else if (active_equip_a == 0x1D && has_item_1d != 0) {
-        g_egworld_player_status.flags &= ~1U;
-        g_egworld_active_equip_a = g_egworld_party_state.equip_a[0];
-        g_egworld_active_equip_b = g_egworld_party_state.equip_b[0];
-        g_egworld_active_equip_c = -1;
+        g_egcore_party_status.flags &= ~1U;
+        g_egequip_reward_table = g_egcore_hud_overlay.equip_a[0];
+        g_eganim_default_area = g_egcore_hud_overlay.equip_b[0];
+        g_egequip_locked_target_id = -1;
     }
 }

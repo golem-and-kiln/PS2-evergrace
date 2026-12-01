@@ -182,7 +182,7 @@ extern s32 SCE__sceMpegAddStrCallback(EgUtilW14MovieVideoState *video_state, s32
 extern s32 MovieStream_BeginPut(EgUtilW14MovieStream *stream, u32 *out_addr0, s32 *out_size0, u32 *out_addr1, s32 *out_size1);
 extern s32 MovieStream_EndPut(EgUtilW14MovieStream *stream, s32 size);
 extern s32 EgUtil_StepMovieAudio(EgUtilW14MovieAudioState *audio_state);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
 
 void EgUtil_InitTimerStub(void);
 s32 EgUtil_StartSystemTimer(void);

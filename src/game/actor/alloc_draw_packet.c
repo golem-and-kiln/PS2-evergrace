@@ -348,5 +348,5 @@ s32 EgActor_ComputeHitDamage(const EgActorW11DrawPacket *packet, const EgActorW1
 void EgActor_TriggerGuardSparkEffect(EgActorW11Entity *entity, EgActorW11Entity *target, EgActorW11DrawPacket *packet) {
     (void)entity;
     (void)target;
-    func_001A8658(&packet->vec_primary, g_egfield_guard_effect_id, 4, -1, 0, 0x3F, -1, -1, 0);
+    EgWorld_PlaySoundEffectAtPos(&packet->vec_primary, g_egfield_guard_effect_id, 4, -1, 0, 0x3F, -1, -1, 0);
 }

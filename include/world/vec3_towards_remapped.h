@@ -23,7 +23,15 @@ typedef struct EgWorldWideWord {
 } EgWorldWideWord;
 
 typedef struct EgWorldConfigData {
-    u8 reserved_00[0x44];
+    u8 reserved_00[0x13];
+    u8 byte_13;
+    u8 byte_14;
+    u8 reserved_15[0x1B];
+    s32 word_30;
+    s16 equip_a[2];
+    s16 equip_b[2];
+    s16 equip_c[2];
+    u16 equip_d[2];
     u8 remap_indices_b[12];
 } EgWorldConfigData;
 
@@ -46,16 +54,34 @@ typedef struct EgWorldSoundSubEntry {
 } EgWorldSoundSubEntry;
 
 typedef struct EgWorldSoundBank {
-    s32 entry_count;
-    EgWorldSoundSubEntry *sub_entries;
-    s16 bank_id_a;
-    s16 bank_id_b;
+    union {
+        s32 entry_count;
+        u32 bank_param_a;
+    };
+    union {
+        EgWorldSoundSubEntry *sub_entries;
+        u32 bank_table_addr;
+    };
+    union {
+        s16 bank_id_a;
+        s16 bank_id;
+    };
+    union {
+        s16 bank_id_b;
+        s16 voice_handle;
+    };
     s16 field_0c;
-    u8 field_0e;
-    u8 field_0f;
+    union {
+        u8 field_0e;
+        u8 volume;
+    };
+    union {
+        u8 field_0f;
+        u8 active;
+    };
 } EgWorldSoundBank;
 
-extern EgWorldConfigData g_egworld_config_data;
+extern EgWorldConfigData g_egcore_hud_overlay;
 extern EgWorldSoundBank g_egworld_sound_banks[16];
 extern u8 g_egworld_remap_indices_a[12];
 extern s32 g_egworld_mapped_table_b[12];
@@ -87,17 +113,17 @@ extern f32 sqrtf(f32 value);
 extern f32 atan2f(f32 y, f32 x);
 extern f32 cosf(f32 angle);
 extern f32 sinf(f32 angle);
-extern s32 EgWorld_McStatusCheck(void);
-extern s32 EgWorld_McReadFile(s32 slot_index, s32 param_zero, const char *path, void *buffer, s32 size);
-extern s32 EgWorld_McWaitSync(void);
-extern void EgWorld_McApplyLoadedData(void *buffer);
-extern void EgWorld_SetChannelVolume(s32 port, s32 channel_index, s32 volume);
-extern void EgWorld_CommitChannelState(void);
-extern void EgWorld_WaitVSync(void);
-extern void EgWorld_FreeSoundHandleA(s32 bank_id_b);
-extern void EgWorld_FreeSoundHandleB(s32 flag, s32 mask, s32 slot_index);
-extern void EgWorld_FreeSoundHandleC(s32 bank_id_a);
-extern void EgWorld_FreeMemChunk(void *chunk);
+extern s32 EgUtil_StepMemoryCard(void);
+extern s32 EgUtil_McQueueCmd6(s32 slot_index, s32 param_zero, const char *path, void *buffer, s32 size);
+extern s32 EgUtil_GetCardErrorCode(void);
+extern void EgWorld_ApplyLoadedSaveState(void *buffer);
+extern void EgUtil_SendVoiceCmd(s32 port, s32 channel_index, s32 volume);
+extern void EgUtil_FlushSoundCmdBuffer(void);
+extern void SCE__VSync(void);
+extern void EgUtil_FreeAuxSoundSlot(s32 bank_id_b);
+extern void EgUtil_SendSoundRpcCmd(s32 flag, s32 mask, s32 slot_index);
+extern void EgUtil_FreeSoundSlot(s32 bank_id_a);
+extern void SCE__internal_sub_001D9C50(void *chunk);
 
 void EgWorld_ApplyRemappedTables(s32 mode);
 void EgWorld_WrapMoverPosition(EgWorldWrappedMover *mover);

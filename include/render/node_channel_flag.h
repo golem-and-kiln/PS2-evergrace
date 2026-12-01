@@ -124,22 +124,16 @@ typedef struct EgRenderWarpTarget {
     f32 height_208;
 } EgRenderWarpTarget;
 
-extern u32 g_egrender_layer_mask;
-extern s32 g_egrender_layer_mask_dirty;
-extern EgRenderDynamicHost *g_egrender_dynamic_hosts;
-extern s32 g_egrender_dynamic_host_count;
-extern EgRenderStaticHost g_egrender_static_hosts[32];
+extern u32 g_egboot_active_layer_mask;
+extern s32 g_egboot_scene_dirty_flag;
 
-extern void *EgRender_ResolveTarget(u32 target_kind, u32 target_id, void *ctx);
-extern void EgRender_SyncFlush(void);
-extern void EgRender_SyncBegin(void);
-extern void EgRender_GetBoneTransform(void *target, s32 joint_id, EgRenderVec4f *out_pos, EgRenderVec4f *out_rot);
-extern void EgRender_StartChannelAnim(void *target, s32 anim_id);
-extern void EgRender_RefreshStaticHost(EgRenderStaticHost *host);
-extern void EgRender_SyncPrimaryTarget(void *target);
-extern void EgRender_UpdateTargetPlacement(void *target, void *sub_state, f32 height, f32 radius);
-extern void EgRender_ResetTargetBounds(void *target, void *sub_state, f32 width, f32 height);
-extern f32 EgRender_WrapAngle(f32 angle);
+extern void EgBoot_UpdateSceneNodeVisibility(void);
+extern void EgBoot_MarkSceneNodesDirty(void);
+extern void EgField_ComputeBoneWorldTransform(void *target, s32 joint_id, EgRenderVec4f *out_pos, EgRenderVec4f *out_rot);
+extern void EgCore_SelectModelAnimClip(void *target, s32 anim_id);
+extern void EgField_ProcessActorCollision(void *target);
+extern void EgField_UpdateAndResolveCollisions(void *target, void *sub_state, f32 height, f32 radius);
+extern void EgField_ResolveActorCollisions(void *target, void *sub_state, f32 width, f32 height);
 
 s32 EgRender_PollAnimChannelStop(void *ctx, EgRenderTargetLookupNode *lookup_node);
 s32 EgRender_UpdateMaskFlagNode(void *unused_ctx, EgRenderMaskOpNode *mask_node);

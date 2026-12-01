@@ -1,7 +1,7 @@
 #include "common.h"
 #include "render/node_motion_alloc.h"
 
-s32 EgRender_AllocScriptSlot(s16 script_id, u32 param_val) {
+s32 EgRender_AllocScriptSlot(s32 script_id, u32 param_val) {
     u32 key;
     u32 script_count;
     u32 *cursor;
@@ -44,9 +44,9 @@ s32 EgRender_AllocScriptSlot(s16 script_id, u32 param_val) {
     slot->active = 1;
     slot->wait_flag = 0;
     slot->pc = cursor;
-    slot->owner_handle = (g_egrender_sce_context != NULL) ? (s32)(s64)g_egrender_sce_context : -1;
+    slot->owner_handle = (g_egequip_default_state_id != 0U) ? (s32)g_egequip_default_state_id : -1;
     slot->param = param_val;
-    slot->script_id = script_id;
+    slot->script_id = (s16)script_id;
 
     for (i = 15; i >= 0; i--) {
         slot->regs_a[i] = 0;
@@ -70,12 +70,12 @@ EgRenderActorSlot *EgRender_FindNthNearestActor(EgRenderVec3 *origin, s32 rank_i
 
     last_dist = -255.0f;
     for (i = 0; i < 350; i++) {
-        void *raw_actor = &g_egrender_actor_slots[i];
-        void *raw_emit = &g_egrender_emitter_callbacks[i];
+        void *raw_actor = &g_egmenu_task_entities[i];
+        void *raw_emit = &g_egmenu_tasks[i];
         EgRenderVec3 *actor_pos = raw_actor;
         EgRenderEmitterFlags *emit_flags = raw_emit;
 
-        if (g_egrender_actor_slots[i].active_ptr != 0 &&
+        if (g_egmenu_task_entities[i].active_ptr != 0 &&
             emit_flags->field2C == 0 &&
             emit_flags->flag340 == 1) {
             f32 dx = origin->x - actor_pos->x;
@@ -92,7 +92,7 @@ EgRenderActorSlot *EgRender_FindNthNearestActor(EgRenderVec3 *origin, s32 rank_i
                 dz = -dz;
             }
 
-            last_dist = (f32)EgRender_Sqrt((f64)(dx * dx + dy * dy + dz * dz));
+            last_dist = (f32)sqrt((f64)(dx * dx + dy * dy + dz * dz));
             indices[i] = (s16)i;
             dists[i] = last_dist;
         } else {
@@ -123,7 +123,7 @@ EgRenderActorSlot *EgRender_FindNthNearestActor(EgRenderVec3 *origin, s32 rank_i
         return NULL;
     }
 
-    return &g_egrender_actor_slots[indices[rank_index]];
+    return &g_egmenu_task_entities[indices[rank_index]];
 }
 
 s32 EgRender_UpdateTargetMotionNode(void *unused_ctx, EgRenderMotionNode *motion_node) {
@@ -141,8 +141,8 @@ s32 EgRender_UpdateTargetMotionNode(void *unused_ctx, EgRenderMotionNode *motion
     }
 
     if (motion_node->target_kind == 2) {
-        for (i = 0; i < g_egrender_obj_pool_count; i++) {
-            EgRenderPoolObj *pool_obj = &g_egrender_obj_pool_base[i];
+        for (i = 0; i < g_egboot_entity_b_count; i++) {
+            EgRenderPoolObj *pool_obj = &g_egboot_entity_b_list[i];
 
             if (pool_obj->id_byte == motion_node->target_id) {
                 void *raw_obj = pool_obj;
@@ -153,11 +153,11 @@ s32 EgRender_UpdateTargetMotionNode(void *unused_ctx, EgRenderMotionNode *motion
                     target->pos_y += motion_node->vel_y;
                     target->pos_z += motion_node->vel_z;
                 } else if (motion_node->motion_mode == 1) {
-                    sin_yaw = EgRender_Sinf(target->yaw);
-                    cos_yaw = EgRender_Cosf(target->yaw);
+                    sin_yaw = sinf(target->yaw);
+                    cos_yaw = CRT__cosf(target->yaw);
                     target->pos_x += motion_node->vel_z * sin_yaw + motion_node->vel_x * cos_yaw;
-                    cos_yaw = EgRender_Cosf(target->yaw);
-                    sin_yaw = EgRender_Sinf(target->yaw);
+                    cos_yaw = CRT__cosf(target->yaw);
+                    sin_yaw = sinf(target->yaw);
                     target->pos_z += motion_node->vel_z * cos_yaw + motion_node->vel_x * sin_yaw;
                     target->pos_y += motion_node->vel_y;
                 }
@@ -165,7 +165,7 @@ s32 EgRender_UpdateTargetMotionNode(void *unused_ctx, EgRenderMotionNode *motion
         }
     } else if (motion_node->target_kind == 3) {
         for (i = 0; i < 32; i++) {
-            EgRenderEntitySlot *entity_slot = &g_egrender_entity_slots[i];
+            EgRenderEntitySlot *entity_slot = &g_egboot_static_nodes_220[i];
 
             if (entity_slot->active_ptr != 0 && entity_slot->id_byte == motion_node->target_id) {
                 void *raw_ent = entity_slot;
@@ -176,11 +176,11 @@ s32 EgRender_UpdateTargetMotionNode(void *unused_ctx, EgRenderMotionNode *motion
                     target->pos_y += motion_node->vel_y;
                     target->pos_z += motion_node->vel_z;
                 } else if (motion_node->motion_mode == 1) {
-                    sin_yaw = EgRender_Sinf(target->yaw);
-                    cos_yaw = EgRender_Cosf(target->yaw);
+                    sin_yaw = sinf(target->yaw);
+                    cos_yaw = CRT__cosf(target->yaw);
                     target->pos_x += motion_node->vel_z * sin_yaw + motion_node->vel_x * cos_yaw;
-                    cos_yaw = EgRender_Cosf(target->yaw);
-                    sin_yaw = EgRender_Sinf(target->yaw);
+                    cos_yaw = CRT__cosf(target->yaw);
+                    sin_yaw = sinf(target->yaw);
                     target->pos_z += motion_node->vel_z * cos_yaw + motion_node->vel_x * sin_yaw;
                     target->pos_y += motion_node->vel_y;
                 }
@@ -205,8 +205,8 @@ void EgRender_AssignObjectSlots(EgRenderSlotHost *render_host) {
 
     base_list = NULL;
     if (render_host->mode == 0) {
-        if (render_host == &g_egrender_primary_host) {
-            base_list = g_egrender_primary_templates;
+        if (render_host == &g_egfield_spawn_pos) {
+            base_list = g_egfield_player_rigs;
         } else {
             base_list = g_egrender_secondary_templates;
         }
@@ -237,9 +237,9 @@ void EgRender_AssignObjectSlots(EgRenderSlotHost *render_host) {
             EgRenderSlotDesc *desc = render_host->active_ptr->entries[i];
 
             if (desc != NULL && desc->table_idx != 0) {
-                EgRenderSlotDispatchEntry *dispatch_entry = &g_egrender_slot_dispatch_table[desc->table_idx];
+                EgRenderSlotDispatchEntry *dispatch_entry = &g_egfield_gauge_cfg[desc->table_idx];
 
-                render_host->slot_ids[out_idx] = (s16)EgRender_AllocRenderSlot(
+                render_host->slot_ids[out_idx] = (s16)EgRender_DispatchEffectSlot(
                     0,
                     dispatch_entry->pass_param,
                     desc->sub_id,
@@ -271,9 +271,9 @@ void EgRender_AssignObjectSlots(EgRenderSlotHost *render_host) {
                     EgRenderSlotDesc *desc = render_host->active_ptr->entries[i];
 
                     if (desc != NULL && desc->table_idx != 0) {
-                        EgRenderSlotDispatchEntry *dispatch_entry = &g_egrender_slot_dispatch_table[desc->table_idx];
+                        EgRenderSlotDispatchEntry *dispatch_entry = &g_egfield_gauge_cfg[desc->table_idx];
 
-                        render_host->slot_ids[out_idx] = (s16)EgRender_AllocRenderSlot(
+                        render_host->slot_ids[out_idx] = (s16)EgRender_DispatchEffectSlot(
                             0,
                             dispatch_entry->pass_param,
                             desc->sub_id,
@@ -301,8 +301,8 @@ void EgRender_UpdateParticlePhysics(void) {
             phys->pos.y += phys->vel.y;
             phys->pos.z += phys->vel.z;
             phys->vel.y += 10.0f;
-            phys->angle_x = EgRender_WrapAngle(phys->angle_x + phys->vel.x * g_egrender_rot_scale);
-            phys->angle_y = EgRender_WrapAngle(phys->angle_y + phys->vel.z * g_egrender_rot_scale);
+            phys->angle_x = EgUtil_WrapAngle(phys->angle_x + phys->vel.x * g_egrender_rot_scale);
+            phys->angle_y = EgUtil_WrapAngle(phys->angle_y + phys->vel.z * g_egrender_rot_scale);
         }
     }
 }
@@ -318,7 +318,7 @@ void EgRender_UpdateAnimChannels(void) {
             continue;
         }
         channel->looping = 0;
-        if (EgRender_UpdateChannelAnim(channel->target, channel->current_anim, 0) == 0) {
+        if (EgField_UpdateEntityAnim(channel->target, channel->current_anim, 0) == 0) {
             continue;
         }
 
@@ -328,20 +328,20 @@ void EgRender_UpdateAnimChannels(void) {
                 channel->queue[j] = channel->queue[j + 1];
             }
             channel->queue[15] = -1;
-            EgRender_UpdateChannelAnim(channel->target, channel->current_anim, 1);
+            EgField_UpdateEntityAnim(channel->target, channel->current_anim, 1);
         } else if (channel->queue[1] != -1) {
             channel->current_anim = channel->queue[1];
             channel->queue[1] = -1;
-            EgRender_UpdateChannelAnim(channel->target, channel->current_anim, 1);
+            EgField_UpdateEntityAnim(channel->target, channel->current_anim, 1);
         } else {
             channel->looping = 1;
-            EgRender_UpdateChannelAnim(channel->target, channel->current_anim, 1);
+            EgField_UpdateEntityAnim(channel->target, channel->current_anim, 1);
         }
     }
 }
 
 s32 EgRender_StepMotionAnimNode(void *ctx, EgRenderMotionAnimNode *motion_anim_node) {
-    void *raw_target = EgRender_FindMotionTarget(motion_anim_node->target_kind, motion_anim_node->target_id);
+    void *raw_target = EgRender_ResolveTarget(motion_anim_node->target_kind, motion_anim_node->target_id);
     EgRenderAnimTarget *anim_target = raw_target;
     void *raw_node = motion_anim_node;
     EgRenderMotionNode *motion_node = raw_node;
@@ -352,11 +352,11 @@ s32 EgRender_StepMotionAnimNode(void *ctx, EgRenderMotionAnimNode *motion_anim_n
             motion_anim_node->anim_id = anim_target->header_ptr->bank;
         }
         if (motion_anim_node->remaining_frames == -1) {
-            if (EgRender_StepTargetAnim(anim_target, motion_anim_node->anim_id, 0) != 0) {
+            if (EgField_UpdateEntityAnimAlt(anim_target, motion_anim_node->anim_id, 0) != 0) {
                 motion_anim_node->active = 0;
             }
         } else {
-            EgRender_StepTargetAnim(anim_target, motion_anim_node->anim_id, 1);
+            EgField_UpdateEntityAnimAlt(anim_target, motion_anim_node->anim_id, 1);
         }
     }
 
@@ -364,7 +364,7 @@ s32 EgRender_StepMotionAnimNode(void *ctx, EgRenderMotionAnimNode *motion_anim_n
 }
 
 s32 EgRender_StepYawAnimNode(void *ctx, EgRenderYawAnimNode *yaw_anim_node) {
-    void *raw_target = EgRender_FindMotionTarget(yaw_anim_node->target_kind, yaw_anim_node->target_id);
+    void *raw_target = EgRender_ResolveTarget(yaw_anim_node->target_kind, yaw_anim_node->target_id);
     EgRenderAnimTarget *anim_target = raw_target;
     void *raw_node = yaw_anim_node;
     EgRenderYawNode *yaw_node = raw_node;
@@ -375,11 +375,11 @@ s32 EgRender_StepYawAnimNode(void *ctx, EgRenderYawAnimNode *yaw_anim_node) {
             yaw_anim_node->anim_id = anim_target->header_ptr->bank;
         }
         if (yaw_anim_node->remaining_frames == -1) {
-            if (EgRender_StepTargetAnim(anim_target, yaw_anim_node->anim_id, 0) != 0) {
+            if (EgField_UpdateEntityAnimAlt(anim_target, yaw_anim_node->anim_id, 0) != 0) {
                 yaw_anim_node->active = 0;
             }
         } else {
-            EgRender_StepTargetAnim(anim_target, yaw_anim_node->anim_id, 1);
+            EgField_UpdateEntityAnimAlt(anim_target, yaw_anim_node->anim_id, 1);
         }
     }
 
@@ -389,27 +389,26 @@ s32 EgRender_StepYawAnimNode(void *ctx, EgRenderYawAnimNode *yaw_anim_node) {
 s32 EgRender_ResetCameraAndHost(void *unused_ctx, EgRenderValueNode *value_node) {
     (void)unused_ctx;
     if (value_node->value == 0) {
-        u8 *sce_bytes = g_egrender_sce_context;
-        void *cam_ptr = sce_bytes - 0x3C;
+        u32 cam_ptr = g_egequip_default_state_id - 0x3CU;
 
-        g_egrender_camera_state.flag140 = 0;
-        g_egrender_primary_host.yaw_04 = g_egrender_primary_host.yaw_1A4;
-        EgRender_ResetHostState(&g_egrender_primary_host, 0x24);
-        EgRender_ZeroWords(&g_egrender_camera_state, 0xDC);
+        g_egfield_player_status.flag140 = 0;
+        g_egfield_spawn_pos.yaw_04 = g_egfield_spawn_pos.yaw_1A4;
+        EgCore_UpdateModelMatrixAndQuad(&g_egfield_spawn_pos, 0x24);
+        Memory_ZeroWords(&g_egfield_player_status, 0xDC);
 
-        g_egrender_camera_state.flag1C6 = -1;
-        g_egrender_camera_state.flag40 = 0;
-        g_egrender_camera_state.flag70 = -1;
-        g_egrender_camera_state.field148 = g_egrender_primary_host.yaw_04;
-        g_egrender_camera_state.field04 = 50.0f;
-        g_egrender_camera_state.field08 = 100.0f;
-        g_egrender_camera_state.field0C = g_egrender_camera_scale;
-        g_egrender_camera_state.field48 = g_egrender_primary_host.field24;
-        g_egrender_camera_state.ptr1C = cam_ptr;
-        g_egrender_primary_host.flag150 = 0;
+        g_egfield_player_status.flag1C6 = -1;
+        g_egfield_player_status.flag40 = 0;
+        g_egfield_player_status.flag70 = -1;
+        g_egfield_player_status.field148 = g_egfield_spawn_pos.yaw_04;
+        g_egfield_player_status.field04 = 50.0f;
+        g_egfield_player_status.field08 = 100.0f;
+        g_egfield_player_status.field0C = g_egrender_camera_scale;
+        g_egfield_player_status.field48 = g_egfield_spawn_pos.field24;
+        g_egfield_player_status.ptr1C = cam_ptr;
+        g_egfield_spawn_pos.flag150 = 0;
         value_node->active = 0;
-        g_egrender_camera_state.field44 = g_egrender_primary_host.field24;
-        g_egrender_camera_state.ptr18 = cam_ptr;
+        g_egfield_player_status.field44 = g_egfield_spawn_pos.field24;
+        g_egfield_player_status.ptr18 = cam_ptr;
     }
 
     return 0;
@@ -422,7 +421,7 @@ s32 EgRender_BindAnimChannel(void *unused_ctx, EgRenderTargetLookupNode *lookup_
     s32 j;
 
     (void)unused_ctx;
-    target = EgRender_FindMotionTarget(lookup_node->target_kind, lookup_node->target_id);
+    target = EgRender_ResolveTarget(lookup_node->target_kind, lookup_node->target_id);
     for (i = 0; i < 16; i++) {
         if (g_egrender_anim_channels[i].target == target || g_egrender_anim_channels[i].target == NULL) {
             break;

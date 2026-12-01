@@ -102,7 +102,7 @@ static void egboot_w18_flush_strip(
     }
 
     GifDma_SendScratchpadChain(
-        egboot_w18_ptr_to_u32(pkt_base),
+        (u32)(uintptr_t)pkt_base,
         egboot_w18_qwc_diff(pkt_end, pkt_base));
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
 }

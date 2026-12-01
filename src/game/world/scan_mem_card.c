@@ -30,7 +30,7 @@ static void eg_w11_assign_mc_slots(EgWorldW11McTask *task) {
     s32 bit_idx;
 
     task->next_slot_letter = 0;
-    raw_count = (u32)func_001BC0B8();
+    raw_count = (u32)EgUtil_GetCardDirEntryCount();
     task->item_count = (u8)raw_count;
     if ((raw_count & 0xFFU) == 0U) {
         task->step_state = 0x0C;
@@ -83,7 +83,7 @@ static void eg_w11_advance_scan_or_finish(EgWorldW11McTask *task) {
 }
 
 static void eg_w11_update_newest_slot(void) {
-    if (func_001BC0B8() == 0) {
+    if (EgUtil_GetCardDirEntryCount() == 0) {
         return;
     }
     if (g_egworld_w11_newest_slot_idx == -1) {
@@ -106,7 +106,7 @@ s32 EgWorld_ScanMemCardSaves(EgWorldW11McTask *task, u8 slot_index) {
 
     switch (task->step_state) {
         case 0:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
             for (i = 0; i < 16; i++) {
@@ -128,10 +128,10 @@ s32 EgWorld_ScanMemCardSaves(EgWorldW11McTask *task, u8 slot_index) {
             break;
 
         case 2:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
-            err = func_001BC0C8();
+            err = EgUtil_GetCardErrorCode();
             if (err == 0) {
                 task->step_state = 3;
             } else {
@@ -154,10 +154,10 @@ s32 EgWorld_ScanMemCardSaves(EgWorldW11McTask *task, u8 slot_index) {
             break;
 
         case 4:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
-            err = func_001BC0C8();
+            err = EgUtil_GetCardErrorCode();
             if (err != 0) {
                 eg_w11_handle_mc_dir_err(task, err);
             } else {
@@ -184,7 +184,7 @@ s32 EgWorld_ScanMemCardSaves(EgWorldW11McTask *task, u8 slot_index) {
             break;
 
         case 7:
-            if (EgUtil_QueueCardOpD((s32)slot_index, 0, eg_w11_ptr_to_u32(g_egworld_w11_mc_icon_path)) != 0) {
+            if (EgUtil_QueueCardOpD((s32)slot_index, 0, (u32)(uintptr_t)g_egworld_w11_mc_icon_path) != 0) {
                 eg_w11_handle_mc_retry(task);
             } else {
                 task->step_state = 8;
@@ -192,12 +192,12 @@ s32 EgWorld_ScanMemCardSaves(EgWorldW11McTask *task, u8 slot_index) {
             break;
 
         case 8:
-            busy = func_001BBD20();
+            busy = EgUtil_StepMemoryCard();
             if (busy > 0) {
                 return 0;
             }
             if (busy < 0) {
-                err = func_001BC0C8();
+                err = EgUtil_GetCardErrorCode();
                 if (err == 0x2D) {
                     s32 idx = g_egworld_w11_mc_scan_idx;
                     u32 flags = eg_w11_mc_port_get_flags(&g_egworld_mc_port_info[idx]);
@@ -225,7 +225,7 @@ s32 EgWorld_ScanMemCardSaves(EgWorldW11McTask *task, u8 slot_index) {
                     (s32)slot_index,
                     0,
                     g_egworld_w11_mc_icon_path,
-                    eg_w11_ptr_to_u32(&g_egworld_w10_icon_sys),
+                    (u32)(uintptr_t)(&g_egworld_w10_icon_sys),
                     0x3C4U) != 0) {
                 eg_w11_handle_mc_retry(task);
             } else {
@@ -234,12 +234,12 @@ s32 EgWorld_ScanMemCardSaves(EgWorldW11McTask *task, u8 slot_index) {
             break;
 
         case 10:
-            busy = func_001BBD20();
+            busy = EgUtil_StepMemoryCard();
             if (busy > 0) {
                 return 0;
             }
             if (busy < 0) {
-                err = func_001BC0C8();
+                err = EgUtil_GetCardErrorCode();
                 if (err != 0x47) {
                     task->mc_result = (u8)err;
                     task->state = 0x0B;
@@ -312,7 +312,7 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
 
     switch (task->step_state) {
         case 0:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
             task->retry_count = 0;
@@ -334,11 +334,11 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
             break;
 
         case 2:
-            busy = func_001BBD20();
+            busy = EgUtil_StepMemoryCard();
             if (busy > 0) {
                 return 0;
             }
-            if (busy < 0 || func_001BC0C8() != 0) {
+            if (busy < 0 || EgUtil_GetCardErrorCode() != 0) {
                 task->retry_count = 0;
                 task->step_state = 0x0A;
             } else {
@@ -366,10 +366,10 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
             break;
 
         case 4:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
-            count = (u32)func_001BC0B8();
+            count = (u32)EgUtil_GetCardDirEntryCount();
             task->item_count = (u8)count;
             if ((count & 0xFFU) == 0U) {
                 task->retry_count = 0;
@@ -410,7 +410,7 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
             break;
 
         case 7:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
             eg_w11_update_newest_slot();
@@ -459,11 +459,11 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
             break;
 
         case 12:
-            busy = func_001BBD20();
+            busy = EgUtil_StepMemoryCard();
             if (busy > 0) {
                 return 0;
             }
-            if (busy < 0 || func_001BC0C8() != 0) {
+            if (busy < 0 || EgUtil_GetCardErrorCode() != 0) {
                 task->step_state = 0x14;
             } else {
                 task->step_state = 0x0D;
@@ -488,10 +488,10 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
             break;
 
         case 14:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
-            count = (u32)func_001BC0B8();
+            count = (u32)EgUtil_GetCardDirEntryCount();
             task->item_count = (u8)count;
             if ((count & 0xFFU) == 0U) {
                 task->step_state = 0x14;
@@ -529,7 +529,7 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
             break;
 
         case 17:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
             eg_w11_update_newest_slot();
@@ -568,14 +568,14 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
                     0,
                     0,
                     g_egworld_w11_mc_slot0_path,
-                    eg_w11_ptr_to_u32(g_egworld_save_buffer),
+                    (u32)(uintptr_t)g_egworld_save_buffer,
                     0x2448U);
             } else {
                 rc = EgUtil_McQueueCmd6(
                     1,
                     0,
                     g_egworld_w11_mc_slot1_path,
-                    eg_w11_ptr_to_u32(g_egworld_save_buffer),
+                    (u32)(uintptr_t)g_egworld_save_buffer,
                     0x2448U);
             }
             if (rc != 0) {
@@ -590,14 +590,14 @@ s32 EgWorld_AutoLoadNewestSave(EgWorldW11McTask *task) {
             break;
 
         case 21:
-            busy = func_001BBD20();
+            busy = EgUtil_StepMemoryCard();
             if (busy > 0) {
                 return 0;
             }
             if (busy < 0) {
                 return -1;
             }
-            func_001AE118(g_egworld_save_buffer);
+            EgWorld_ApplyAutoLoadChunks(g_egworld_save_buffer);
             task->delete_flag = 1;
             return 1;
 

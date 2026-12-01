@@ -58,7 +58,7 @@ void EgScript_UpdateIdleDelayAndChase(EgScriptW10Actor *actor, EgScriptW10State 
     }
 
     if (state->dist_18 < 8000.0f) {
-        f32 angle_diff = func_001B03C0(state->angle_14, actor->rot_20.y);
+        f32 angle_diff = EgUtil_AngleAbsDiff(state->angle_14, actor->rot_20.y);
 
         if (angle_diff < g_egscript_w10_idle_delay_chase_angle) {
             state->prev_phase_08 = 6U;
@@ -95,7 +95,7 @@ void EgScript_UpdateChaseStartAction(EgScriptW10Actor *actor, EgScriptW10State *
     }
 
     if (state->dist_18 < 8000.0f) {
-        f32 angle_diff = func_001B03C0(state->angle_14, actor->rot_20.y);
+        f32 angle_diff = EgUtil_AngleAbsDiff(state->angle_14, actor->rot_20.y);
 
         if (angle_diff < g_egscript_w10_chase_start_angle) {
             state->prev_phase_08 = 6U;
@@ -245,7 +245,7 @@ void EgScript_UpdateFastSidestepMotion(EgScriptW10Actor *actor, EgScriptW10State
 
 f32 EgScript_CalcFacingActionWeightA(EgScriptW10Actor *actor, EgScriptW10State *state) {
     f32 half_pi = g_egscript_w10_facing_weight_half_pi;
-    f32 angle_diff = func_001B03C0(state->angle_14, actor->rot_20.y);
+    f32 angle_diff = EgUtil_AngleAbsDiff(state->angle_14, actor->rot_20.y);
     f32 angle_factor;
     f32 jitter;
     f32 dist;
@@ -254,7 +254,7 @@ f32 EgScript_CalcFacingActionWeightA(EgScriptW10Actor *actor, EgScriptW10State *
     if (half_pi < angle_diff) {
         angle_factor = 1.0f;
     } else {
-        angle_factor = func_001B03C0(state->angle_14, actor->rot_20.y) / half_pi;
+        angle_factor = EgUtil_AngleAbsDiff(state->angle_14, actor->rot_20.y) / half_pi;
     }
 
     jitter = ((f32)rand() * g_egscript_w10_facing_weight_rand) * egscript_w10_f32_from_bits(0x30000000U);
@@ -382,9 +382,9 @@ void EgScript_DrawSlotItemIcons(s32 item_id) {
     s32 block_idx = (item_id + 800) * 2;
     u32 icon = (u32)g_egscript_inventory_blocks[block_idx]->icon_1b;
 
-    func_001030E8((s32)((icon * 8U) + 0x1A40U), 0, 0, 0x20, 0x10, 0x3B30, 0, 0, 0);
+    EgBoot_CopyGsVramImage((s32)((icon * 8U) + 0x1A40U), 0, 0, 0x20, 0x10, 0x3B30, 0, 0, 0);
     icon = (u32)g_egscript_inventory_blocks[block_idx]->icon_1b;
-    func_001030E8((s32)(icon + 0x21C0U), 0, 0, 8, 2, 0x3FFD, 0, 0, 0);
+    EgBoot_CopyGsVramImage((s32)(icon + 0x21C0U), 0, 0, 8, 2, 0x3FFD, 0, 0, 0);
 }
 
 s32 EgScript_CalcFlagCompletionPercent(void) {

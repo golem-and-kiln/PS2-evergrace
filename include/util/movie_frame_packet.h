@@ -118,24 +118,24 @@ extern u32 GsPacket_AddTex0(u32 pkt_addr, s32 tbp, s32 tbw, s32 psm, s32 tw, s32
 extern u32 GsPacket_AddTex1(u32 pkt_addr, s32 lcm, s32 mxl, s32 mmag, s32 mmin, s32 mtba, s32 l, s32 k);
 extern u32 GsPacket_AddTexturedSprite(u32 pkt_addr, const EgUtilGsRect *dst_rect, const EgUtilGsRect *uv_rect);
 
-extern void func_001B1560(u32 ctx_buf);
+extern void EgUtil_ResetRingBuffer(u32 ctx_buf);
 extern void MovieVideo_Init(EgUtilMovieVideoState *video_state, u32 video_buf, s32 video_size, u32 ring_a, u32 ring_b, s32 ring_count, u32 work_buf, s32 work_size);
-extern void func_001B1668(EgUtilMovieAudioState *audio_state, u32 audio_buf, s32 buf_size, s32 chunk_size);
-extern void func_001B30B0(EgUtilMovieVideoState *video_state, s32 stream_type, s32 stream_id, s32 (*callback)(void *), u32 ctx_buf);
+extern void MovieAudio_Init(EgUtilMovieAudioState *audio_state, u32 audio_buf, s32 buf_size, s32 chunk_size);
+extern void MovieVideo_AddStrCallback(EgUtilMovieVideoState *video_state, s32 stream_type, s32 stream_id, s32 (*callback)(void *), u32 ctx_buf);
 extern s32 Movie_VideoCallback(void *arg);
 extern s32 Movie_AudioCallback(void *arg);
-extern void func_001B3670(EgUtilMovieRingState *ring_state, u32 dma_buf, u32 tex_buf, s32 frame_count);
-extern void func_001B1210(void *arg);
+extern void MovieOut_Init(EgUtilMovieRingState *ring_state, u32 dma_buf, u32 tex_buf, s32 frame_count);
+extern void Movie_IdleThread(void *arg);
 extern void MovieVideo_Main(void *arg);
 extern s32 CreateThread(EgUtilThreadParam *param);
 extern s32 StartThread(s32 thread_id, void *arg);
-extern s32 func_001B4930(const char *path, s32 *out_size);
+extern s32 EgUtil_OpenFileWithSize(const char *path, s32 *out_size);
 extern void Exit(s32 code);
 extern s32 AddIntcHandler(s32 cause, s32 (*handler)(s32), s32 next);
-extern s32 func_001B4748(s32 cause);
+extern s32 EgUtil_MovieVblankHandler(s32 cause);
 extern s32 SCE__internal_sub_001BEEE8(s32 cause);
 extern s32 AddDmacHandler(s32 channel, s32 (*handler)(s32), s32 next);
-extern s32 func_001B4868(s32 channel);
+extern s32 EgUtil_MovieDmacHandler(s32 channel);
 extern s32 SCE__internal_sub_001BEFB8(s32 channel);
 
 u32 EgUtil_BuildMovieFramePacket(EgUtilMovieDisplay *disp, u32 dma_buf, u32 tex_buf, s32 field_idx);

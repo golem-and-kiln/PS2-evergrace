@@ -33,7 +33,7 @@ void EgStage_UpdateSceneNodeCollisions(void) {
                 EgStageW11ModelBounds *bounds;
                 f32 offset_y;
 
-                func_0014DAF0(node);
+                EgScript_UpdateActorBoundsAndCollision(node);
                 meta = node->meta_110;
                 kind = (s32)meta->id_02 / 1000;
                 bounds = meta->bounds_08;
@@ -58,7 +58,7 @@ void EgStage_LoadHudTextures(s32 wait_mode) {
     u32 aligned_addr = Memory_AlignUp(g_egcore_draw_pool_cursor, 0x10U);
     void *tex_pkt = egstage_w11_ptr_from_addr(aligned_addr);
 
-    func_001B06B8(9, aligned_addr, g_egboot_w10_rand_shift13 * 0x90U, 0x90U);
+    EgUtil_StartCdRead(9, aligned_addr, g_egboot_w10_rand_shift13 * 0x90U, 0x90U);
     if (wait_mode == -1) {
         EgUtil_PollCdStream(1);
     } else {
@@ -82,7 +82,7 @@ void EgStage_LoadAnimTextureBank(s32 mode) {
     if (mode != 1) {
         u32 aligned_addr = Memory_AlignUp(g_egcore_draw_pool_cursor, 0x10U);
         g_egcore_draw_pool_cursor = aligned_addr;
-        func_001B06B8(10, aligned_addr, 0U, 0x800U);
+        EgUtil_StartCdRead(10, aligned_addr, 0U, 0x800U);
         return;
     }
 
@@ -280,5 +280,5 @@ void EgStage_ResetMenuAndHudState(void) {
 
     g_egcore_hud_overlay.save_slot_a = 1;
     g_egcore_hud_overlay.save_slot_b = 0x26;
-    func_001BBF98();
+    EgUtil_InitMemoryCard();
 }

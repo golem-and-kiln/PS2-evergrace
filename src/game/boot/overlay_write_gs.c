@@ -83,7 +83,7 @@ void EgBoot_SubmitRootOverlayNodes(void) {
     }
 
     g_egboot_root_scene_node.base.flag_145 = 2U;
-    func_00109210(&g_egboot_root_scene_node);
+    EgBoot_UpdateNodeTransformPiZXY(&g_egboot_root_scene_node);
 
     g_egboot_root_scene_node.base.ot_index =
         (s32)(g_egboot_root_scene_node.base.matrix_40[3].floats[2] / g_egboot_w8_root_depth_step) + 2;
@@ -128,7 +128,7 @@ void EgBoot_RenderSceneFrame(s32 allow_stream_overlay) {
         EgBoot_CullAndSubmitStaticNodes1B0();
     }
     if ((g_egscript_overlay_config.active_mask & 0x20U) != 0U) {
-        func_001051D0();
+        EgBoot_CullAndSubmitMenuSceneNodes();
     }
     if ((g_egscript_overlay_config.active_mask & 0x2U) != 0U) {
         EgBoot_CullAndSubmitEntityNodes250();
@@ -137,16 +137,16 @@ void EgBoot_RenderSceneFrame(s32 allow_stream_overlay) {
         }
     }
 
-    func_00105BB8();
+    EgBoot_SubmitOtRenderBuckets();
 
     if ((g_egscript_overlay_config.active_mask & 0x2U) != 0U) {
-        func_0018B6C8();
+        EgRender_RenderAmbientSlotPool();
     }
     sceGsSyncPath(0, 0);
 
     if ((g_egscript_overlay_config.active_mask & 0x1U) != 0U) {
-        func_001084A0(&g_egfield_spawn_pos, 1);
-        func_001084A0(&g_egboot_root_scene_node, 1);
+        EgBoot_RenderNodeShadowPass(&g_egfield_spawn_pos, 1);
+        EgBoot_RenderNodeShadowPass(&g_egboot_root_scene_node, 1);
     }
 
     if ((g_egscript_overlay_config.active_mask & 0x8U) != 0U) {
@@ -158,7 +158,7 @@ void EgBoot_RenderSceneFrame(s32 allow_stream_overlay) {
                 && node->base.inactive_flag == 0U
                 && node->base.flag_145 != 0U
                 && node->field_1a0 != 0U) {
-                func_001084A0(node, 1);
+                EgBoot_RenderNodeShadowPass(node, 1);
             }
         }
     }
@@ -171,19 +171,19 @@ void EgBoot_RenderSceneFrame(s32 allow_stream_overlay) {
                 && node->base.flag_142 == 0U
                 && node->base.inactive_flag == 0U
                 && ((s32)node->base.model->id_02 / 1000) != 9) {
-                func_001084A0(node, 1);
+                EgBoot_RenderNodeShadowPass(node, 1);
             }
         }
     }
 
     sceGsSyncPath(0, 0);
-    func_00106160();
+    EgBoot_ProcessOtSceneNodes();
 
     if ((g_egscript_overlay_config.active_mask & 0x1U) != 0U) {
-        func_00179628();
+        EgActor_RenderTrailEffect();
     }
     if ((g_egscript_overlay_config.active_mask & 0x2U) != 0U) {
-        func_0018C3A8();
+        EgRender_FlushAndEnqueueEnvLayers();
     }
 
     EgAnim_PresentBufferedScreen();
@@ -199,9 +199,9 @@ void EgBoot_RenderSceneFrame(s32 allow_stream_overlay) {
         EgAnim_RenderStreamOverlay();
     }
 
-    func_0010B2D8();
+    EgBoot_DispatchOverlayCmd();
 
     if (g_egcore_overlay_locked == 0) {
-        func_0010A930();
+        EgBoot_DrawPauseFadeOverlay();
     }
 }

@@ -206,20 +206,20 @@ void EgCore_DrawWindowTintFrame(s32 x, s32 y, s32 width, s32 height, s32 z_val) 
     }
     frame_color = (s32)(col_rb | col_r);
 
-    func_001020E0(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
     g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     EgCore_EmitDmaAaLine(x, y, width, height, 0x60, frame_color, z_val);
 
-    func_0011AC58(inner_x, inner_y, edge_w, 2, 0x60, 0x00404060, 0x00404060, 0x004040A0, 0x004040A0, z_val);
-    func_0011AC58(mid_x, inner_y, edge_w, 2, 0x60, 0x004040A0, 0x004040A0, 0x00404060, 0x00404060, z_val);
-    func_0011AC58(inner_x, inner_y, 3, edge_h, 0x60, 0x00404060, 0x004040A0, 0x00404060, 0x004040A0, z_val);
-    func_0011AC58(inner_x, mid_y, 3, edge_h, 0x60, 0x004040A0, 0x00404060, 0x004040A0, 0x00404060, z_val);
-    func_0011AC58(right_x, inner_y, 3, edge_h, 0x60, 0x00404060, 0x004040A0, 0x00404060, 0x004040A0, z_val);
-    func_0011AC58(right_x, mid_y, 3, edge_h, 0x60, 0x004040A0, 0x00404060, 0x004040A0, 0x00404060, z_val);
-    func_0011AC58(inner_x, bot_y, edge_w, 2, 0x60, 0x00404060, 0x00404060, 0x004040A0, 0x004040A0, z_val);
-    func_0011AC58(mid_x, bot_y, edge_w, 2, 0x60, 0x004040A0, 0x004040A0, 0x00404060, 0x00404060, z_val);
+    EgCore_EmitDmaShadedColorRect(inner_x, inner_y, edge_w, 2, 0x60, 0x00404060, 0x00404060, 0x004040A0, 0x004040A0, z_val);
+    EgCore_EmitDmaShadedColorRect(mid_x, inner_y, edge_w, 2, 0x60, 0x004040A0, 0x004040A0, 0x00404060, 0x00404060, z_val);
+    EgCore_EmitDmaShadedColorRect(inner_x, inner_y, 3, edge_h, 0x60, 0x00404060, 0x004040A0, 0x00404060, 0x004040A0, z_val);
+    EgCore_EmitDmaShadedColorRect(inner_x, mid_y, 3, edge_h, 0x60, 0x004040A0, 0x00404060, 0x004040A0, 0x00404060, z_val);
+    EgCore_EmitDmaShadedColorRect(right_x, inner_y, 3, edge_h, 0x60, 0x00404060, 0x004040A0, 0x00404060, 0x004040A0, z_val);
+    EgCore_EmitDmaShadedColorRect(right_x, mid_y, 3, edge_h, 0x60, 0x004040A0, 0x00404060, 0x004040A0, 0x00404060, z_val);
+    EgCore_EmitDmaShadedColorRect(inner_x, bot_y, edge_w, 2, 0x60, 0x00404060, 0x00404060, 0x004040A0, 0x004040A0, z_val);
+    EgCore_EmitDmaShadedColorRect(mid_x, bot_y, edge_w, 2, 0x60, 0x004040A0, 0x004040A0, 0x00404060, 0x00404060, z_val);
 
     EgCore_FlushGifPacket(0x24);
 }
@@ -238,7 +238,7 @@ void EgCore_DrawWindowBorderBox(s32 x, s32 y, s32 width, s32 height, s32 z_val) 
     }
     box_color = (s32)(col_r | col_g | col_b);
 
-    func_001020E0(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
     EgCore_BeginGifTexPacket(&g_egcore_w7_window_tex0);
 
@@ -357,7 +357,7 @@ void EgCore_BuildHudStripQuads(void) {
         indices[idx] = g_egcore_w7_hud_strip_indices[idx];
     }
 
-    func_0011D910();
+    EgCore_InitHudStripPalette();
     pkt_start = eg_align_draw_slice_cursor();
     eg_set_draw_slice_cursor(pkt_start);
 

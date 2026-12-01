@@ -16,9 +16,9 @@ Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, 
 
 ## Current Progress
 
-- **C99 Source Units:** `183` clean files (`84,306` lines, `0` lint findings)
+- **C99 Source Units:** `183` clean files (`84,312` lines, `0` lint findings)
 - **Functions & Symbols:** `1,488` semantic C99 functions / `2,363` named symbols (`100%` named)
-- **Recovered Types:** `2,357` structs / `13,863` named fields / `1,859` named globals
+- **Recovered Types:** `2,347` structs / `13,773` named fields / `1,873` named globals
 
 ## Subsystem Map (`src/game/`)
 

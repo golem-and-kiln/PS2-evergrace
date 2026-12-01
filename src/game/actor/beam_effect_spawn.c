@@ -217,7 +217,7 @@ static s32 eg_actor_w10_prepare_render_entity(
         task->work_buf_id = work_idx;
     }
 
-    func_0011E458(free_entity, &g_egscript_render_slot_pool[entry_idx], 5, spawn_pos, rot_vec, scale_vec);
+    EgCore_InitEntitySlot(free_entity, &g_egscript_render_slot_pool[entry_idx], 5, spawn_pos, rot_vec, scale_vec);
 
     if ((g_egscript_render_slot_pool[entry_idx].flags_01 & 1u) != 0u) {
         EgCore_UpdateModelMatrixAndQuad(free_entity);
@@ -442,7 +442,7 @@ static void eg_actor_w10_step_attached_anim(
             return;
         }
         if ((frame % (u32)step_interval) == 0u) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, (u32)entity->anim_frame);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, (u32)entity->anim_frame);
         }
     }
 }
@@ -490,7 +490,7 @@ static void eg_actor_w10_spawn_attached_hit(
         cb = EgEquip_HandleAttackHitReaction;
     }
 
-    hit = func_001702B0(
+    hit = EgActor_AllocDrawPacket(
         entity,
         payload->hit_param_18,
         (u16)(payload->hit_mask_1c | (u32)param->hit_flag_byte),

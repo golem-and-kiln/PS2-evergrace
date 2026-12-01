@@ -102,7 +102,7 @@ static EgBootW9Qword *egboot_w9_flush_gif_buffer(EgBootW9Qword *pkt) {
     EgBootW9Qword *base_ptr = egboot_w9_gif_buf(buf_idx);
     u32 next_idx;
 
-    GifDma_SendScratchpadChain(egboot_w9_ptr_to_u32(base_ptr), egboot_w9_qwc_diff(pkt, base_ptr));
+    GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w9_qwc_diff(pkt, base_ptr));
     next_idx = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
     g_egcore_gif_buffer_index = next_idx;
     return egboot_w9_gif_buf(next_idx);
@@ -113,7 +113,7 @@ static void egboot_w9_flush_gif_if_nonempty(EgBootW9Qword *pkt) {
     EgBootW9Qword *base_ptr = egboot_w9_gif_buf(buf_idx);
 
     if (pkt != base_ptr) {
-        GifDma_SendScratchpadChain(egboot_w9_ptr_to_u32(base_ptr), egboot_w9_qwc_diff(pkt, base_ptr));
+        GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w9_qwc_diff(pkt, base_ptr));
         g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
     }
 }
@@ -150,7 +150,7 @@ void EgBoot_CullAndSubmitMenuSceneNodes(void) {
         EgBoot_UpdateNodeTransformModeC(node);
 
         if (node->skel_meta->cull_box != NULL) {
-            if (func_00122BF0(node->skel_meta->cull_box) == 0) {
+            if (EgField_IsCullBoxVisible(node->skel_meta->cull_box) == 0) {
                 continue;
             }
         }
@@ -163,10 +163,10 @@ void EgBoot_CullAndSubmitMenuSceneNodes(void) {
             continue;
         }
 
-        node->cb_124 = func_0010F168;
+        node->cb_124 = EgBoot_TransformProjectVerts;
         node->cb_128 = NULL;
         node->cb_12c = egboot_w9_as_cb_scale(EgBoot_ScaleVec4ByConst);
-        node->cb_130 = func_0010DF28;
+        node->cb_130 = EgBoot_SubmitEntityGifTexturedConstLitSubdiv;
 
         flags_24 = node->skel_meta->flags_24;
         if (flags_24->flag_01 != 0U) {
@@ -199,7 +199,7 @@ void EgBoot_CullAndSubmitMenuSceneNodes(void) {
         EgBoot_UpdateNodeTransformModeC(node);
 
         if (node->skel_meta->cull_box != NULL) {
-            if (func_00122BF0(node->skel_meta->cull_box) == 0) {
+            if (EgField_IsCullBoxVisible(node->skel_meta->cull_box) == 0) {
                 continue;
             }
         }
@@ -212,10 +212,10 @@ void EgBoot_CullAndSubmitMenuSceneNodes(void) {
             continue;
         }
 
-        node->cb_124 = func_0010F168;
+        node->cb_124 = EgBoot_TransformProjectVerts;
         node->cb_128 = NULL;
         node->cb_12c = egboot_w9_as_cb_scale(EgBoot_ScaleVec4ByConst);
-        node->cb_130 = func_0010DF28;
+        node->cb_130 = EgBoot_SubmitEntityGifTexturedConstLitSubdiv;
 
         flags_24 = node->skel_meta->flags_24;
         if ((flags_24 != NULL) && (flags_24->flag_01 != 0U)) {
@@ -253,8 +253,8 @@ void EgBoot_CullAndSubmitEntityAList(void) {
 
         meta = node->skel_meta;
         if ((meta->flags_04 & 0x4U) != 0U) {
-            func_00109360(node);
-            func_00106778(node, 0, NULL);
+            EgBoot_UpdateNodeTransformYReflect(node);
+            EgBoot_DispatchNodeRender(node, 0, NULL);
             continue;
         }
 
@@ -266,11 +266,11 @@ void EgBoot_CullAndSubmitEntityAList(void) {
         }
 
         node->vis_stage += 1U;
-        func_001094B0(node);
+        EgBoot_UpdateNodeTransformFull(node);
 
         meta = node->skel_meta;
         if (meta->cull_box != NULL) {
-            if (func_00122BF0(meta->cull_box) == 0) {
+            if (EgField_IsCullBoxVisible(meta->cull_box) == 0) {
                 continue;
             }
             meta = node->skel_meta;
@@ -294,7 +294,7 @@ void EgBoot_CullAndSubmitEntityAList(void) {
         EgCore_SetupEntityLights(node);
 
         if (node->flag_144 != 0U) {
-            node->cb_130 = (node->cb_128 != NULL) ? func_0010DA40 : func_0010D570;
+            node->cb_130 = (node->cb_128 != NULL) ? EgBoot_SubmitEntityGifTexturedLitSpecSubdiv : EgBoot_SubmitEntityGifTexturedLitSubdiv;
             egboot_w9_link_ot_head(node, &g_egboot_slot_id_table_a[1]);
             continue;
         }
@@ -311,7 +311,7 @@ void EgBoot_CullAndSubmitEntityAList(void) {
         }
 
         if (node->cb_128 != NULL) {
-            node->cb_130 = func_0010CDD0;
+            node->cb_130 = EgBoot_SubmitEntityGifTexturedExtraLit;
             egboot_w9_link_ot_head(node, &g_egboot_slot_id_table_a[1]);
         } else if (node->skel_meta->flags_10 == NULL) {
             node->cb_130 = egboot_w9_as_cb_lit(EgBoot_SubmitEntityGifTexturedLit);
@@ -331,12 +331,12 @@ void EgBoot_CullAndSubmitEntityAList(void) {
                     g_egboot_vif_main_packet_cursor,
                     0x1A40U,
                     1);
-                g_egboot_vif_main_packet_cursor = func_00107F80(
+                g_egboot_vif_main_packet_cursor = EgBoot_BuildShadowGroupVifChain(
                     node,
                     &g_egboot_vif_main_tags[1],
                     g_egboot_vif_main_packet_cursor);
             }
-            g_egboot_vif_main_packet_cursor = func_00107230(
+            g_egboot_vif_main_packet_cursor = EgBoot_BuildNodeVifChainAlt(
                 node,
                 &g_egboot_vif_main_tags[1],
                 g_egboot_vif_main_packet_cursor);
@@ -384,7 +384,7 @@ void EgBoot_CullAndSubmitEntityBList(void) {
 
         meta = node->skel_meta;
         if (meta->cull_box != NULL) {
-            if (func_00122BF0(meta->cull_box) == 0) {
+            if (EgField_IsCullBoxVisible(meta->cull_box) == 0) {
                 continue;
             }
             meta = node->skel_meta;
@@ -409,7 +409,7 @@ void EgBoot_CullAndSubmitEntityBList(void) {
 
         meta = node->skel_meta;
         if (node->flag_144 != 0U) {
-            node->cb_130 = (node->cb_128 != NULL) ? func_0010DA40 : func_0010D570;
+            node->cb_130 = (node->cb_128 != NULL) ? EgBoot_SubmitEntityGifTexturedLitSpecSubdiv : EgBoot_SubmitEntityGifTexturedLitSubdiv;
         } else {
             ot_bucket = (s32)(node->model_view_matrix.cols[3].z / g_egboot_w9_ot_depth_scale_d) + 2;
             node->ot_bucket = ot_bucket;
@@ -421,7 +421,7 @@ void EgBoot_CullAndSubmitEntityBList(void) {
                 node->flag_13e = 1U;
             }
             node->cb_130 = (node->cb_128 != NULL)
-                ? func_0010CDD0
+                ? EgBoot_SubmitEntityGifTexturedExtraLit
                 : egboot_w9_as_cb_lit(EgBoot_SubmitEntityGifTexturedLit);
         }
 
@@ -430,7 +430,7 @@ void EgBoot_CullAndSubmitEntityBList(void) {
             egboot_w9_link_ot_head(node, &g_egboot_slot_id_table_b[node->ot_bucket]);
         } else if ((node->flag_144 == 0U) && (meta->flags_10 != NULL)) {
             if (node->ot_bucket < EGBOOT_W9_OT_MAX_BUCKET) {
-                g_egboot_vif_main_packet_cursor = func_00107230(
+                g_egboot_vif_main_packet_cursor = EgBoot_BuildNodeVifChainAlt(
                     node,
                     &g_egboot_vif_main_tags[node->ot_bucket],
                     g_egboot_vif_main_packet_cursor);

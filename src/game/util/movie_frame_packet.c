@@ -86,7 +86,7 @@ s32 EgUtil_InitMoviePlayer(const char *movie_path) {
     *EGUTIL_DMAC_CTRL |= EGUTIL_DMAC_CTRL_ENABLE_MASK;
     *EGUTIL_DMAC_STAT = EGUTIL_DMAC_STAT_VIF1_MASK;
 
-    func_001B1560(g_egutil_movie_mem.ctx_buf);
+    EgUtil_ResetRingBuffer(g_egutil_movie_mem.ctx_buf);
     MovieVideo_Init(
         &g_egutil_movie_video_state,
         g_egutil_movie_mem.video_buf,
@@ -97,14 +97,14 @@ s32 EgUtil_InitMoviePlayer(const char *movie_path) {
         g_egutil_movie_mem.work_buf,
         0x280
     );
-    func_001B1668(&g_egutil_movie_audio_state, g_egutil_movie_mem.audio_buf, 0xC000, 0x6000);
-    func_001B30B0(&g_egutil_movie_video_state, 0, 0, Movie_VideoCallback, g_egutil_movie_mem.ctx_buf);
+    MovieAudio_Init(&g_egutil_movie_audio_state, g_egutil_movie_mem.audio_buf, 0xC000, 0x6000);
+    MovieVideo_AddStrCallback(&g_egutil_movie_video_state, 0, 0, Movie_VideoCallback, g_egutil_movie_mem.ctx_buf);
 
     if (g_egutil_movie_audio_enabled != 0) {
-        func_001B30B0(&g_egutil_movie_video_state, 2, 0, Movie_AudioCallback, g_egutil_movie_mem.ctx_buf);
+        MovieVideo_AddStrCallback(&g_egutil_movie_video_state, 2, 0, Movie_AudioCallback, g_egutil_movie_mem.ctx_buf);
     }
 
-    func_001B3670(
+    MovieOut_Init(
         &g_egutil_movie_ring_state,
         (g_egutil_movie_mem.frame_dma_buf & EGUTIL_EE_PHYS_MASK) | EGUTIL_EE_UNCACHED_BIT,
         g_egutil_movie_mem.frame_tex_buf,
@@ -128,7 +128,7 @@ s32 EgUtil_InitMoviePlayer(const char *movie_path) {
         );
     }
 
-    thread_param.entry = func_001B1210;
+    thread_param.entry = Movie_IdleThread;
     thread_param.stack = g_egutil_movie_mem.thread_stack_a;
     thread_param.stack_size = 0x800;
     thread_param.gp_reg = &g_egutil_gp_base;
@@ -146,14 +146,14 @@ s32 EgUtil_InitMoviePlayer(const char *movie_path) {
     g_egutil_movie_video_thread_id = CreateThread(&thread_param);
     StartThread(g_egutil_movie_video_thread_id, &g_egutil_movie_video_state);
 
-    file_desc = func_001B4930(movie_path, &g_egutil_movie_file_size);
+    file_desc = EgUtil_OpenFileWithSize(movie_path, &g_egutil_movie_file_size);
     if (file_desc < 0) {
         Exit(1);
     }
     g_egutil_movie_file_fd = file_desc;
 
-    g_egutil_movie_video_state.vblank_handler_id = AddIntcHandler(2, func_001B4748, 0);
+    g_egutil_movie_video_state.vblank_handler_id = AddIntcHandler(2, EgUtil_MovieVblankHandler, 0);
     SCE__internal_sub_001BEEE8(2);
-    g_egutil_movie_video_state.dmac_handler_id = AddDmacHandler(2, func_001B4868, 0);
+    g_egutil_movie_video_state.dmac_handler_id = AddDmacHandler(2, EgUtil_MovieDmacHandler, 0);
     return SCE__internal_sub_001BEFB8(2);
 }

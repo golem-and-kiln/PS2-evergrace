@@ -109,9 +109,9 @@ extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern s32 EgWorld_StepFloatTowards(f32 *value, f32 target, f32 step);
 extern s32 sprintf(char *buf, const char *fmt, ...);
 
-extern void func_001020E0(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-extern void func_0011AC58(s32 x, s32 y, s32 w, s32 h, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
-extern void func_0011D910(void);
+extern void EgBoot_SetGsTest(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern void EgCore_EmitDmaShadedColorRect(s32 x, s32 y, s32 w, s32 h, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
+extern void EgCore_InitHudStripPalette(void);
 
 static inline u8 *eg_align_draw_slice_cursor(void) {
     u32 aligned = Memory_AlignUp((u32)(uintptr_t)g_egcore_draw_slice_cursor, 0x10U);

@@ -202,8 +202,8 @@ extern s32 EgWorld_StepVec3Towards(const EgRenderW7Vec3 *target, EgRenderW7Vec3 
 extern void Entity_ResetSlot(u32 slot_index);
 extern void EgEquip_SetEntityRecordFlags(EgRenderW7Entity *entity, u8 primary_flag, u8 secondary_flag);
 extern void EgCore_UpdateModelMatrixAndQuad(EgRenderW7Entity *model_unit);
-extern void func_0011E458(EgRenderW7Entity *slot, EgRenderW7RenderSlot *entry, s32 mode, EgRenderW7Vec4 *pos, EgRenderW7Vec4 *rot, EgRenderW7Vec4 *scale);
-extern void func_0017B228(void);
+extern void EgCore_InitEntitySlot(EgRenderW7Entity *slot, EgRenderW7RenderSlot *entry, s32 mode, EgRenderW7Vec4 *pos, EgRenderW7Vec4 *rot, EgRenderW7Vec4 *scale);
+extern void EgActor_UpdateAttachedBeamEffect(void);
 
 s32 EgRender_SpawnEffectTask(void *unused0, void *unused1, const EgRenderW7SpawnParam *param, EgRenderW7Entity *source_entity);
 void EgRender_UpdateAmbientParticle(EgRenderW7AmbientParticle *particle);

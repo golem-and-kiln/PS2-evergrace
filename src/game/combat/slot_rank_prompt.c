@@ -62,7 +62,7 @@ void EgCombat_UpdateEquipSlotMenu(EgCombatEquipSlotMenu *menu) {
         }
         party = g_egcore_party_status.parity & 1U;
         inv_entry = g_egscript_inventory_blocks[(u32)sub_id + 0x2BCU].entries[party];
-        func_00162830(&menu->state_10, 0, 0, 0x40, inv_entry->label_text);
+        EgCombat_InitTextBox(&menu->state_10, 0, 0, 0x40, inv_entry->label_text);
         EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 4, -1, 0, 0x3F, -1);
     }
 
@@ -85,7 +85,7 @@ void EgCombat_UpdateEquipSlotMenu(EgCombatEquipSlotMenu *menu) {
                 return;
             }
             g_egcore_party_status.slots[party].equipped_sub_id = 0x63U;
-            func_00163620();
+            EgMenu_ResetPlayerRigEffects();
             FadeSlot_Allocate(7U, 0x63U, party);
             menu->close_flag = 1U;
             EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 1, -1, 0, 0x3F, -1);
@@ -94,7 +94,7 @@ void EgCombat_UpdateEquipSlotMenu(EgCombatEquipSlotMenu *menu) {
 
         party = g_egcore_party_status.parity & 1U;
         item_id = menu->slot_items[menu->selected_slot - 1U];
-        if (func_0014EEE8((s32)item_id, (s32)g_egcore_party_status.slots[party].category_slots[item_id], 2) != 0) {
+        if (EgScript_GetOrSetSlotBrokenFlag((s32)item_id, (s32)g_egcore_party_status.slots[party].category_slots[item_id], 2) != 0) {
             EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 3, -1, 0, 0x3F, -1);
             return;
         }
@@ -115,7 +115,7 @@ void EgCombat_UpdateEquipSlotMenu(EgCombatEquipSlotMenu *menu) {
 
         g_egcore_party_status.slots[party].equipped_sub_id = sub_id;
         g_egcore_hud_overlay.active_categories[party] = item_id;
-        func_00163620();
+        EgMenu_ResetPlayerRigEffects();
         FadeSlot_Allocate(7U, (u32)sub_id, party);
         menu->close_flag = 1U;
         EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 1, -1, 0, 0x3F, -1);
@@ -217,10 +217,10 @@ void EgCombat_InitEquipRankPrompt(EgCombatRankPromptState *prompt) {
     bonus_sum = 0;
     for (i = 1; i < 4; i += 1) {
         party_off = g_egcore_party_status.parity & 1U;
-        sub_id = func_0014EF88(i, (s32)g_egcore_party_status.slots[party_off].category_slots[i], 5);
+        sub_id = EgScript_GetOrSetSlotByte04(i, (s32)g_egcore_party_status.slots[party_off].category_slots[i], 5);
         counts[sub_id] += 1U;
         party_off = g_egcore_party_status.parity & 1U;
-        if (func_0014EEE8(i, (s32)g_egcore_party_status.slots[party_off].category_slots[i], 2) == 0) {
+        if (EgScript_GetOrSetSlotBrokenFlag(i, (s32)g_egcore_party_status.slots[party_off].category_slots[i], 2) == 0) {
             party_off = g_egcore_party_status.parity & 1U;
             loop_entry = g_egscript_inventory_blocks[(u32)i * 0x64U + (u32)g_egcore_party_status.slots[party_off].category_slots[i]].entries[party_off];
             bonus_sum += (s32)egcombat_w6_cbytes_add(loop_entry->reserved_06, sub_id)[0];
@@ -291,7 +291,7 @@ void EgCombat_InitEquipRankPrompt(EgCombatRankPromptState *prompt) {
     if (rank == 20 && FlagTable_GetBit(0x23, (s32)((g_egcore_party_status.parity & 1U) | 8U)) == 0) {
         prompt->callback = EgCombat_UpdatePromptChannel88;
     } else {
-        prompt->callback = func_0016C110;
+        prompt->callback = EgMenu_CloseTargetPreviewArrows;
     }
 }
 
@@ -325,7 +325,7 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
     if (aux_panel != NULL && aux_panel->layout->closed_flag == 1) {
         return;
     }
-    if (func_00152998(0) != 1) {
+    if (EgStage_StepEquipPreviewLoad(0) != 1) {
         return;
     }
 
@@ -343,7 +343,7 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
     rect[2] = 0x80;
     rect[3] = 0x80;
 
-    detail_panel->bg_node = func_00166420(4, rect, box_bounds, &vec_a, &vec_b);
+    detail_panel->bg_node = EgMenu_CreateBodyVecNode(4, rect, box_bounds, &vec_a, &vec_b);
 
     item_group = detail_panel->item_id / 100;
     inv_entry = g_egscript_inventory_blocks[detail_panel->item_id].entries[g_egcore_party_status.parity & 1U];
@@ -352,7 +352,7 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
     }
 
     if (item_group == 8 || item_group == 4) {
-        detail_panel->border_node = func_00166080(
+        detail_panel->border_node = EgMenu_CreateTextNode(
             layout->base_x + 8,
             layout->base_y + 0x88,
             inv_entry->label_text,
@@ -367,7 +367,7 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
         detail_panel->title_node = NULL;
     } else {
         detail_panel->border_node = NULL;
-        detail_panel->title_node = func_00166080(
+        detail_panel->title_node = EgMenu_CreateTextNode(
             layout->base_x + 8,
             layout->base_y + 0x80,
             egcombat_w6_u8_to_str(g_egcombat_w6_str_item_prefix),
@@ -375,14 +375,14 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
             layout->priority + 1,
             0x80);
         prefix_len = (s32)strlen(egcombat_w6_u8_to_str(g_egcombat_w6_str_item_prefix)) + 1;
-        detail_panel->desc_node = func_00166080(
+        detail_panel->desc_node = EgMenu_CreateTextNode(
             layout->base_x + prefix_len * 9,
             layout->base_y + 0x80,
             egcombat_w6_u8_to_str(g_egcombat_w6_str_category_names[inv_entry->flag_byte]),
             0x7F,
             layout->priority + 1,
             0x80);
-        detail_panel->sub_node = func_00166080(
+        detail_panel->sub_node = EgMenu_CreateTextNode(
             layout->base_x + 8,
             layout->base_y + 0x94,
             egcombat_w6_u8_to_str(g_egcombat_w6_str_equip_hint),
@@ -397,7 +397,7 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
             if (i < (s32)inv_entry->flag_byte && inv_entry->bonus_ids[i] != 0xFFU) {
                 bonus_entry = g_egscript_inventory_blocks[(u32)inv_entry->bonus_ids[i] + 0x2BCU]
                                   .entries[g_egcore_party_status.parity & 1U];
-                detail_panel->extra_nodes[i] = func_00166080(
+                detail_panel->extra_nodes[i] = EgMenu_CreateTextNode(
                     layout->base_x + 0x38,
                     layout->base_y + 0xA8 + i * 0x14,
                     bonus_entry->desc_text,
@@ -410,7 +410,7 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
 
     status_mode = status_panel->slot_mode;
     if (status_mode == 4) {
-        detail_panel->header_node_a = func_001665F0(
+        detail_panel->header_node_a = EgMenu_CreateSlideTask(
             &g_egcombat_dialog_title[0],
             g_egcombat_dialog_title[0].uv_data,
             rect[0] + rect[2] + 4,
@@ -421,7 +421,7 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
             0x7F,
             0x00808080U,
             0x00F42C00U);
-        detail_panel->header_node_b = func_001665F0(
+        detail_panel->header_node_b = EgMenu_CreateSlideTask(
             &g_egcombat_dialog_title[1],
             g_egcombat_dialog_title[1].uv_data,
             rect[0] - 0x14,
@@ -447,7 +447,7 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
 
     menu->voice_id = sound_id;
     atof(sound_id);
-    menu->callback = func_0016A0A8;
+    menu->callback = EgMenu_ConfirmEquipAction;
 }
 
 void EgCombat_UpdateRenderTargetList(EgCombatTargetListCtrl *ctrl) {
@@ -482,7 +482,7 @@ void EgCombat_UpdateRenderTargetList(EgCombatTargetListCtrl *ctrl) {
             }
         }
         EgCombat_InitFadeTask(egcombat_w6_panel_as_fade_task(header));
-        ctrl->callback = func_001693F0;
+        ctrl->callback = EgMenu_CancelTargetListPanel;
         return;
     }
 
@@ -508,14 +508,14 @@ void EgCombat_UpdateRenderTargetList(EgCombatTargetListCtrl *ctrl) {
                     color = 0x00808080U;
                     alpha = 0x7F;
                 }
-                ctrl->name_nodes[i] = func_00166080(
+                ctrl->name_nodes[i] = EgMenu_CreateTextNode(
                     header->text_x + 0x20,
                     egcombat_w6_cbytes_add_s32(header->label_buf, row_off + 8),
                     g_egcombat_render_targets.entries[scroll_base + i].name_ptr,
                     alpha,
                     header->priority + 1,
                     0x40);
-                ctrl->value_nodes[i] = func_00166110(
+                ctrl->value_nodes[i] = EgMenu_CreateNumberNode(
                     header->text_x + 0xE0,
                     egcombat_w6_cbytes_add_s32(header->label_buf, row_off + 0x0E),
                     g_egcombat_render_targets.entries[scroll_base + i].sort_depth,
@@ -604,14 +604,14 @@ void EgCombat_HandleItemGridInput(EgCombatEquipMenuState *menu) {
                 atof(0x78);
             }
         }
-        menu->callback = func_0016ACB0;
+        menu->callback = EgMenu_ConfirmEquipDetailSelect;
         return;
     }
 
     if (g_egcombat_color_slots.btn_cancel == 1U) {
         preview->dirty = 1;
         grid->dirty_flag = 1;
-        menu->callback = func_0016AC70;
+        menu->callback = EgMenu_WaitItemGridCloseForDialog;
         EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 2, 0x3C, 0, 0x40, 0x7F);
         return;
     }
@@ -668,7 +668,7 @@ void EgCombat_HandleItemGridInput(EgCombatEquipMenuState *menu) {
     } else {
         preview->item_id = slot_entry->item_id;
         preview->item_param = slot_entry->item_param;
-        preview->stat_val = func_0014E1E0((slot_entry->item_id * 10) | (s32)(g_egcore_party_status.parity & 1U), 0, 2);
+        preview->stat_val = EgAi_UpdateSlotEntryCount((slot_entry->item_id * 10) | (s32)(g_egcore_party_status.parity & 1U), 0, 2);
     }
     preview->active = 1;
 }
@@ -701,7 +701,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
     egcombat_w6_step_hud_slot(slot_d, &slot_states[6], &slot_states[7]);
 
     if (slot_states[0] != 0U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[1],
             &g_egcombat_w6_hud_glyph_table[EGCOMBAT_W6_HUD_GLYPH_BASE_IDX],
             0x4A,
@@ -709,7 +709,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
             slot_states[0],
             0x80U,
             6);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[0],
             &g_egcombat_w6_hud_glyph_table[slot_states[1]],
             0x66,
@@ -720,7 +720,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
     }
 
     if (slot_states[2] != 0U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[1],
             &g_egcombat_w6_hud_glyph_table[EGCOMBAT_W6_HUD_GLYPH_BASE_IDX + 1],
             0xC2,
@@ -728,7 +728,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
             slot_states[2],
             0x80U,
             6);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[0],
             &g_egcombat_w6_hud_glyph_table[slot_states[3]],
             0xDE,
@@ -739,7 +739,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
     }
 
     if (slot_states[4] != 0U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[1],
             &g_egcombat_w6_hud_glyph_table[EGCOMBAT_W6_HUD_GLYPH_BASE_IDX + 2],
             0x13A,
@@ -747,7 +747,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
             slot_states[4],
             0x80U,
             6);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[0],
             &g_egcombat_w6_hud_glyph_table[slot_states[5]],
             0x156,
@@ -758,7 +758,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
     }
 
     if (slot_states[6] != 0U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[1],
             &g_egcombat_w6_hud_glyph_table[EGCOMBAT_W6_HUD_GLYPH_BASE_IDX + 3],
             0x1B2,
@@ -766,7 +766,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
             slot_states[6],
             0x80U,
             6);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[0],
             &g_egcombat_w6_hud_glyph_table[slot_states[7]],
             0x1CE,
@@ -840,7 +840,7 @@ void EgCombat_UpdateCursorHighlight(EgCombatCursorHighlight *ctrl) {
     }
 
     if (set_mask != 0U) {
-        ctrl->border_a = func_001661C0(
+        ctrl->border_a = EgMenu_CreateSpriteNode(
             &g_egcombat_w6_badge_style_pair.primary,
             g_egcombat_w6_badge_style_pair.primary.uv_data,
             (ctrl->pos_x - 4) << 4,
@@ -848,7 +848,7 @@ void EgCombat_UpdateCursorHighlight(EgCombatCursorHighlight *ctrl) {
             ctrl->anim_phase + 1,
             0x00808080U,
             0x7F);
-        ctrl->border_b = func_001661C0(
+        ctrl->border_b = EgMenu_CreateSpriteNode(
             &g_egcombat_w6_badge_style_pair.secondary,
             g_egcombat_w6_badge_style_pair.secondary.uv_data,
             (ctrl->pos_x + 0x1E) << 4,
@@ -952,15 +952,15 @@ void EgCombat_StepWeaponActionTimeline(EgCombatActionActor *actor, s32 anim_id, 
 
     for (count = (s32)hdr->fx_count - 1; count != -1; count -= 1) {
         fx_cmd = egcombat_w6_fx_cmd(cursor);
-        func_0011E5B8(actor, actor->mesh_ctx, fx_cmd->bone_id, &vec_pos, &vec_rot);
-        fx_node = func_001702B0(
+        EgCore_EvalEntityPartTransformA(actor, actor->mesh_ctx, fx_cmd->bone_id, &vec_pos, &vec_rot);
+        fx_node = EgActor_AllocDrawPacket(
             actor,
             (s32)fx_cmd->fx_type,
             (s32)fx_cmd->param_a,
             (s32)fx_cmd->param_b,
             &vec_pos,
             &vec_rot,
-            func_0013ECF8,
+            EgEquip_HandleAttackHitReaction,
             (f32)fx_cmd->scale_tenths * g_egcore_model_specs[actor->model_id].fx_scale * 10.0f);
         if (fx_node != NULL) {
             mode_idx = (s32)actor->sub_data->mode_byte - 0x0C;
@@ -994,7 +994,7 @@ void EgCombat_StepWeaponActionTimeline(EgCombatActionActor *actor, s32 anim_id, 
         in_range = RangeRule_CheckValue(bank_val, (s32)snd_cmd->sfx_id, (s32)snd_cmd->param);
         voice_handle = -1;
         if ((actor->voice_active == 0 || in_range == 0) && g_egrender_command_pending == 0) {
-            voice_handle = func_001A8470(
+            voice_handle = EgWorld_PlaySoundEffectAtTarget(
                 actor,
                 bank_val,
                 (s32)snd_cmd->sfx_id,
@@ -1046,7 +1046,7 @@ void EgCombat_UpdateLoadMenuOverlay(EgCombatLoadMenuState *menu_state) {
         EgCombat_DrawEquipHudSlots(-1, -1, -1, -1, hud_slots);
         EgCore_FlushGifPacket(0x1C);
         if (menu_state->slot_alpha == 0x7FU) {
-            func_001A1728(1);
+            EgWorld_RunSelectMenuLoop(1);
             menu_state->menu_state = 0U;
             menu_state->next_menu_state = 2U;
         }
@@ -1072,7 +1072,7 @@ void EgCombat_UpdateLoadMenuOverlay(EgCombatLoadMenuState *menu_state) {
     EgBoot_SetGsTex1(0x14, 0, 0, 1, 1, 0, 0, 0);
     text_box = &menu_state->text_box;
     EgCombat_UpdateAndDrawTextBox(text_box, 1);
-    match_res = func_001ACA00(&g_eganim_subsys_request, text_box, (u32)menu_state->confirm_flag);
+    match_res = EgWorld_UpdateMemCardMenu(&g_eganim_subsys_request, text_box, (u32)menu_state->confirm_flag);
     if (match_res != 0) {
         flag_val = menu_state->confirm_flag;
         if (flag_val == 0U && g_eganim_subsys_request.ready_flag == 1U) {
@@ -1085,7 +1085,7 @@ void EgCombat_UpdateLoadMenuOverlay(EgCombatLoadMenuState *menu_state) {
             EgScript_InitOverlayState(1);
             bgm_hdr = egcombat_w6_party_bgm(&g_egcore_party_status);
             EgWorld_StartStageBgm(((s32)g_egcombat_w6_bgm_base_volume * (s32)bgm_hdr->bgm_vol) / 0xFF);
-            func_001A8908((s32)(bgm_hdr->se_vol >> 1));
+            EgWorld_SetBgmMasterVolume((s32)(bgm_hdr->se_vol >> 1));
         } else if (flag_val == 0U) {
             menu_state->menu_state = 0U;
         } else {

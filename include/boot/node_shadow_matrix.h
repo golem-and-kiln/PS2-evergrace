@@ -95,14 +95,14 @@ extern const u8 g_egboot_vif1_packet_0[];
 extern const u8 g_egboot_vif1_packet_1[];
 extern const u8 g_egboot_vif1_packet_2[];
 
-extern s32 g_egboot_dbuff_index;
-extern s32 g_egboot_vsync_odd_field;
+extern s32 g_egcore_display_env_flag;
+extern s32 g_eganim_active_buffer;
 extern s32 g_egboot_field_skip_count;
 extern EgBootGsOffsetTarget *g_egboot_gs_offset_target_b;
 extern EgBootGsOffsetTarget *g_egboot_gs_offset_target_a;
-extern EgBootGsDBuffDc g_egboot_gs_dbuff;
+extern EgBootGsDBuffDc g_egcore_display_env;
 
-extern const EgBootMatrix4x4 g_egboot_unit_matrix;
+extern const EgBootMatrix4x4 g_egfield_identity_matrix;
 extern EgBootCameraView g_egboot_camera_view;
 extern f32 g_egboot_rot_yaw_offset_a;
 extern f32 g_egboot_rot_yaw_offset_b;
@@ -124,8 +124,8 @@ extern void sceVu0RotMatrixX(EgBootMatrix4x4 *dst, const EgBootMatrix4x4 *src, f
 extern void sceVu0RotMatrixY(EgBootMatrix4x4 *dst, const EgBootMatrix4x4 *src, f32 angle);
 extern void sceVu0RotMatrixZ(EgBootMatrix4x4 *dst, const EgBootMatrix4x4 *src, f32 angle);
 extern void sceVu0TransMatrix(EgBootMatrix4x4 *dst, const EgBootMatrix4x4 *src, const EgBootVec4 *trans);
-extern f32 func_001B02F8(f32 angle);
-extern void func_0010A150(EgBootTransformNode *node);
+extern f32 EgUtil_WrapAngle(f32 angle);
+extern void EgBoot_UpdateNodeSkeleton(EgBootTransformNode *node);
 
 void EgBoot_SendVif1Packet(s32 packet_index);
 s32 EgBoot_SyncAndSwapDisplayBuffers(s32 frame_cycles);

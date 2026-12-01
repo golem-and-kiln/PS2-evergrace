@@ -273,9 +273,9 @@ extern void Entity_ResetSlot(u32 slot_index);
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
 extern s32 EgRender_DispatchEffectSlot(s32 mode, s32 param_a, s32 param_b, void *arg_a, void *arg_b);
 extern void EgMenu_UpdateTrailEffect(EgActorEntity *entity, EgActorTask *task);
-extern void func_0011E458(EgActorEntity *slot, EgActorEffectEntry *entry, s32 mode, EgActorVec4 *pos, EgActorVec4 *rot, EgActorVec4 *scale);
-extern void func_0011E5B8(EgActorEntity *entity, EgActorEntityData *data_ptr, s32 attach_node, EgActorVec4 *out_pos, EgActorVec4 *out_rot);
-extern void func_0011EBC0(EgActorSubSlot *sub_slot, EgActorEntityData *data_ptr, s32 node_id, EgActorVec4 *out_pos, EgActorVec4 *out_rot);
+extern void EgCore_InitEntitySlot(EgActorEntity *slot, EgActorEffectEntry *entry, s32 mode, EgActorVec4 *pos, EgActorVec4 *rot, EgActorVec4 *scale);
+extern void EgCore_EvalEntityPartTransformA(EgActorEntity *entity, EgActorEntityData *data_ptr, s32 attach_node, EgActorVec4 *out_pos, EgActorVec4 *out_rot);
+extern void EgCore_EvalEntityPartTransformB(EgActorSubSlot *sub_slot, EgActorEntityData *data_ptr, s32 node_id, EgActorVec4 *out_pos, EgActorVec4 *out_rot);
 
 static inline void eg_actor_zero_trail_state(void) {
     Memory_ZeroWords((u32 *)(void *)&g_egmenu_fx_trail_state, 0x680u);

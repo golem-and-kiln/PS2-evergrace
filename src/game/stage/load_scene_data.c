@@ -4,23 +4,23 @@ static void egstage_w9_assign_entity_callbacks(EgStageW9EntityNode1B0 *node, s32
     s32 use_alt = (allow_alt_lit != 0) && ((node->meta_110->flags_04 & 4U) != 0U);
     if (has_fog == 0) {
         if (use_alt != 0) {
-            node->cb_124 = (node->flag_147 != 0U) ? func_0010FAB0 : func_0010F738;
-            node->cb_130 = func_0010C4B0;
+            node->cb_124 = (node->flag_147 != 0U) ? EgBoot_ProjectWaterReflectVerts : EgBoot_TransformProjectVertsSkyHorizon;
+            node->cb_130 = EgBoot_SubmitEntityGifLitUnprojected;
         } else {
-            node->cb_124 = (node->flag_147 != 0U) ? func_0010F390 : func_0010F168;
+            node->cb_124 = (node->flag_147 != 0U) ? EgBoot_TransformProjectVertsWave : EgBoot_TransformProjectVerts;
             node->cb_130 = EgBoot_SubmitEntityGifTexturedLit;
         }
     } else {
         if (use_alt != 0) {
-            node->cb_124 = (node->flag_147 != 0U) ? func_00110A30 : func_00110640;
-            node->cb_130 = func_0010C4B0;
+            node->cb_124 = (node->flag_147 != 0U) ? EgCore_TransformProjectVertsSkyHorizonFog : EgCore_TransformProjectVertsFogSkyHorizon;
+            node->cb_130 = EgBoot_SubmitEntityGifLitUnprojected;
         } else {
-            node->cb_124 = (node->flag_147 != 0U) ? func_00110228 : func_0010FF88;
+            node->cb_124 = (node->flag_147 != 0U) ? EgCore_TransformProjectVertsFogWave : EgBoot_TransformProjectVertsFog;
             node->cb_130 = EgBoot_SubmitEntityGifTexturedLit;
         }
     }
     node->cb_128 = NULL;
-    node->cb_12c = func_00109098;
+    node->cb_12c = EgBoot_LightVertsFloat;
 }
 
 static void egstage_w9_load_texture_sections(
@@ -157,8 +157,8 @@ static void egstage_w9_setup_party_rigs(s32 stage_id) {
         active_side = (s32)(g_egcore_party_status.flags_00 & 1U);
         if (side == active_side) {
             g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(cur + 4);
-            func_0011E170(&g_egstage_w9_party_rig_a, 6, stage_id, 0xA);
-            func_0011E458(
+            EgCore_InitDrawSlot(&g_egstage_w9_party_rig_a, 6, stage_id, 0xA);
+            EgCore_InitEntitySlot(
                 egstage_w9_party_work_u8(g_egstage_w9_party_work_a),
                 &g_egstage_w9_party_rig_a,
                 6,
@@ -176,17 +176,17 @@ static void egstage_w9_setup_party_rigs(s32 stage_id) {
             cur = egstage_w9_u32_ptr_from_addr(g_egcore_draw_pool_cursor);
             if (cur[0] != 0U) {
                 g_egstage_w9_party_rig_a.extra_ptr_28 = cur + 4;
-                func_0016FFA8(g_egstage_w9_party_probe_a, egstage_w9_addr_from_ptr(cur + 4));
+                EgMenu_InitActionTimeline(g_egstage_w9_party_probe_a, egstage_w9_addr_from_ptr(cur + 4));
                 cur = egstage_w9_u32_ptr_from_addr(g_egcore_draw_pool_cursor);
             } else {
                 g_egstage_w9_party_rig_a.extra_ptr_28 = NULL;
             }
             g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(cur + 4 + cur[0]);
-            func_0016E820();
+            EgMenu_RebuildPlayer0FullEquipSlots();
         } else {
             g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(cur + 4);
-            func_0011E170(&g_egstage_w9_party_rig_b, 6, stage_id, 0xA);
-            func_0011E458(
+            EgCore_InitDrawSlot(&g_egstage_w9_party_rig_b, 6, stage_id, 0xA);
+            EgCore_InitEntitySlot(
                 egstage_w9_party_work_u8(g_egstage_w9_party_work_b),
                 &g_egstage_w9_party_rig_b,
                 6,
@@ -204,13 +204,13 @@ static void egstage_w9_setup_party_rigs(s32 stage_id) {
             cur = egstage_w9_u32_ptr_from_addr(g_egcore_draw_pool_cursor);
             if (cur[0] != 0U) {
                 g_egstage_w9_party_rig_b.extra_ptr_28 = cur + 4;
-                func_0016FFA8(g_egstage_w9_party_probe_b, egstage_w9_addr_from_ptr(cur + 4));
+                EgMenu_InitActionTimeline(g_egstage_w9_party_probe_b, egstage_w9_addr_from_ptr(cur + 4));
                 cur = egstage_w9_u32_ptr_from_addr(g_egcore_draw_pool_cursor);
             } else {
                 g_egstage_w9_party_rig_b.extra_ptr_28 = NULL;
             }
             g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(cur + 4 + cur[0]);
-            func_0016E820();
+            EgMenu_RebuildPlayer0FullEquipSlots();
         }
     }
 }
@@ -256,7 +256,7 @@ static void egstage_w9_load_entity_templates(
                     EgStageW9RigSlot *slot = &g_egstage_w9_rig_a_list[cnt_a];
 
                     g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(entry + 4);
-                    func_0011E170(slot, 1, (s32)item_id, (s32)cnt_a);
+                    EgCore_InitDrawSlot(slot, 1, (s32)item_id, (s32)cnt_a);
                     cnt_a += 1U;
                     slot->tex_ptr_24 = egstage_w9_ptr_from_addr(g_egcore_draw_pool_cursor);
                     g_egcore_draw_pool_cursor += 0x20U;
@@ -269,7 +269,7 @@ static void egstage_w9_load_entity_templates(
                     u32 *next;
 
                     g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(entry + 4);
-                    func_0011E170(slot, 2, (s32)item_id, (s32)cnt_b);
+                    EgCore_InitDrawSlot(slot, 2, (s32)item_id, (s32)cnt_b);
                     cur = egstage_w9_u32_ptr_from_addr(g_egcore_draw_pool_cursor);
                     slot->tex_ptr_24 = cur;
                     g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(cur) + 0xC0U;
@@ -286,7 +286,7 @@ static void egstage_w9_load_entity_templates(
                     u32 *cur;
 
                     g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(entry + 4);
-                    func_0011E170(slot, 3, (s32)item_id, idx_a);
+                    EgCore_InitDrawSlot(slot, 3, (s32)item_id, idx_a);
                     EgCore_ScrollModelUvCoords(slot, 0, (s32)(*tex_offset_a << 2));
                     slot->anim_ptr_30 = egstage_w9_ptr_from_addr(tex_list_a[idx_a]);
                     if ((item_id == 0x3CU) || (item_id == 0x4DU)) {
@@ -308,7 +308,7 @@ static void egstage_w9_load_entity_templates(
                     EgStageW9InvItem *inv_item;
 
                     g_egcore_draw_pool_cursor = egstage_w9_addr_from_ptr(entry + 4);
-                    func_0011E170(slot, 4, (s32)item_id, idx_b);
+                    EgCore_InitDrawSlot(slot, 4, (s32)item_id, idx_b);
                     EgCore_ScrollModelUvCoords(slot, 0, (s32)(*tex_offset_b << 2));
                     slot->anim_ptr_30 = egstage_w9_ptr_from_addr(tex_list_b[idx_b]);
                     inv_item = egstage_w9_lookup_inv_block((s32)item_id);
@@ -327,7 +327,7 @@ static void egstage_w9_load_entity_templates(
                         tag = EgScript_AllocSlotTag(1);
                     }
                     slot = &g_egscript_render_slot_pool[tag];
-                    func_0011E170(slot, 5, (s32)slot_idx, tag);
+                    EgCore_InitDrawSlot(slot, 5, (s32)slot_idx, tag);
                     EgCore_ScrollModelUvCoords(slot, 0, (tag << 2) - 0x20);
                     g_egactor_lookup_table_a[slot_idx] = (u8)tag;
                     slot->anim_ptr_30 = egstage_w9_ptr_from_addr(tex_list_c[slot_idx]);
@@ -381,7 +381,7 @@ static void egstage_w9_spawn_entities_a(const u8 *stage_hdr, s32 has_fog) {
         pos.z = rec->z;
         rot.y = EgUtil_WrapAngle((f32)rec->angle_11 * 1.57079637f);
 
-        func_0011E458(node, &g_egstage_w9_rig_a_list[rig_idx], 1, &pos, &rot, &scale_one);
+        EgCore_InitEntitySlot(node, &g_egstage_w9_rig_a_list[rig_idx], 1, &pos, &rot, &scale_one);
         node->base.id_13c = (s16)i;
         node->base.param_148 = rec->param_0c;
         node->base.flag_147 = node->base.meta_110->flags_24->flag_01;
@@ -432,7 +432,7 @@ static const u8 *egstage_w9_spawn_entities_b(const u8 *stage_hdr, const u8 *rec_
         pos.z = rec->z;
         rot.y = EgUtil_WrapAngle(rec->rot_y);
 
-        func_0011E458(node, &g_egstage_w9_rig_b_list[rig_idx], 2, &pos, &rot, &scale_one);
+        EgCore_InitEntitySlot(node, &g_egstage_w9_rig_b_list[rig_idx], 2, &pos, &rot, &scale_one);
         meta = node->base.meta_110;
         node->base.id_13c = (s16)i;
         node->base.param_148 = rec->param_14;
@@ -480,7 +480,7 @@ static const u8 *egstage_w9_spawn_entities_b(const u8 *stage_hdr, const u8 *rec_
             g_egcore_draw_slice_cursor = Memory_AlignUp(dst_addr + 1U, 0x10U);
         }
 
-        func_0016FFA8(node->probe_1d0, node->base.meta_110->probe_28);
+        EgMenu_InitActionTimeline(node->probe_1d0, node->base.meta_110->probe_28);
         node->base.flag_145 = 2U;
     }
 
@@ -538,7 +538,7 @@ static const u8 *egstage_w9_spawn_static_nodes_220(const u8 *stage_hdr, const u8
             rot.y = EgUtil_WrapAngle(rec->rot_y);
             g_egcore_draw_slice_cursor = g_egequip_work_buffer_ptrs[i];
 
-            func_0011E458(node, &g_egactor_spawn_templates[tmpl_idx], 3, &pos, &rot, &scale_one);
+            EgCore_InitEntitySlot(node, &g_egactor_spawn_templates[tmpl_idx], 3, &pos, &rot, &scale_one);
             node->base.prev_pos = node->base.pos;
             node->base.id_13c = (s16)i;
             node->base.param_148 = rec->param_14;
@@ -561,7 +561,7 @@ static const u8 *egstage_w9_spawn_static_nodes_220(const u8 *stage_hdr, const u8
             node->b1f8 = rec->b1f;
             node->b1f2 = rec->b1a;
             node->b1f3 = rec->b1b;
-            func_001382C8(node);
+            EgEquip_InitActorByPattern(node);
         }
     }
 
@@ -608,7 +608,7 @@ static void egstage_w9_spawn_static_nodes_1b0(s32 stage_id, const u8 *stage_hdr,
         pos.z = rec->z;
         rot.y = EgUtil_WrapAngle(rec->rot_y);
 
-        func_0011E458(node, &g_egai_w6_entity_tmpl_hi[tmpl_idx], 4, &pos, &rot, &scale_one);
+        EgCore_InitEntitySlot(node, &g_egai_w6_entity_tmpl_hi[tmpl_idx], 4, &pos, &rot, &scale_one);
         node->id_13c = (s16)i;
         node->param_148 = rec->param_14;
         node->flag_150 = rec->b18;
@@ -653,7 +653,7 @@ void EgStage_LoadStageSceneData(s32 stage_id) {
         u32 size_b;
         u32 *snd_hdr;
 
-        func_001B06B8(5, aligned_pool, off_a, size_a);
+        EgUtil_StartCdRead(5, aligned_pool, off_a, size_a);
         EgScript_WaitUntilReady(0);
         egstage_w9_load_texture_sections(slot_tags, tex_list_a, tex_list_b, tex_list_c, &tex_offset_a, &tex_offset_b);
 
@@ -663,7 +663,7 @@ void EgStage_LoadStageSceneData(s32 stage_id) {
         g_egcore_draw_pool_cursor = aligned_pool;
         off_b = egstage_w9_read_stage_tbl_u32(stage_id, 0x10U);
         size_b = egstage_w9_read_stage_tbl_u32(stage_id, 0x14U);
-        func_001B06B8(5, aligned_pool, off_b, size_b);
+        EgUtil_StartCdRead(5, aligned_pool, off_b, size_b);
         EgScript_WaitUntilReady(0);
 
         hdr = egstage_w9_u32_ptr_from_addr(g_egcore_draw_pool_cursor);
@@ -700,7 +700,7 @@ void EgStage_LoadStageSceneData(s32 stage_id) {
         size_2 = egstage_w9_read_stage_tbl_u32(stage_id, 0x04U);
         if (size_2 != 0U) {
             u32 off_2 = egstage_w9_read_stage_tbl_u32(stage_id, 0x00U);
-            func_001B06B8(5, egstage_w9_addr_from_ptr(snd_hdr), off_2, size_2);
+            EgUtil_StartCdRead(5, egstage_w9_addr_from_ptr(snd_hdr), off_2, size_2);
             EgScript_WaitUntilReady(0);
         }
     } while (size_2 == 0U);
@@ -709,7 +709,7 @@ void EgStage_LoadStageSceneData(s32 stage_id) {
     scratch = g_egboot_scratch_bank_ptr_0;
     if (scratch[0x171] != 0U) {
         EgAi_InitPartyRenderPipeline(1);
-        func_0016E830();
+        EgMenu_RebuildPlayer1FullEquipSlots();
     }
     EgBoot_FlushRenderPasses(0, 0, 0);
     EgCombat_FlushPendingVoiceSlots();
@@ -731,12 +731,12 @@ void EgStage_LoadStageSceneData(s32 stage_id) {
                     g_egstage_w9_sound_bank_b = snd_cur + 0x40U;
                 }
             } else if (type == 1U) {
-                func_001A7688(&g_egstage_w9_sound_handle_1, snd_cur + 0x40U, spu_addr);
-                func_001A9670(1);
+                EgWorld_ReloadSoundHandleBank(&g_egstage_w9_sound_handle_1, snd_cur + 0x40U, spu_addr);
+                EgWorld_PollAndReleaseActiveVoice(1);
                 spu_addr += egstage_w9_read_u32_at(snd_cur, 0x44U);
             } else if (type == 2U) {
-                func_001A7688(&g_egstage_w9_sound_handle_tbl[slot_idx], snd_cur + 0x40U, spu_addr);
-                func_001A9670(1);
+                EgWorld_ReloadSoundHandleBank(&g_egstage_w9_sound_handle_tbl[slot_idx], snd_cur + 0x40U, spu_addr);
+                EgWorld_PollAndReleaseActiveVoice(1);
                 spu_addr += egstage_w9_read_u32_at(snd_cur, 0x44U);
             }
             snd_cur += (step_words << 2) + 0x40U;
@@ -747,7 +747,7 @@ void EgStage_LoadStageSceneData(s32 stage_id) {
     scratch += 0x1B0U;
     has_fog = (g_egequip_env_state.f34 == 0.0f) ? 0 : 1;
 
-    func_001520C0(
+    EgStage_InitLightingAndFog(
         g_egequip_env_state.f10,
         g_egequip_env_state.f14,
         g_egequip_env_state.f18,
@@ -787,7 +787,7 @@ void EgStage_LoadStageSceneData(s32 stage_id) {
     for (i = 0; i < g_egboot_entity_a_count; i++) {
         EgField_InitEntityShadowWork(&g_egboot_entity_a_list[i]);
     }
-    func_001518F8();
+    EgStage_UpdateSceneNodeCollisions();
 }
 
 static s32 egstage_w9_adjust_u8_dec(u8 *val_ptr, u8 hold_cnt, u8 min_val) {
@@ -1028,9 +1028,9 @@ static void egstage_w9_handle_options_horizontal_row0(EgStageW9OptionsState *opt
             (egstage_w9_pad_repeat_pressed(pad->dir_right) != 0)) {
             g_egcore_party_status.flags_00 ^= (u8)(1U << 6);
             if (((g_egcore_party_status.flags_00 >> 6) & 1U) != 0U) {
-                func_001A9A10();
+                EgWorld_ResumeSoundSlots();
             } else {
-                func_001A9A18();
+                EgWorld_PauseSoundSlots();
             }
             EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 0, -1, 0, 0x3F, -1);
         }
@@ -1044,7 +1044,7 @@ static void egstage_w9_handle_options_horizontal_row0(EgStageW9OptionsState *opt
                 EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 0, -1, 0, 0x3F, -1);
             }
         } else if ((options->cursor_col == 1U) && (egstage_w9_adjust_u8_dec(&g_egcore_party_status.se_vol_02, pad->dir_left, 0U) != 0)) {
-            func_001A8908((s32)(g_egcore_party_status.se_vol_02 >> 1));
+            EgWorld_SetBgmMasterVolume((s32)(g_egcore_party_status.se_vol_02 >> 1));
             if (egstage_w9_pad_repeat_pressed(pad->dir_left) != 0) {
                 EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 0, -1, 0, 0x3F, -1);
             }
@@ -1058,7 +1058,7 @@ static void egstage_w9_handle_options_horizontal_row0(EgStageW9OptionsState *opt
                 EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 0, -1, 0, 0x3F, -1);
             }
         } else if ((options->cursor_col == 1U) && (egstage_w9_adjust_u8_inc(&g_egcore_party_status.se_vol_02, pad->dir_right, 0xFFU) != 0)) {
-            func_001A8908((s32)(g_egcore_party_status.se_vol_02 >> 1));
+            EgWorld_SetBgmMasterVolume((s32)(g_egcore_party_status.se_vol_02 >> 1));
             if (egstage_w9_pad_repeat_pressed(pad->dir_right) != 0) {
                 EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 0, -1, 0, 0x3F, -1);
             }

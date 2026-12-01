@@ -262,7 +262,7 @@ extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern void EgRender_AssignObjectSlots(void *render_host);
 extern void EgCombat_PopulateBatchPassHandles(EgMenuW12BatchPassNode *node);
 extern s32 EgCombat_UpdateAllRenderSlots(s32 param);
-extern void func_0016E820(void);
+extern void EgMenu_RebuildPlayer0FullEquipSlots(void);
 extern void EgAnim_RecalcPartyEquipStats(void);
 extern void EgScript_TriggerSideCompletion(void);
 extern const char *StringTable_GetEntry(s32 category, s32 string_index);
@@ -270,16 +270,16 @@ extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 sfx_id, s32 param_a, s
 
 extern void EgCombat_CancelEffectTaskD(EgMenuW12BatchPassNode *node);
 extern void EgCombat_CancelEffectTaskB(EgMenuW12CurrencyPanel *panel);
-extern void func_00165EE8(EgMenuW12PanelLayout *layout);
+extern void EgMenu_StepOpenBoxPanel(EgMenuW12PanelLayout *layout);
 extern void EgCombat_InitEquipStatCompare(EgMenuW12AuxPanel *panel);
 extern void EgCombat_InitWindowPanelNodes(EgMenuW12TargetListCtrl *ctrl);
-extern void func_0016B2A0(EgMenuW12EquipMenuState *menu);
+extern void EgMenu_WaitItemGridOpen(EgMenuW12EquipMenuState *menu);
 extern void EgCombat_AttachEffectUpdaterA(EgMenuW12DetailPanel *panel);
 extern void EgMenu_InitCurrencyBox(EgMenuW12CurrencyPanel *panel);
 extern void EgMenu_InitTargetPreviewArrows(EgMenuW12TargetPreviewCtrl *ctrl);
 extern void EgMenu_ConfirmEquipMenuClose(EgMenuW12EquipMenuState *menu);
 extern void EgCombat_AttachEffectUpdaterB(EgMenuW12EffectPanel *panel);
-extern void func_00169A38(EgMenuW12EffectPanel *panel);
+extern void EgMenu_CancelEffectPreviewPanel(EgMenuW12EffectPanel *panel);
 extern void EgCombat_UpdateTargetPreviewInput(EgMenuW12TargetPreviewCtrl *ctrl);
 
 static inline EgMenuW12PanelLayout *egmenu_w12_alloc_panel_layout(void) {

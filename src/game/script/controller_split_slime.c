@@ -269,7 +269,7 @@ s32 EgScript_UpdateTripleSpawnActorController(EgScriptW11Actor *actor, EgScriptW
         if (state->phase_08 == 0U) {
             actor->flags_150 = 0U;
             actor->hit_val_154 = 0;
-        } else if (func_0013B480(actor, state, actor->model_data_110->config_24->aggro_flag_108) != 0) {
+        } else if (EgEquip_ProcessActorDamageReaction(actor, state, actor->model_data_110->config_24->aggro_flag_108) != 0) {
             state->flag_66 = 1U;
         } else if (state->phase_08 != 0xAU && state->phase_08 != 0xDU) {
             state->phase_08 = 7U;
@@ -345,7 +345,7 @@ s32 EgScript_UpdateTrackedEntityActorController(EgScriptW11Actor *actor, EgScrip
                 state->flag_6b = (u8)FlagTable_GetBit(2, 9);
             }
 
-            if (func_0013B480(actor, state, actor->model_data_110->config_24->aggro_flag_108) != 0) {
+            if (EgEquip_ProcessActorDamageReaction(actor, state, actor->model_data_110->config_24->aggro_flag_108) != 0) {
                 state->flag_66 = 1U;
             } else if (state->phase_08 != 0xAU && state->phase_08 != 0xDU) {
                 EgEquip_ComputeEvadePoint(actor, &g_egfield_spawn_pos, state, &state->geom_0c);
@@ -545,7 +545,7 @@ s32 EgScript_UpdateHoveringActorController(EgScriptW11Actor *actor, EgScriptW11S
         }
 
         if (state->phase_08 != 0U) {
-            if (func_0013B480(actor, state, actor->model_data_110->config_24->aggro_flag_108) != 0) {
+            if (EgEquip_ProcessActorDamageReaction(actor, state, actor->model_data_110->config_24->aggro_flag_108) != 0) {
                 state->flag_66 = 1U;
                 if (state->phase_08 == 0xDU) {
                     state->phase_09 = 9U;

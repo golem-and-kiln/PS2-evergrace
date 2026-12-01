@@ -173,8 +173,8 @@ extern const u8 g_egworld_w10_str_loading[];
 extern const u8 g_egworld_w10_str_save_complete[];
 extern const u8 g_egworld_w10_str_load_complete[];
 
-extern s32 func_001BBD20(void);
-extern s32 func_001BC0C8(void);
+extern s32 EgUtil_StepMemoryCard(void);
+extern s32 EgUtil_GetCardErrorCode(void);
 extern s32 AsyncRequest_Submit(u32 mode, u32 sub_mode);
 extern s32 sprintf(char *dst, const char *fmt, ...);
 extern s32 EgUtil_QueueCardOpB(s32 port, s32 slot, u32 param);
@@ -184,9 +184,9 @@ extern s32 EgUtil_McQueueCmd7(s32 port, s32 slot, const char *path, void *data_p
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
 extern s32 FlagTable_GetBit(s32 group_index, s32 bit_index);
 
-extern void func_001AA9B0(EgWorldW10McTask *task);
-extern void func_001AAB38(EgWorldW10McTask *task);
-extern void func_001AAEF8(EgWorldW10McTask *task, u8 slot_index);
+extern void EgWorld_StepMemCardPresenceCheck(EgWorldW10McTask *task);
+extern void EgWorld_RefreshMemCardSlotFlags(EgWorldW10McTask *task);
+extern void EgWorld_ScanMemCardSaves(EgWorldW10McTask *task, u8 slot_index);
 extern void EgWorld_StepMcPollState(void *task);
 extern void EgWorld_StepMcSlotDelete(EgWorldW10McTask *task, u8 slot_index);
 extern s32 EgWorld_StepMemCardLoad(EgWorldW10McTask *task, u8 slot_index, u8 port_index);
@@ -195,11 +195,7 @@ extern s32 EgUtil_ValidateCardIndex(s32 bank, s32 slot, u32 index);
 extern void EgCore_DrawFormattedText(const u8 *text, s32 x, s32 y, s32 z, s32 flags, s32 skip_lines, s32 pulse_enable);
 extern void EgWorld_SpawnSavePromptSprites(s32 show_left, s32 show_right);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
-extern void func_0011B030(const u64 *tex0, const EgWorldW10QuadBox *box, s32 x, s32 y, s32 z, s32 color, s32 flags);
-
-static inline u32 eg_w10_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
+extern void EgCore_EmitDmaTexSprite(const u64 *tex0, const EgWorldW10QuadBox *box, s32 x, s32 y, s32 z, s32 color, s32 flags);
 
 static inline u32 eg_w10_read_save_buf_flags(const u8 *save_buf) {
     u32 val;

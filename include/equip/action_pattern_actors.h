@@ -223,7 +223,7 @@ extern f32 g_egequip_w13_cull_dist_limit;
 extern f32 g_egequip_w13_cull_angle_limit;
 
 extern s32 rand(void);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 extern void EgCore_TriggerEntityAttachment(EgEquipW13Actor *actor, s32 attach_id);
 extern void EgEquip_ComputeTargetGeometry(
     const EgEquipW13Actor *src_actor,
@@ -234,7 +234,7 @@ extern s32 EgEquip_ComputeEvadePoint(
     const EgEquipW13Actor *target_actor,
     const EgEquipW13ActionState *action,
     EgEquipW13TargetGeometry *geom);
-extern s32 func_0013B480(EgEquipW13Actor *actor, EgEquipW13ActionState *action, u8 aggro_flag);
+extern s32 EgEquip_ProcessActorDamageReaction(EgEquipW13Actor *actor, EgEquipW13ActionState *action, u8 aggro_flag);
 extern void EgEquip_UpdateEntityVisualScale(EgEquipW13Actor *actor, const EgEquipW13ActionState *action);
 extern void EgField_UpdateAndResolveCollisions(
     EgEquipW13Actor *actor,
@@ -257,7 +257,7 @@ extern void EgField_UpdateOcclusionFade(
     const EgEquipW13Actor *actor,
     const EgEquipW13PushWork *push_work,
     void *fade_ctrl);
-extern void func_001A7800(void);
+extern void EgWorld_ClearEquipAlertCount(void);
 
 static inline const EgEquipW13DescAction *eg_equip_w13_desc_action(
     const EgEquipW13ActorDescriptor *desc,

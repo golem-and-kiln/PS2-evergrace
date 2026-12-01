@@ -9,7 +9,7 @@ static void egmenu_w10_reset_story_state_for_final(void) {
 static void egmenu_w10_update_memcard_save_prompt(EgMenuW10LoadMenuState *menu) {
     const u8 *prompt_str;
 
-    func_00162D18(&menu->primary_box);
+    EgMenu_StepAndDrawTextBox(&menu->primary_box);
     if (menu->primary_box.state != 2U) {
         return;
     }
@@ -47,7 +47,7 @@ static void egmenu_w10_update_memcard_save_prompt(EgMenuW10LoadMenuState *menu) 
                 menu->choice_flag = 0U;
             } else {
                 menu->menu_state = 3U;
-                func_001629C8(&menu->secondary_box);
+                EgMenu_InitEmptyTextBox(&menu->secondary_box);
                 menu->choice_flag = 0U;
                 menu->primary_box.state = 3U;
                 EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 4, -1, 0, 0x3F, -1);
@@ -69,7 +69,7 @@ static void egmenu_w10_update_memcard_save_prompt(EgMenuW10LoadMenuState *menu) 
 
 static void egmenu_w10_update_memcard_busy(EgMenuW10LoadMenuState *menu) {
     if (menu->primary_box.state != 0U) {
-        func_00162D18(&menu->primary_box);
+        EgMenu_StepAndDrawTextBox(&menu->primary_box);
     }
     EgCombat_UpdateAndDrawTextBox(&menu->status_box, 1);
 
@@ -78,7 +78,7 @@ static void egmenu_w10_update_memcard_busy(EgMenuW10LoadMenuState *menu) {
     }
 
     if (menu->status_box.state == 2U) {
-        func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
         EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
         EgCore_EmitDmaAaLine(0x64, 0x18A, 0x1B8, 0x20, 0x40, (s32)g_eganim_window_tint_word, 4);
@@ -87,7 +87,7 @@ static void egmenu_w10_update_memcard_busy(EgMenuW10LoadMenuState *menu) {
 
     if (EgWorld_UpdateMemCardMenu(&g_eganim_subsys_request, &menu->status_box, menu->confirm_flag) != 0) {
         if (g_eganim_subsys_request.result_flag == 0U) {
-            func_001629C8(&menu->primary_box);
+            EgMenu_InitEmptyTextBox(&menu->primary_box);
             menu->menu_state = 1U;
             EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 4, -1, 0, 0x3F, -1);
         } else if (g_egcombat_prev_menu_state == 0x24) {
@@ -98,7 +98,7 @@ static void egmenu_w10_update_memcard_busy(EgMenuW10LoadMenuState *menu) {
             menu->choice_flag = 0U;
         } else {
             menu->menu_state = 3U;
-            func_001629C8(&menu->secondary_box);
+            EgMenu_InitEmptyTextBox(&menu->secondary_box);
             EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 4, -1, 0, 0x3F, -1);
         }
     }
@@ -108,9 +108,9 @@ static void egmenu_w10_update_memcard_exit_prompt(EgMenuW10LoadMenuState *menu, 
     const u8 *top_str;
 
     if (menu->primary_box.state != 0U) {
-        func_00162D18(&menu->primary_box);
+        EgMenu_StepAndDrawTextBox(&menu->primary_box);
     }
-    func_00162D18(&menu->secondary_box);
+    EgMenu_StepAndDrawTextBox(&menu->secondary_box);
     if (menu->secondary_box.state != 2U) {
         return;
     }
@@ -183,13 +183,13 @@ static void egmenu_w10_update_memcard_exit_prompt(EgMenuW10LoadMenuState *menu, 
 
 void EgMenu_UpdateMemCardDialog(EgMenuW10LoadMenuState *menu, s32 allow_final, s32 final_ready) {
     EgBoot_SubmitGifTriplet(0x14U, 8U, 0U);
-    func_001020E0(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
     g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
 
-    func_0011B030(&g_egstage_w8_hud_tex0_dim_tbl[0], &g_egstage_w8_hud_glyph_a[0], 0, 0, 0x80, 0x80U, 1);
-    func_0011B030(&g_egstage_w8_hud_tex0_dim_tbl[1], &g_egstage_w8_hud_glyph_a[0], 0x100, 0, 0x80, 0x80U, 1);
-    func_0011B030(&g_egstage_w8_hud_tex0_dim_tbl[2], &g_egstage_w8_hud_glyph_a[1], 0x200, 0, 0x80, 0x80U, 1);
-    func_0011B030(&g_egstage_w8_hud_tex0_dim_tbl[2], &g_egstage_w8_hud_glyph_a[2], 0x200, 0x100, 0x80, 0x80U, 1);
+    EgCore_EmitDmaTexSprite(&g_egstage_w8_hud_tex0_dim_tbl[0], &g_egstage_w8_hud_glyph_a[0], 0, 0, 0x80, 0x80U, 1);
+    EgCore_EmitDmaTexSprite(&g_egstage_w8_hud_tex0_dim_tbl[1], &g_egstage_w8_hud_glyph_a[0], 0x100, 0, 0x80, 0x80U, 1);
+    EgCore_EmitDmaTexSprite(&g_egstage_w8_hud_tex0_dim_tbl[2], &g_egstage_w8_hud_glyph_a[1], 0x200, 0, 0x80, 0x80U, 1);
+    EgCore_EmitDmaTexSprite(&g_egstage_w8_hud_tex0_dim_tbl[2], &g_egstage_w8_hud_glyph_a[2], 0x200, 0x100, 0x80, 0x80U, 1);
     EgCore_FlushGifPacket(0x1C);
 
     EgBoot_SubmitGifTriplet(0x14U, 8U, 1U);
@@ -208,7 +208,7 @@ void EgMenu_UpdateMemCardDialog(EgMenuW10LoadMenuState *menu, s32 allow_final, s
                     g_egscript_overlay_config.active = 0U;
                     menu->choice_flag = 0U;
                     menu->menu_state = 1U;
-                    func_001629C8(&menu->primary_box);
+                    EgMenu_InitEmptyTextBox(&menu->primary_box);
                     EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 4, -1, 0, 0x3F, -1);
                 }
             }
@@ -279,7 +279,7 @@ void EgMenu_UpdateTitleEquipOverlay(void) {
 
     if (overlay->dirty_flag != 0U) {
         if (EgCombat_UpdateAllRenderSlots(0) != 0) {
-            func_0016E820();
+            EgMenu_RebuildPlayer0FullEquipSlots();
             EgAnim_RecalcPartyEquipStats();
         }
         overlay->dirty_flag = 0U;
@@ -327,7 +327,7 @@ void EgMenu_UpdateTitleEquipOverlay(void) {
         s32 rel_row = match_idx - scroll_base;
         s32 y0 = rel_row * 0x18 + 0x69;
         s32 y1 = rel_row * 0x18 + 0x79;
-        func_0011AAA0(0x71, y0, 0x67, y1, 0xDF, y0, 0xE9, y1, 0, 0x60, 0, 0x60, 0x0030A030U, 0x0001D4C0);
+        EgCore_EmitDmaShadedAlphaQuad(0x71, y0, 0x67, y1, 0xDF, y0, 0xE9, y1, 0, 0x60, 0, 0x60, 0x0030A030U, 0x0001D4C0);
     }
 
     phase = (g_egequip_default_state_id >> 1U) % 12U;
@@ -342,7 +342,7 @@ void EgMenu_UpdateTitleEquipOverlay(void) {
         overlay->cursor_anim = 0U;
     }
 
-    func_0011B030(&g_egmenu_w10_hud_tex0_cursor,
+    EgCore_EmitDmaTexSprite(&g_egmenu_w10_hud_tex0_cursor,
                   &g_egmenu_w10_cat_cursor_glyph,
                   (s32)overlay->cursor_anim + 0x14,
                   (s32)overlay->scroll_index * 0x18 + 0x64,
@@ -374,7 +374,7 @@ void EgMenu_UpdateTitleEquipOverlay(void) {
             s32 is_selected = (slot_idx == (s32)overlay->selected_slot) ? 1 : 0;
 
             text_buf[0] = g_egmenu_w10_str_empty_prefix[0];
-            if (func_0014EEE8((s32)cat, (s32)g_egcore_party_status.slots[parity].category_slots[cat], 2) != 0) {
+            if (EgScript_GetOrSetSlotBrokenFlag((s32)cat, (s32)g_egcore_party_status.slots[parity].category_slots[cat], 2) != 0) {
                 egmenu_w10_strcat_u8(text_buf, g_egmenu_w10_str_lit_prefix);
             }
             cat_str = egmenu_w10_category_prefix(cat);
@@ -384,7 +384,7 @@ void EgMenu_UpdateTitleEquipOverlay(void) {
             EgCore_DrawFormattedText(text_buf, 0x2E, y_pos, 0x7F, 0x0001D4C0, 0x80, is_selected);
 
             text_buf[0] = g_egmenu_w10_str_empty_prefix[0];
-            if (func_0014EEE8((s32)cat, (s32)g_egcore_party_status.slots[parity].category_slots[cat], 2) != 0) {
+            if (EgScript_GetOrSetSlotBrokenFlag((s32)cat, (s32)g_egcore_party_status.slots[parity].category_slots[cat], 2) != 0) {
                 egmenu_w10_strcat_u8(text_buf, g_egmenu_w10_str_lit_prefix);
             }
             sub_entry = g_egscript_inventory_blocks[(s32)overlay->slot_sub_ids[item_idx] + 0x2BC].entries[parity];
@@ -465,7 +465,7 @@ static s32 egmenu_w10_collect_case1_sell(s32 slot_category, u8 item_byte, s32 li
         if ((slot_category == 0) && (item_byte == g_egcore_party_status.slots[parity].category_slots[5])) {
             out_entry->flags |= 4U;
         }
-        if (func_0014EEE8(slot_category, linear_id % 100, 2) != 0) {
+        if (EgScript_GetOrSetSlotBrokenFlag(slot_category, linear_id % 100, 2) != 0) {
             out_entry->flags |= 8U;
         }
     }
@@ -492,10 +492,10 @@ static s32 egmenu_w10_collect_case2_repair(s32 slot_category, s32 linear_id, con
 
     cat_idx = linear_id / 100;
     sub_idx = linear_id % 100;
-    if (func_0014EEE8(cat_idx, sub_idx, 2) != 0) {
+    if (EgScript_GetOrSetSlotBrokenFlag(cat_idx, sub_idx, 2) != 0) {
         out_entry->cost_or_val = ((s32)inv->val_04 * 12) / 10;
     } else {
-        s32 cur_dur = func_0014EE00(cat_idx, sub_idx, 0);
+        s32 cur_dur = EgScript_GetOrResetSlotDurability(cat_idx, sub_idx, 0);
         out_entry->cost_or_val = (((s32)inv->val_1c - cur_dur) * 12) / 10;
     }
 
@@ -508,7 +508,7 @@ static s32 egmenu_w10_collect_case2_repair(s32 slot_category, s32 linear_id, con
         out_entry->flags |= 0x10U;
     }
 
-    if ((s32)inv->val_1c == func_0014EE00(slot_category, linear_id % 100, 0)) {
+    if ((s32)inv->val_1c == EgScript_GetOrResetSlotDurability(slot_category, linear_id % 100, 0)) {
         out_entry->flags |= 0x20U;
     }
     return 1;
@@ -659,7 +659,7 @@ void EgMenu_ConfirmEquipAction(EgMenuW10EquipMenuState *menu) {
             if (aux_panel != NULL) {
                 aux_panel->refresh_flag = 1;
             }
-            menu->callback = func_00169E18;
+            menu->callback = EgMenu_CommitEquipSelection;
         }
         return;
     }
@@ -688,14 +688,14 @@ void EgMenu_ConfirmEquipAction(EgMenuW10EquipMenuState *menu) {
             parity = g_egcore_party_status.flags_00 & 1U;
             EgAi_UpdateSlotEntryCount((item_id * 10) | (s32)parity, -1, 1);
             if (menu->menu_kind != 5) {
-                func_0014EE00(item_id / 100, item_id % 100, 1);
-                func_0014EF88(item_id / 100, item_id % 100, 0);
+                EgScript_GetOrResetSlotDurability(item_id / 100, item_id % 100, 1);
+                EgScript_GetOrSetSlotByte04(item_id / 100, item_id % 100, 0);
             }
             menu->voice_id = 0x6D;
             atof(0x6D);
             break;
         case 2:
-            func_0014EE00(item_id / 100, item_id % 100, 1);
+            EgScript_GetOrResetSlotDurability(item_id / 100, item_id % 100, 1);
             break;
         case 3: {
             s32 prev_id = item_id - 1;
@@ -704,12 +704,12 @@ void EgMenu_ConfirmEquipAction(EgMenuW10EquipMenuState *menu) {
             EgAi_UpdateSlotEntryCount((prev_id * 10) | (s32)parity, -1, 1);
             parity = g_egcore_party_status.flags_00 & 1U;
             EgAi_UpdateSlotEntryCount((item_id * 10) | (s32)parity, 1, 1);
-            old_mode = func_0014EF88(prev_id / 100, prev_id % 100, 5);
-            func_0014EF88(item_id / 100, item_id % 100, old_mode);
+            old_mode = EgScript_GetOrSetSlotByte04(prev_id / 100, prev_id % 100, 5);
+            EgScript_GetOrSetSlotByte04(item_id / 100, item_id % 100, old_mode);
             break;
         }
         case 4:
-            func_0014EF88(item_id / 100, item_id % 100, menu->render_slot);
+            EgScript_GetOrSetSlotByte04(item_id / 100, item_id % 100, menu->render_slot);
             break;
         default:
             break;
@@ -730,7 +730,7 @@ void EgMenu_ConfirmEquipAction(EgMenuW10EquipMenuState *menu) {
     }
 
     if ((u32)(status_panel->slot_mode - 2) < 3U) {
-        menu->callback = func_00169E18;
+        menu->callback = EgMenu_CommitEquipSelection;
     } else {
         menu->close_stage = 0;
         menu->callback = EgCombat_UpdateEquipPreviewFade;

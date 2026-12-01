@@ -91,7 +91,7 @@ static EgBootW15Qword *egboot_w15_subdiv_step(
             p2 = pkt - 6;
         }
 
-        pkt_end = func_0010E820(
+        pkt_end = EgBoot_SubdivideTexturedTri(
             pkt_end,
             &obj_verts[s0->pos_idx_0c],
             &obj_verts[s1->pos_idx_0c],
@@ -125,7 +125,7 @@ static void egboot_w15_flush_strip(
     }
 
     GifDma_SendScratchpadChain(
-        egboot_w15_ptr_to_u32(pkt_base),
+        (u32)(uintptr_t)pkt_base,
         egboot_w15_qwc_diff(pkt_end, pkt_base));
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
 }

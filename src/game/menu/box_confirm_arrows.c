@@ -16,7 +16,7 @@ void EgMenu_InitCurrencyBox(EgMenuW8CurrencyPanel *panel) {
     category = &g_egmenu_w8_status_category_labels[panel->category_idx];
     text_width = (s32)category->char_count * g_egcombat_font_char_width;
     offset_x = (layout->width - text_width) / 2;
-    panel->category_node = func_00166080(
+    panel->category_node = EgMenu_CreateTextNode(
         layout->base_x + offset_x,
         layout->base_y + 6,
         category->text,
@@ -24,7 +24,7 @@ void EgMenu_InitCurrencyBox(EgMenuW8CurrencyPanel *panel) {
         layout->priority + 1,
         0x80);
 
-    panel->label_node = func_00166080(
+    panel->label_node = EgMenu_CreateTextNode(
         layout->base_x + 8,
         layout->base_y + 0x1E,
         g_egmenu_w8_currency_label,
@@ -34,7 +34,7 @@ void EgMenu_InitCurrencyBox(EgMenuW8CurrencyPanel *panel) {
 
     parity = g_egcore_party_status.parity & 1U;
     currency = g_egcore_party_status.scores[parity];
-    panel->value_node = func_00166110(
+    panel->value_node = EgMenu_CreateNumberNode(
         layout->base_x + 0xB0,
         layout->base_y + 0x24,
         currency,
@@ -44,7 +44,7 @@ void EgMenu_InitCurrencyBox(EgMenuW8CurrencyPanel *panel) {
         0x00808080U,
         layout->priority + 1);
 
-    panel->callback = func_001674B8;
+    panel->callback = EgMenu_StepCurrencyBox;
 }
 
 void EgMenu_InitDetailValueBox(EgMenuW8DetailValuePanel *panel) {
@@ -55,7 +55,7 @@ void EgMenu_InitDetailValueBox(EgMenuW8DetailValuePanel *panel) {
         return;
     }
 
-    panel->title_node = func_00166080(
+    panel->title_node = EgMenu_CreateTextNode(
         layout->base_x + 8,
         layout->base_y + 6,
         panel->title_text,
@@ -63,7 +63,7 @@ void EgMenu_InitDetailValueBox(EgMenuW8DetailValuePanel *panel) {
         layout->priority + 1,
         0x40);
 
-    panel->val_a_node = func_00166110(
+    panel->val_a_node = EgMenu_CreateNumberNode(
         layout->base_x + 0xC0,
         layout->base_y + 0x0C,
         panel->value_a,
@@ -73,7 +73,7 @@ void EgMenu_InitDetailValueBox(EgMenuW8DetailValuePanel *panel) {
         0x00808080U,
         layout->priority + 1);
 
-    panel->unit_node = func_00166080(
+    panel->unit_node = EgMenu_CreateTextNode(
         layout->base_x + 0x60,
         layout->base_y + 0x1C,
         g_egmenu_w8_unit_label,
@@ -81,7 +81,7 @@ void EgMenu_InitDetailValueBox(EgMenuW8DetailValuePanel *panel) {
         layout->priority + 1,
         0x80);
 
-    panel->val_b_node = func_00166110(
+    panel->val_b_node = EgMenu_CreateNumberNode(
         layout->base_x + 0xC0,
         layout->base_y + 0x22,
         panel->value_b,
@@ -98,7 +98,7 @@ void EgMenu_InitDetailValueBox(EgMenuW8DetailValuePanel *panel) {
         panel->val_b_node->tint_alpha = 0U;
     }
 
-    panel->callback = func_00167730;
+    panel->callback = EgMenu_StepDetailValueBox;
 }
 
 void EgMenu_ConfirmEquipMenuClose(EgMenuW8EquipMenuState *menu) {
@@ -148,7 +148,7 @@ void EgMenu_ConfirmEquipMenuClose(EgMenuW8EquipMenuState *menu) {
         aux_panel->refresh_flag = 1;
     }
 
-    menu->callback = func_00169E18;
+    menu->callback = EgMenu_CommitEquipSelection;
 }
 
 void EgMenu_InitDialogArrows(EgMenuW8DialogCtrl *ctrl) {
@@ -159,7 +159,7 @@ void EgMenu_InitDialogArrows(EgMenuW8DialogCtrl *ctrl) {
         return;
     }
 
-    ctrl->arrow_nodes[0] = func_001661C0(
+    ctrl->arrow_nodes[0] = EgMenu_CreateSpriteNode(
         &g_egmenu_w8_cursor_sprite_styles[0].header,
         g_egmenu_w8_cursor_sprite_styles[0].uv_data,
         0x17C0,
@@ -168,7 +168,7 @@ void EgMenu_InitDialogArrows(EgMenuW8DialogCtrl *ctrl) {
         0x00808080U,
         0x00F42C00);
 
-    ctrl->arrow_nodes[1] = func_001661C0(
+    ctrl->arrow_nodes[1] = EgMenu_CreateSpriteNode(
         &g_egmenu_w8_cursor_sprite_styles[3].header,
         g_egmenu_w8_cursor_sprite_styles[3].uv_data,
         0x1960,
@@ -177,7 +177,7 @@ void EgMenu_InitDialogArrows(EgMenuW8DialogCtrl *ctrl) {
         0x00808080U,
         0x00F42C00);
 
-    ctrl->arrow_nodes[2] = func_001661C0(
+    ctrl->arrow_nodes[2] = EgMenu_CreateSpriteNode(
         &g_egmenu_w8_cursor_sprite_styles[1].header,
         g_egmenu_w8_cursor_sprite_styles[1].uv_data,
         0x1E00,
@@ -186,7 +186,7 @@ void EgMenu_InitDialogArrows(EgMenuW8DialogCtrl *ctrl) {
         0x00808080U,
         0x00F42C00);
 
-    ctrl->arrow_nodes[3] = func_001661C0(
+    ctrl->arrow_nodes[3] = EgMenu_CreateSpriteNode(
         &g_egmenu_w8_cursor_sprite_styles[4].header,
         g_egmenu_w8_cursor_sprite_styles[4].uv_data,
         0x1FA0,
@@ -232,7 +232,7 @@ void EgMenu_ConfirmTargetConsume(EgMenuW8TargetPreviewCtrl *ctrl) {
 
     list_ctrl->refresh_needed = 1;
     preview_node->trigger_flag = 1;
-    ctrl->callback = func_0016B880;
+    ctrl->callback = EgMenu_DismissTargetPreviewArrows;
 }
 
 void EgMenu_InitTargetPreviewArrows(EgMenuW8TargetPreviewCtrl *ctrl) {
@@ -240,7 +240,7 @@ void EgMenu_InitTargetPreviewArrows(EgMenuW8TargetPreviewCtrl *ctrl) {
         return;
     }
 
-    ctrl->nodes[0] = func_001661C0(
+    ctrl->nodes[0] = EgMenu_CreateSpriteNode(
         &g_egmenu_w8_cursor_sprite_styles[0].header,
         g_egmenu_w8_cursor_sprite_styles[0].uv_data,
         0x17C0,
@@ -249,7 +249,7 @@ void EgMenu_InitTargetPreviewArrows(EgMenuW8TargetPreviewCtrl *ctrl) {
         0x00808080U,
         0x00F42C00);
 
-    ctrl->nodes[1] = func_001661C0(
+    ctrl->nodes[1] = EgMenu_CreateSpriteNode(
         &g_egmenu_w8_cursor_sprite_styles[3].header,
         g_egmenu_w8_cursor_sprite_styles[3].uv_data,
         0x1960,
@@ -258,7 +258,7 @@ void EgMenu_InitTargetPreviewArrows(EgMenuW8TargetPreviewCtrl *ctrl) {
         0x00808080U,
         0x00F42C00);
 
-    ctrl->nodes[2] = func_001661C0(
+    ctrl->nodes[2] = EgMenu_CreateSpriteNode(
         &g_egmenu_w8_cursor_sprite_styles[1].header,
         g_egmenu_w8_cursor_sprite_styles[1].uv_data,
         0x1E00,
@@ -267,7 +267,7 @@ void EgMenu_InitTargetPreviewArrows(EgMenuW8TargetPreviewCtrl *ctrl) {
         0x00808080U,
         0x00F42C00);
 
-    ctrl->nodes[3] = func_001661C0(
+    ctrl->nodes[3] = EgMenu_CreateSpriteNode(
         &g_egmenu_w8_cursor_sprite_styles[4].header,
         g_egmenu_w8_cursor_sprite_styles[4].uv_data,
         0x1FA0,

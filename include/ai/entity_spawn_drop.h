@@ -375,22 +375,22 @@ extern f32 EgUtil_WrapAngle(f32 angle);
 extern s32 EgUtil_PollCdStream(s32 wait_until_done);
 extern s32 EgBoot_DownloadGsTexture(void *dst, s32 sbp, s32 ssax, s32 ssay, s32 width, s32 height, s32 psm);
 
-extern void func_0011E170(void *ctx, s32 mode, s32 param_a, s32 param_b);
-extern void func_0011E458(EgAiEntity *slot, EgAiEntityTemplate *tmpl, s32 mode, const EgAiEntity *owner, s32 param_4, s32 param_5);
-extern void func_001382C8(EgAiEntity *entity);
-extern void func_0013E1D0(EgAiEntity *entity, EgAiState *state);
-extern void func_0013E2B8(EgAiEntity *entity, EgAiState *state, s32 mode, s32 param_3);
-extern void func_0013ECF8(void *a, void *b);
-extern void func_0014DAF0(EgAiEntity *entity);
-extern void func_0014DBB8(EgAiEntity *entity);
-extern s32 func_0014E1E0(s32 item_id, s32 mode, s32 flags);
-extern void func_0016E840(void);
-extern void func_0016E850(void);
-extern EgAiSpawnedParticle *func_001702B0(EgAiEntity *entity, s32 kind, s32 flags, s32 lifetime, const EgAiVec4 *pos, const EgAiVec4 *rot, void (*callback)(void *, void *), f32 speed);
-extern void func_00194458(void);
-extern s32 func_001A8470(EgAiSpawnPos *spawn_pos, s32 sound_handle, s32 channel, s32 param_3, s32 param_4, s32 param_5, s32 param_6, s32 param_7, s32 param_8);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
-extern void func_001B06B8(s32 channel, u32 buffer_addr, s32 mode, s32 transfer_size);
+extern void EgCore_InitDrawSlot(void *ctx, s32 mode, s32 param_a, s32 param_b);
+extern void EgCore_InitEntitySlot(EgAiEntity *slot, EgAiEntityTemplate *tmpl, s32 mode, const EgAiEntity *owner, s32 param_4, s32 param_5);
+extern void EgEquip_InitActorByPattern(EgAiEntity *entity);
+extern void EgEquip_FlushMissingVoice(EgAiEntity *entity, EgAiState *state);
+extern void EgEquip_TryBreakOrStealTarget(EgAiEntity *entity, EgAiState *state, s32 mode, s32 param_3);
+extern void EgEquip_HandleAttackHitReaction(void *a, void *b);
+extern void EgScript_UpdateActorBoundsAndCollision(EgAiEntity *entity);
+extern void EgScript_ResetActorStatePreserveId(EgAiEntity *entity);
+extern s32 EgAi_UpdateSlotEntryCount(s32 item_id, s32 mode, s32 flags);
+extern void EgMenu_RebuildPlayer0BaseEquipSlots(void);
+extern void EgMenu_RebuildPlayer1BaseEquipSlots(void);
+extern EgAiSpawnedParticle *EgActor_AllocDrawPacket(EgAiEntity *entity, s32 kind, s32 flags, s32 lifetime, const EgAiVec4 *pos, const EgAiVec4 *rot, void (*callback)(void *, void *), f32 speed);
+extern void EgAnim_RecalcPartyEquipStats(void);
+extern s32 EgWorld_PlaySoundEffectAtTarget(EgAiSpawnPos *spawn_pos, s32 sound_handle, s32 channel, s32 param_3, s32 param_4, s32 param_5, s32 param_6, s32 param_7, s32 param_8);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
+extern void EgUtil_StartCdRead(s32 channel, void *dst_buf, s32 mode, s32 transfer_size);
 
 static inline EgAiEntity *egai_w6_slot_to_entity(EgAiDynamicSlot *slot) {
     return (EgAiEntity *)(void *)slot;
@@ -429,42 +429,28 @@ static inline void egai_w6_set_draw_slice_slot_pool(s32 slot_index) {
     g_egcore_draw_slice_cursor = (void *)&g_egai_w6_actor_slice_pool[slot_index << EG_AI_W6_ACTOR_SLICE_SHIFT];
 }
 
-static inline u32 egai_w6_align_slice_cursor(u32 extra_bytes) {
-    u32 cur = (u32)(uintptr_t)g_egcore_draw_slice_cursor + extra_bytes;
-    u32 aligned = Memory_AlignUp(cur, 0x10U);
-    g_egcore_draw_slice_cursor = (void *)(uintptr_t)aligned;
-    return aligned;
+static inline u8 *egai_w6_align_slice_cursor(u32 extra_bytes) {
+    u8 *cur = (u8 *)g_egcore_draw_slice_cursor + extra_bytes;
+    size_t rem = ((uintptr_t)cur) & 0xFU;
+    if (rem != 0U) {
+        cur += 0x10U - rem;
+    }
+    g_egcore_draw_slice_cursor = cur;
+    return cur;
 }
 
-static inline u32 egai_w6_align_pool_cursor(void) {
-    u32 aligned = Memory_AlignUp((u32)(uintptr_t)g_egcore_draw_pool_cursor, 0x10U);
-    g_egcore_draw_pool_cursor = (u32 *)(uintptr_t)aligned;
-    return aligned;
-}
-
-static inline u32 *egai_w6_ptr_to_u32_ptr(u32 addr) {
-    return (u32 *)(uintptr_t)addr;
-}
-
-static inline void *egai_w6_addr_to_ptr(u32 addr) {
-    return (void *)(uintptr_t)addr;
-}
-
-static inline u32 egai_w6_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
+static inline u32 *egai_w6_align_pool_cursor(void) {
+    u8 *cur = (u8 *)(void *)g_egcore_draw_pool_cursor;
+    size_t rem = ((uintptr_t)cur) & 0xFU;
+    if (rem != 0U) {
+        cur += 0x10U - rem;
+    }
+    g_egcore_draw_pool_cursor = (u32 *)(void *)cur;
+    return g_egcore_draw_pool_cursor;
 }
 
 static inline void egai_w6_advance_slice_cursor(s32 delta) {
-    u32 addr = (u32)(uintptr_t)g_egcore_draw_slice_cursor + (u32)delta;
-    g_egcore_draw_slice_cursor = (void *)(uintptr_t)addr;
-}
-
-static inline u8 *egai_w6_pool_bytes_offset(u32 *ptr, s32 byte_off) {
-    return ((u8 *)(void *)ptr) + byte_off;
-}
-
-static inline u32 *egai_w6_bytes_to_u32_ptr(u8 *ptr) {
-    return (u32 *)(void *)ptr;
+    g_egcore_draw_slice_cursor = (u8 *)g_egcore_draw_slice_cursor + delta;
 }
 
 static inline u8 *egai_w6_pool_cursor_bytes(void) {
@@ -478,10 +464,6 @@ static inline void egai_w6_set_pool_cursor_from_bytes(u8 *ptr) {
 static inline EgAiRenderSlot *egai_w6_render_slot_at(s32 tag) {
     u8 *base = (u8 *)g_egscript_render_slot_pool;
     return (EgAiRenderSlot *)(void *)(base + (tag << 6));
-}
-
-static inline u32 *egai_w6_zero_u32_ptr(void *ptr) {
-    return (u32 *)ptr;
 }
 
 static inline u32 *egai_w6_tmpl_u32_ptr(EgAiEntityTemplate *tmpl) {

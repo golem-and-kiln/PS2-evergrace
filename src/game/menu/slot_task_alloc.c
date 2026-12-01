@@ -15,7 +15,7 @@ void EgMenu_ResetRenderSlot(u32 slot_index) {
         return;
     }
 
-    limit = g_egmenu_slot_limit;
+    limit = g_egequip_default_state_id;
     entity->visible = 0;
     g_egmenu_free_slot_count += 1;
 
@@ -82,8 +82,8 @@ void EgMenu_CancelDefaultTask(void) {
     s32 i;
 
     for (i = 0; i < EG_MENU_TASK_COUNT; i++) {
-        if (g_egmenu_tasks[i].callback == EgMenu_DefaultTaskUpdate) {
-            EgMenu_DestroyTask(i);
+        if (g_egmenu_tasks[i].callback == EgMenu_UpdateTrailEffect) {
+            Entity_ResetSlot(i);
             return;
         }
     }
@@ -99,7 +99,7 @@ s32 EgMenu_AllocSlotGroup101(s32 target, s32 param_b, s32 *count_ptr, s32 param_
     }
 
     for (i = 0; i < count; i++) {
-        last_result = EgMenu_AllocRenderSlot(target, 0x65, param_b, count_ptr, param_d);
+        last_result = EgRender_DispatchEffectSlot(target, 0x65, param_b, count_ptr, param_d);
         if (last_result == -1) {
             return -1;
         }
@@ -117,7 +117,7 @@ s32 EgMenu_AllocSlotGroup100(s32 target, s32 param_b, s32 *count_ptr, s32 param_
         if (g_egmenu_free_slot_count - 1 <= 0) {
             break;
         }
-        last_result = EgMenu_AllocRenderSlot(target, 0x64, param_b, count_ptr, param_d);
+        last_result = EgRender_DispatchEffectSlot(target, 0x64, param_b, count_ptr, param_d);
         if (last_result == -1) {
             break;
         }

@@ -20,7 +20,7 @@ static void EgField_SyncRenderSlotQueue(s32 is_p1, s32 slot_idx) {
         }
 
         render_idx = egfield_w7_queue_bank_entry(is_p1, slot_idx, (s32)entry_idx);
-        func_0011E170(&g_egscript_render_slot_pool[render_idx], 5, (s32)key, (s32)render_idx);
+        EgCore_InitDrawSlot(&g_egscript_render_slot_pool[render_idx], 5, (s32)key, (s32)render_idx);
         g_egscript_render_slot_pool[render_idx].pool_cursor = g_egcore_draw_pool_cursor;
         g_egscript_render_slot_pool[render_idx].tex_ptr = egfield_w7_queue_bank_tex(is_p1, slot_idx, (s32)entry_idx);
         g_egcore_draw_pool_cursor = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, 4U);
@@ -85,10 +85,10 @@ void EgField_UpdatePlayerAndSceneFrame(void) {
         action_mode = egfield_w7_status_u8(0x40);
         EgField_ProcessActionInputAndTurn((s32)action_mode);
         EgField_UpdateFallDamage();
-        func_00124CF8((s32)egfield_w7_status_u8(0x40));
+        EgField_DispatchPlayerStateAndRootMotion((s32)egfield_w7_status_u8(0x40));
         EgField_FollowMovingPlatform();
         EgField_UpdateUpperBodyAim((s32)egfield_w7_status_u8(0x40));
-        func_001253E8();
+        EgField_ProcessPlayerCollision();
         EgField_RenderPlayerParts();
         EgField_UpdateDialogFade();
         EgField_SnapPlayerToGround((s32)egfield_w7_status_u8(0x40));
@@ -100,13 +100,13 @@ void EgField_UpdatePlayerAndSceneFrame(void) {
     egfield_w7_copy_vec4(&player->prev_pos, egfield_w7_actor_vec4(player, 0));
     EgField_ProcessActionInputAndTurn((s32)egfield_w7_status_u8(0x40));
     EgField_UpdateFallDamage();
-    func_00123EC0((s32)egfield_w7_status_u8(0x40));
-    func_00124CF8((s32)egfield_w7_status_u8(0x40));
+    EgField_UpdatePlayerActionState((s32)egfield_w7_status_u8(0x40));
+    EgField_DispatchPlayerStateAndRootMotion((s32)egfield_w7_status_u8(0x40));
     EgField_FollowMovingPlatform();
     EgField_UpdateUpperBodyAim((s32)egfield_w7_status_u8(0x40));
-    func_001253E8();
-    func_001253F8();
-    func_00125B78(0);
+    EgField_ProcessPlayerCollision();
+    EgField_UpdateLockOnTargets();
+    EgField_FindTargetEntity(0);
     EgField_RenderPlayerParts();
     EgField_UpdateDialogFade();
     EgField_SnapPlayerToGround((s32)egfield_w7_status_u8(0x40));
@@ -158,13 +158,13 @@ void EgField_ProcessActionInputAndTurn(s32 mode) {
 
     rig_flag = egfield_w7_status_u8(0x11);
     if (rig_flag != 0U) {
-        (void)func_001B03C0(player->rot_y, player->target_angle_174);
+        (void)EgUtil_AngleAbsDiff(player->rot_y, player->target_angle_174);
         rig_flag = egfield_w7_status_u8(0x11);
         if (rig_flag == 1U || rig_flag == 2U) {
             u32 blocked = (rig_flag == 1U) ? ((u32)player->action_timer_150 & 1U) : ((u32)player->action_timer_150 & 0x8000U);
             if (blocked == 0U) {
                 player->action_timer_150 = 0U;
-                func_001A8658(player->action_aux_160, g_egfield_guard_effect_id, 5, -1, 0, 0x3F, -1, -1, 0);
+                EgWorld_PlaySoundEffectAtPos(player->action_aux_160, g_egfield_guard_effect_id, 5, -1, 0, 0x3F, -1, -1, 0);
                 return;
             }
         }
@@ -196,7 +196,7 @@ void EgField_ProcessActionInputAndTurn(s32 mode) {
 
     {
         s32 sfx_bank = ((player->action_timer_150 & 0x8000U) != 0U) ? 9 : 10;
-        func_001A8658(player->action_aux_160, g_egfield_warp_sound_handle, sfx_bank, -1, 0, 0x3F, -1, -1, 0);
+        EgWorld_PlaySoundEffectAtPos(player->action_aux_160, g_egfield_warp_sound_handle, sfx_bank, -1, 0, 0x3F, -1, -1, 0);
     }
 
     {
@@ -221,25 +221,25 @@ void EgField_ProcessActionInputAndTurn(s32 mode) {
     {
         u32 sub_mode = (u32)((egfield_w7_actor_u64(player, 0x150) >> 17) & 0x7FU);
         if (sub_mode == 0U) {
-            f32 diff = func_001B03C0(player->rot_y, player->target_angle_174);
+            f32 diff = EgUtil_AngleAbsDiff(player->rot_y, player->target_angle_174);
             u8 next_sub;
 
             egfield_w7_status_set_u8(0x40, 0x0BU);
             if (g_egfield_w7_angle_3pi_4 <= diff) {
                 next_sub = (((u32)rand() & 0xFFFFU) >> 15) != 0U ? 3U : 6U;
             } else {
-                f32 diff2 = func_001B03C0(player->rot_y, player->target_angle_174);
+                f32 diff2 = EgUtil_AngleAbsDiff(player->rot_y, player->target_angle_174);
                 if (diff2 <= g_egfield_w7_angle_pi_4) {
                     next_sub = 7U;
                 } else {
-                    f32 sdiff = func_001B0380(player->rot_y, player->target_angle_174);
+                    f32 sdiff = EgUtil_AngleSignedDiff(player->rot_y, player->target_angle_174);
                     next_sub = (sdiff < 0.0f) ? 4U : 5U;
                 }
             }
             egfield_w7_status_set_u8(0x160, next_sub);
             player->action_timer_150 = 0U;
         } else if (sub_mode == 1U || sub_mode == 5U) {
-            f32 diff = func_001B03C0(player->rot_y, player->target_angle_174);
+            f32 diff = EgUtil_AngleAbsDiff(player->rot_y, player->target_angle_174);
             f32 yaw_cur = egfield_w7_status_f32(0x48);
 
             egfield_w7_status_set_u8(0x40, 0x0CU);
@@ -247,12 +247,12 @@ void EgField_ProcessActionInputAndTurn(s32 mode) {
                 f32 target = (player->rot_y - yaw_cur) + g_egfield_w7_angle_pi;
                 egfield_w7_status_set_f32(0x16C, -140.0f);
                 egfield_w7_status_set_u8(0x160, 0x0AU);
-                egfield_w7_status_set_f32(0x44, func_001B0380(player->target_angle_174, target));
+                egfield_w7_status_set_f32(0x44, EgUtil_AngleSignedDiff(player->target_angle_174, target));
             } else {
                 f32 target = player->rot_y - yaw_cur;
                 egfield_w7_status_set_f32(0x16C, 140.0f);
                 egfield_w7_status_set_u8(0x160, 0x0CU);
-                egfield_w7_status_set_f32(0x44, func_001B0380(player->target_angle_174, target));
+                egfield_w7_status_set_f32(0x44, EgUtil_AngleSignedDiff(player->target_angle_174, target));
             }
             player->action_timer_150 = 0U;
         } else {
@@ -274,7 +274,7 @@ void EgField_UpdateCrestPulseAndCamera(void) {
     u16 s3;
     s32 chosen = -1;
 
-    func_00195960();
+    EgAnim_UpdateStatusTimersAndRegen();
     player->rgb_100[0] = 128.0f;
     player->rgb_100[1] = 128.0f;
     player->rgb_100[2] = 128.0f;
@@ -453,7 +453,7 @@ void EgField_InitPlayerSpawnAndScene(void) {
     egfield_w7_zero_words_at(g_egboot_active_camera_node, 0, 0x10U);
     player->probe_y_1a4 = player->y;
     EgBoot_MarkSceneNodesDirty();
-    func_0012BC38(player);
+    EgField_ProcessActorCollision(player);
     if (cam->x != 0.0f) {
         player->y = player->probe_y_1a4;
     }
@@ -484,7 +484,7 @@ void EgField_DrawWarpRingAndDialogWindow(void) {
     if (ring_timer != 0U) {
         f32 phase = (g_egfield_w7_ring_angle_pi / (f32)egfield_w7_status_u8(0x320)) * (f32)ring_timer;
         egfield_w7_status_set_f32(0x36C, (f32)(CRT__sin((f64)phase) * 120.0));
-        func_0010B338(egfield_w7_status_ptr(0x330));
+        EgBoot_SubmitSpriteOverlayGif(egfield_w7_status_ptr(0x330));
     }
 
     if (egfield_w7_status_u8(0x298) == 0U) {
@@ -499,7 +499,7 @@ void EgField_DrawWarpRingAndDialogWindow(void) {
         EgAnim_DrawMenuWindowFrame(0x130 - ((s32)col_count * 7), 0xC8 - (line_count / 2), ((s32)col_count * 0x0E) + 0x20, line_count);
         if ((s8)egfield_w7_status_u8(0x211) == 0x18) {
             u8 c2 = egfield_w7_status_u8(0x213);
-            func_00192818(egfield_w7_status_ptr(0x220), egfield_w7_status_ptr(0x270), 0x140 - ((s32)c2 * 7), 0xC0, 0x20, 1, (s32)c2);
+            EgAnim_DrawTextGrid(egfield_w7_status_ptr(0x220), egfield_w7_status_ptr(0x270), 0x140 - ((s32)c2 * 7), 0xC0, 0x20, 1, (s32)c2);
         }
     } else {
         line_count = (s8)egfield_w7_status_u8(0x299);
@@ -510,7 +510,7 @@ void EgField_DrawWarpRingAndDialogWindow(void) {
         EgAnim_DrawMenuWindowFrame(0x130 - ((s32)col_count * 7), 0xC8 - (line_count / 2), ((s32)col_count * 0x0E) + 0x20, line_count);
         if ((s8)egfield_w7_status_u8(0x299) == 0x18) {
             u8 c2 = egfield_w7_status_u8(0x29B);
-            func_00192818(egfield_w7_status_ptr(0x2A8), egfield_w7_status_ptr(0x2F8), 0x140 - ((s32)c2 * 7), 0xC0, 0x20, 1, (s32)c2);
+            EgAnim_DrawTextGrid(egfield_w7_status_ptr(0x2A8), egfield_w7_status_ptr(0x2F8), 0x140 - ((s32)c2 * 7), 0xC0, 0x20, 1, (s32)c2);
         }
     }
 }
@@ -711,7 +711,7 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
     saved_slice = g_egcore_draw_slice_cursor;
 
     if (g_egworld_w6_bgm_active_flag != 0) {
-        func_001A8CC8();
+        EgWorld_StopBgmStream();
     }
 
     egfield_w7_clear_obj_slots(g_egfield_spawn_pos);
@@ -725,19 +725,19 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
     }
 
     if (g_egfield_warp_sound_handle != 100) {
-        func_001A76F8(&g_egfield_warp_sound_handle);
+        EgWorld_StopAndReleaseSoundHandle(&g_egfield_warp_sound_handle);
     }
     if (g_egfield_guard_effect_id != 100) {
-        func_001A76F8(&g_egfield_guard_effect_id);
+        EgWorld_StopAndReleaseSoundHandle(&g_egfield_guard_effect_id);
     }
     if (g_egfield_w7_equip_sound_handle_10 != 100) {
-        func_001A76F8(&g_egfield_w7_equip_sound_handle_10);
+        EgWorld_StopAndReleaseSoundHandle(&g_egfield_w7_equip_sound_handle_10);
     }
     if (g_egfield_w7_equip_sound_handle_14 != 100) {
-        func_001A76F8(&g_egfield_w7_equip_sound_handle_14);
+        EgWorld_StopAndReleaseSoundHandle(&g_egfield_w7_equip_sound_handle_14);
     }
     if (g_egfield_w7_equip_sound_handle_18 != 100) {
-        func_001A76F8(&g_egfield_w7_equip_sound_handle_18);
+        EgWorld_StopAndReleaseSoundHandle(&g_egfield_w7_equip_sound_handle_18);
     }
 
     egfield_w7_copy_vec4(&p0_pos, egfield_w7_actor_vec4(p0, 0x00));
@@ -779,9 +779,9 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
         }
     }
 
-    func_001030E8(0x3B40, 0, 0, 0x40, 0x40, 0x1A40, 0, 0, 0);
-    func_001030E8(0x3E80, 0, 0, 0x40, 0x40, 0x3B40, 0, 0, 0);
-    func_001030E8(0x1A40, 0, 0, 0x40, 0x40, 0x3E80, 0, 0, 0);
+    EgBoot_CopyGsVramImage(0x3B40, 0, 0, 0x40, 0x40, 0x1A40, 0, 0, 0);
+    EgBoot_CopyGsVramImage(0x3E80, 0, 0, 0x40, 0x40, 0x3B40, 0, 0, 0);
+    EgBoot_CopyGsVramImage(0x1A40, 0, 0, 0x40, 0x40, 0x3E80, 0, 0, 0);
 
     Memory_SwapWords(g_egmenu_w6_equip_bg_tex, g_egfield_w7_equip_tex_bank_b0, 0xE000U);
     Memory_SwapWords(g_egfield_w7_equip_tex_bank_a0, g_egfield_w7_equip_tex_bank_c0, 0x2000U);
@@ -815,23 +815,23 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
                 active = g_egcore_party_status[0] & 1U;
                 mesh_words = egfield_w7_mesh_entry_words((u32)(p1_slot + 900), active);
                 if (mesh_words != 0U) {
-                    func_001A7688(&g_egfield_warp_sound_handle, g_egcore_draw_pool_cursor, 0x5010U);
-                    func_001A9670(1);
+                    EgWorld_ReloadSoundHandleBank(&g_egfield_warp_sound_handle, g_egcore_draw_pool_cursor, 0x5010U);
+                    EgWorld_PollAndReleaseActiveVoice(1);
                     active = g_egcore_party_status[0] & 1U;
                     mesh_words = egfield_w7_mesh_entry_words((u32)(p1_slot + 900), active);
                     g_egcore_draw_pool_cursor = egfield_w7_advance_pool_bytes(g_egcore_draw_pool_cursor, mesh_words << 11);
                 }
 
-                func_0011E170(&g_egfield_player_rigs[9], 0, p1_slot, 9);
+                EgCore_InitDrawSlot(&g_egfield_player_rigs[9], 0, p1_slot, 9);
                 egfield_w7_scroll_uv(&g_egfield_player_rigs[9], 0x400, 0);
                 active = g_egcore_party_status[0] & 1U;
                 g_egfield_player_rigs[9].tex_bank = g_egmenu_w6_equip_bg_tex;
                 g_egfield_player_rigs[9].inv_entry = g_egscript_inventory_blocks[((900 + p1_slot) * 2) + (s32)active];
                 g_egfield_player_rigs[9].attach_data = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, 4U);
                 g_egcore_draw_pool_cursor = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, g_egcore_draw_pool_cursor[0] + 4U);
-                func_0016FFA8(egfield_w7_actor_attach_slot(g_egfield_spawn_pos, 9), g_egfield_player_rigs[9].attach_data);
+                EgMenu_InitActionTimeline(egfield_w7_actor_attach_slot(g_egfield_spawn_pos, 9), g_egfield_player_rigs[9].attach_data);
                 EgField_SyncRenderSlotQueue(0, 9);
-                func_0011E458(&g_egfield_equip_slots[9], &g_egfield_player_rigs[9], 0, &p0_pos, &p0_rot, &unit_vec);
+                EgCore_InitEntitySlot(&g_egfield_equip_slots[9], &g_egfield_player_rigs[9], 0, &p0_pos, &p0_rot, &unit_vec);
                 egfield_w7_set_equip_callbacks(&g_egfield_equip_slots[9], p0);
             }
 
@@ -848,16 +848,16 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
                     g_egcore_draw_pool_cursor = egfield_w7_advance_pool_bytes(g_egcore_draw_pool_cursor, mesh_words << 11);
                 }
 
-                func_0011E170(&g_egrender_secondary_templates[9], 0, p0_slot, 9);
+                EgCore_InitDrawSlot(&g_egrender_secondary_templates[9], 0, p0_slot, 9);
                 egfield_w7_scroll_uv(&g_egrender_secondary_templates[9], 0x400, 0x340);
                 active = g_egcore_party_status[0] & 1U;
                 g_egrender_secondary_templates[9].tex_bank = g_egfield_w7_equip_tex_bank_b0;
                 g_egrender_secondary_templates[9].inv_entry = g_egscript_inventory_blocks[((900 + p0_slot) * 2) + (s32)active];
                 g_egrender_secondary_templates[9].attach_data = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, 4U);
                 g_egcore_draw_pool_cursor = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, g_egcore_draw_pool_cursor[0] + 4U);
-                func_0016FFA8(egfield_w7_actor_attach_slot(g_egboot_root_scene_node, 9), g_egrender_secondary_templates[9].attach_data);
+                EgMenu_InitActionTimeline(egfield_w7_actor_attach_slot(g_egboot_root_scene_node, 9), g_egrender_secondary_templates[9].attach_data);
                 EgField_SyncRenderSlotQueue(1, 9);
-                func_0011E458(&g_egmenu_alt_sub_entities[9], &g_egrender_secondary_templates[9], 0, &p1_pos, &p1_rot, &unit_vec);
+                EgCore_InitEntitySlot(&g_egmenu_alt_sub_entities[9], &g_egrender_secondary_templates[9], 0, &p1_pos, &p1_rot, &unit_vec);
                 egfield_w7_set_equip_callbacks(&g_egmenu_alt_sub_entities[9], p1);
             }
         } else {
@@ -892,15 +892,15 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
                 if (mesh_words != 0U) {
                     if (i != 5) {
                         u32 sound_bank = (i == 0) ? 0x69010U : ((i < 4) ? 0x78010U : 0x7D010U);
-                        func_001A7688(egfield_w7_sound_handle_for_slot(i), g_egcore_draw_pool_cursor, sound_bank);
-                        func_001A9670(1);
+                        EgWorld_ReloadSoundHandleBank(egfield_w7_sound_handle_for_slot(i), g_egcore_draw_pool_cursor, sound_bank);
+                        EgWorld_PollAndReleaseActiveVoice(1);
                     }
                     active = g_egcore_party_status[0] & 1U;
                     mesh_words = egfield_w7_mesh_entry_words((u32)((bank_slot * 100) + p1_slot), active);
                     g_egcore_draw_pool_cursor = egfield_w7_advance_pool_bytes(g_egcore_draw_pool_cursor, mesh_words << 11);
                 }
 
-                func_0011E170(&g_egfield_player_rigs[i], 6, p1_slot, i);
+                EgCore_InitDrawSlot(&g_egfield_player_rigs[i], 6, p1_slot, i);
                 if (i == 5) {
                     egfield_w7_scroll_uv(&g_egfield_player_rigs[5], 0x400, 0x20);
                 } else {
@@ -919,9 +919,9 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
                 }
                 g_egfield_player_rigs[i].attach_data = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, 4U);
                 g_egcore_draw_pool_cursor = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, g_egcore_draw_pool_cursor[0] + 4U);
-                func_0016FFA8(egfield_w7_actor_attach_slot(g_egfield_spawn_pos, i), g_egfield_player_rigs[i].attach_data);
+                EgMenu_InitActionTimeline(egfield_w7_actor_attach_slot(g_egfield_spawn_pos, i), g_egfield_player_rigs[i].attach_data);
                 EgField_SyncRenderSlotQueue(0, i);
-                func_0011E458(&g_egfield_equip_slots[i], &g_egfield_player_rigs[i], 6, &p0_pos, &p0_rot, &unit_vec);
+                EgCore_InitEntitySlot(&g_egfield_equip_slots[i], &g_egfield_player_rigs[i], 6, &p0_pos, &p0_rot, &unit_vec);
                 egfield_w7_set_equip_callbacks(&g_egfield_equip_slots[i], p0);
             } else {
                 egfield_w7_set_equip_callbacks(&g_egfield_equip_slots[i], p0);
@@ -957,7 +957,7 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
                         g_egcore_draw_pool_cursor = egfield_w7_advance_pool_bytes(g_egcore_draw_pool_cursor, mesh_words << 11);
                     }
 
-                    func_0011E170(&g_egrender_secondary_templates[i], 6, p0_slot, i);
+                    EgCore_InitDrawSlot(&g_egrender_secondary_templates[i], 6, p0_slot, i);
                     if (i == 5) {
                         egfield_w7_scroll_uv(&g_egrender_secondary_templates[5], 0x400, 0x360);
                     } else {
@@ -976,9 +976,9 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
                     }
                     g_egrender_secondary_templates[i].attach_data = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, 4U);
                     g_egcore_draw_pool_cursor = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, g_egcore_draw_pool_cursor[0] + 4U);
-                    func_0016FFA8(egfield_w7_actor_attach_slot(g_egboot_root_scene_node, i), g_egrender_secondary_templates[i].attach_data);
+                    EgMenu_InitActionTimeline(egfield_w7_actor_attach_slot(g_egboot_root_scene_node, i), g_egrender_secondary_templates[i].attach_data);
                     EgField_SyncRenderSlotQueue(1, i);
-                    func_0011E458(&g_egmenu_alt_sub_entities[i], &g_egrender_secondary_templates[i], 6, &p1_pos, &p1_rot, &unit_vec);
+                    EgCore_InitEntitySlot(&g_egmenu_alt_sub_entities[i], &g_egrender_secondary_templates[i], 6, &p1_pos, &p1_rot, &unit_vec);
                     egfield_w7_set_equip_callbacks(&g_egmenu_alt_sub_entities[i], p1);
                 } else {
                     egfield_w7_set_equip_callbacks(&g_egmenu_alt_sub_entities[i], p1);
@@ -999,9 +999,9 @@ void EgField_RebuildAllPlayerRenderSlots(void) {
     g_egcore_party_status[0] = (g_egcore_party_status[0] & ~1U) | (active ^ 1U);
     p0->timer_2a0 = egfield_w7_hud_u16(0x40 + (s32)((g_egcore_party_status[0] & 1U) << 1));
 
-    func_00194458();
-    func_0016E840();
-    func_0016E850();
+    EgAnim_RecalcPartyEquipStats();
+    EgMenu_RebuildPlayer0BaseEquipSlots();
+    EgMenu_RebuildPlayer1BaseEquipSlots();
     egfield_w7_assign_obj_slots(g_egfield_spawn_pos);
     egfield_w7_assign_obj_slots(g_egboot_root_scene_node);
     egfield_w7_update_model_matrix(g_egfield_spawn_pos);
@@ -1033,7 +1033,7 @@ void EgField_RebuildActiveEquipRenderSlots(void) {
     saved_slice = g_egcore_draw_slice_cursor;
 
     if (g_egworld_w6_bgm_active_flag != 0) {
-        func_001A8CC8();
+        EgWorld_StopBgmStream();
     }
 
     egfield_w7_clear_obj_slots(g_egfield_spawn_pos);
@@ -1043,10 +1043,10 @@ void EgField_RebuildActiveEquipRenderSlots(void) {
     }
 
     if (g_egfield_guard_effect_id != 100) {
-        func_001A76F8(&g_egfield_guard_effect_id);
+        EgWorld_StopAndReleaseSoundHandle(&g_egfield_guard_effect_id);
     }
     if (g_egfield_w7_equip_sound_handle_14 != 100) {
-        func_001A76F8(&g_egfield_w7_equip_sound_handle_14);
+        EgWorld_StopAndReleaseSoundHandle(&g_egfield_w7_equip_sound_handle_14);
     }
 
     EgScript_TriggerSideCompletion();
@@ -1065,9 +1065,9 @@ void EgField_RebuildActiveEquipRenderSlots(void) {
         }
     }
 
-    func_001030E8(0x3B40, 0, 0, 0x20, 0x10, 0x1A40, 0, 0, 0);
-    func_001030E8(0x3B60, 0, 0, 0x20, 0x10, 0x3B40, 0, 0, 0);
-    func_001030E8(0x1A40, 0, 0, 0x20, 0x10, 0x3B60, 0, 0, 0);
+    EgBoot_CopyGsVramImage(0x3B40, 0, 0, 0x20, 0x10, 0x1A40, 0, 0, 0);
+    EgBoot_CopyGsVramImage(0x3B60, 0, 0, 0x20, 0x10, 0x3B40, 0, 0, 0);
+    EgBoot_CopyGsVramImage(0x1A40, 0, 0, 0x20, 0x10, 0x3B60, 0, 0, 0);
 
     Memory_SwapWords(g_egfield_w7_equip_tex_bank_a0, g_egfield_w7_equip_tex_bank_a1, 0x2000U);
     Memory_SwapWords(
@@ -1098,15 +1098,15 @@ void EgField_RebuildActiveEquipRenderSlots(void) {
             mesh_words = egfield_w7_mesh_entry_words((u32)slot_id, active);
             if (mesh_words != 0U) {
                 if (i != 5) {
-                    func_001A7688(egfield_w7_sound_handle_for_slot(i), g_egcore_draw_pool_cursor, 0x69010U);
-                    func_001A9670(1);
+                    EgWorld_ReloadSoundHandleBank(egfield_w7_sound_handle_for_slot(i), g_egcore_draw_pool_cursor, 0x69010U);
+                    EgWorld_PollAndReleaseActiveVoice(1);
                 }
                 active = g_egcore_party_status[0] & 1U;
                 mesh_words = egfield_w7_mesh_entry_words((u32)slot_id, active);
                 g_egcore_draw_pool_cursor = egfield_w7_advance_pool_bytes(g_egcore_draw_pool_cursor, mesh_words << 11);
             }
 
-            func_0011E170(&g_egfield_player_rigs[i], 6, slot_id, i);
+            EgCore_InitDrawSlot(&g_egfield_player_rigs[i], 6, slot_id, i);
             if (i == 5) {
                 egfield_w7_scroll_uv(&g_egfield_player_rigs[5], 0x400, 0x20);
             } else {
@@ -1120,9 +1120,9 @@ void EgField_RebuildActiveEquipRenderSlots(void) {
 
             g_egfield_player_rigs[i].attach_data = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, 4U);
             g_egcore_draw_pool_cursor = egfield_w7_advance_pool_words(g_egcore_draw_pool_cursor, g_egcore_draw_pool_cursor[0] + 4U);
-            func_0016FFA8(egfield_w7_actor_attach_slot(g_egfield_spawn_pos, i), g_egfield_player_rigs[i].attach_data);
+            EgMenu_InitActionTimeline(egfield_w7_actor_attach_slot(g_egfield_spawn_pos, i), g_egfield_player_rigs[i].attach_data);
             EgField_SyncRenderSlotQueue(0, i);
-            func_0011E458(&g_egfield_equip_slots[i], &g_egfield_player_rigs[i], 6, &pos_buf, &rot_buf, &unit_vec);
+            EgCore_InitEntitySlot(&g_egfield_equip_slots[i], &g_egfield_player_rigs[i], 6, &pos_buf, &rot_buf, &unit_vec);
         }
 
         egfield_w7_set_equip_callbacks(&g_egfield_equip_slots[i], p0);
@@ -1134,8 +1134,8 @@ void EgField_RebuildActiveEquipRenderSlots(void) {
     egfield_w7_party_set_u8(0x7C + (s32)(active << 3), (u8)slot_flags[0]);
     egfield_w7_party_set_u8(0x81 + (s32)(active << 3), (u8)slot_flags[5]);
 
-    func_00194458();
-    func_0016E840();
+    EgAnim_RecalcPartyEquipStats();
+    EgMenu_RebuildPlayer0BaseEquipSlots();
     egfield_w7_assign_obj_slots(g_egfield_spawn_pos);
     egfield_w7_update_model_matrix(g_egfield_spawn_pos);
     egfield_w7_advance_script(g_egfield_spawn_pos, egfield_w7_unk118_slot_idx(p0->anim_state), egfield_w7_unk118_step_count(p0->anim_state), 0x1E0);

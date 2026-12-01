@@ -1,7 +1,9 @@
 #include "common.h"
 #include "equip/actors_target_attack.h"
 
-s32 EgEquip_StepAttackChargeAction(EgEquipWave5Actor *actor, EgEquipWave5ActionState *action) {
+s32 EgEquip_StepAttackChargeAction(void *actor_ptr, void *action_ptr) {
+    EgEquipWave5Actor *actor = actor_ptr;
+    EgEquipWave5ActionState *action = action_ptr;
     EgEquipWave5ActionSub *sub = &action->sub_b4;
     EgEquipAnimState *anim;
     s32 step_result = 0;
@@ -14,8 +16,8 @@ s32 EgEquip_StepAttackChargeAction(EgEquipWave5Actor *actor, EgEquipWave5ActionS
     }
 
     if (sub->state_00 == 2) {
-        func_00120500((EgEquipActor *)actor, action->status, 1);
-        func_001AF378(&actor->position.y, actor->target_y, 256.0f);
+        EgField_UpdateEntityAnimAlt((EgEquipActor *)actor, action->status, 1);
+        EgWorld_StepFloatTowards(&actor->position.y, actor->target_y, 256.0f);
         anim = actor->anim_state;
         if (anim->anim_id != action->status) {
             return 0;
@@ -23,7 +25,7 @@ s32 EgEquip_StepAttackChargeAction(EgEquipWave5Actor *actor, EgEquipWave5ActionS
         return (s32)anim->frame_count < (s32)anim->frame + 2;
     }
 
-    func_00120500((EgEquipActor *)actor, action->status, 1);
+    EgField_UpdateEntityAnimAlt((EgEquipActor *)actor, action->status, 1);
     anim = actor->anim_state;
     {
         s16 trigger_frame = sub->trigger_frame_10;
@@ -44,7 +46,7 @@ s32 EgEquip_StepAttackChargeAction(EgEquipWave5Actor *actor, EgEquipWave5ActionS
             probe_vel.y = action->step_amount;
             probe_vel.z = 0.0f;
 
-            particle = func_001702B0(actor, 7, 0xA000, 0x32, &probe_pos, &probe_vel, 0);
+            particle = EgActor_AllocDrawPacket(actor, 7, 0xA000, 0x32, &probe_pos, &probe_vel, 0);
             if (particle != NULL) {
                 particle->kind_03 = 4;
                 particle->flag_36 = 1;
@@ -95,7 +97,7 @@ s32 EgEquip_StepAttackChargeAction(EgEquipWave5Actor *actor, EgEquipWave5ActionS
     }
 
     if (actor->slot_link->descriptor->skip_height_snap_130 != 1) {
-        func_001AF378(&actor->position.y, actor->target_y, 256.0f);
+        EgWorld_StepFloatTowards(&actor->position.y, actor->target_y, 256.0f);
     }
     return step_result;
 }
@@ -104,8 +106,8 @@ void EgEquip_InitTargetActorsFrameState(void) {
     u8 next_reward_idx = 0xFF;
     s32 i;
 
-    for (i = 0; i < g_egequip_target_actor_count; i++) {
-        EgEquipWave5Actor *actor = (EgEquipWave5Actor *)&g_egequip_target_actors[i];
+    for (i = 0; i < g_egboot_entity_b_count; i++) {
+        EgEquipWave5Actor *actor = (EgEquipWave5Actor *)&g_egboot_entity_b_list[i];
         EgEquipWave5SlotLink *slot_link;
         EgEquipWave5ActorDescriptor *desc;
         s16 trail_rate;
@@ -135,8 +137,8 @@ void EgEquip_InitTargetActorsFrameState(void) {
             for (j = 0; j < (s32)point_count; j++) {
                 if (slot_link->attach_points_2c[j] != NULL) {
                     EgEquipVec4 out_pos;
-                    func_0011E5B8((EgEquipWave4Actor *)actor, (EgEquipWave4SlotLink *)slot_link, j, &out_pos, 0);
-                    func_00115E18(actor, &out_pos, 0, &color_vec, rate_f, trail_param, 1);
+                    EgCore_EvalEntityPartTransformA((EgEquipWave4Actor *)actor, (EgEquipWave4SlotLink *)slot_link, j, &out_pos, 0);
+                    EgCore_AllocTaskSlot64(actor, &out_pos, 0, &color_vec, rate_f, trail_param, 1);
                     slot_link = actor->slot_link;
                 }
             }
@@ -146,7 +148,7 @@ void EgEquip_InitTargetActorsFrameState(void) {
             if (slot_link->descriptor->skip_init_flag_03 == 0) {
                 actor->flags_1f4 = (u8)((actor->flags_1f4 & ~0x0CU) | 0x04U);
             }
-            if (func_00120980((EgEquipActor *)actor, 0x0A) != -1) {
+            if (ActorModel_HasPartTag((EgEquipActor *)actor, 0x0A) != -1) {
                 actor->flags_1f5 = (u8)((actor->flags_1f5 & ~0x0FU) | 0x01U);
             }
             slot_link = actor->slot_link;
@@ -156,10 +158,10 @@ void EgEquip_InitTargetActorsFrameState(void) {
                 s32 step_idx;
 
                 for (step_idx = 0; step_idx < steps; step_idx++) {
-                    func_0011FF40((EgEquipWave3Actor *)actor, 1);
+                    EgField_CancelActiveEntityAction((EgEquipWave3Actor *)actor, 1);
                 }
                 anim = actor->anim_state;
-                func_0016FFE8(actor, anim->anim_id, anim->frame, actor->anim_fx_buf_1d0);
+                EgCombat_AdvanceUnitScript(actor, anim->anim_id, anim->frame, actor->anim_fx_buf_1d0);
                 slot_link = actor->slot_link;
             }
         }
@@ -169,14 +171,14 @@ void EgEquip_InitTargetActorsFrameState(void) {
                 actor->reward_index = next_reward_idx;
                 next_reward_idx--;
             }
-            if (func_00151FD8(g_egequip_reward_table, actor->reward_index) != 0) {
-                func_001204A0(actor, actor->anim_state->frame_count, 0);
+            if (FlagTable_GetBit(g_egequip_reward_table, actor->reward_index) != 0) {
+                EgField_StepEntityAnimRepeat(actor, actor->anim_state->frame_count, 0);
             }
             slot_link = actor->slot_link;
         }
 
         if ((slot_link->descriptor->behavior_flags_12 & 0x02) != 0) {
-            func_001A8658(actor, g_egequip_spawn_param_table.field_08, 0x0D, -1, 0, 0x3F, -1, -1, 0);
+            EgWorld_PlaySoundEffectAtPos(actor, g_egscript_gs_packet_table.field_08, 0x0D, -1, 0, 0x3F, -1, -1, 0);
         }
     }
 }
@@ -184,8 +186,8 @@ void EgEquip_InitTargetActorsFrameState(void) {
 void EgEquip_UpdateTargetActors(void) {
     s32 i;
 
-    for (i = 0; i < g_egequip_target_actor_count; i++) {
-        EgEquipWave5Actor *actor = (EgEquipWave5Actor *)&g_egequip_target_actors[i];
+    for (i = 0; i < g_egboot_entity_b_count; i++) {
+        EgEquipWave5Actor *actor = (EgEquipWave5Actor *)&g_egboot_entity_b_list[i];
         EgEquipWave5SlotLink *slot_link;
         s32 updated = 0;
         u8 state_nibble;
@@ -214,7 +216,7 @@ void EgEquip_UpdateTargetActors(void) {
         }
 
         if (slot_link->descriptor->skip_pos_sync_02 == 0) {
-            if (func_00120A00((EgEquipActor *)actor) != 0) {
+            if (EgField_IsEntityAnimSynced((EgEquipActor *)actor) != 0) {
                 actor->position = actor->prev_position;
             }
         }
@@ -225,65 +227,65 @@ void EgEquip_UpdateTargetActors(void) {
 
         {
             EgEquipAnimState *anim = actor->anim_state;
-            func_0016F0E0(actor, anim->anim_id, anim->frame, actor->anim_fx_buf_1d0);
+            EgCombat_DispatchUnitEvent(actor, anim->anim_id, anim->frame, actor->anim_fx_buf_1d0);
         }
 
         state_nibble = (u8)(actor->flags_1f5 & 0x0F);
         if (state_nibble == 0) {
             if (actor->death_state_1f2 == 1) {
-                func_00137C68(actor);
+                EgEquip_ProcessDropAndDeathState((EgEquipWave3Actor *)actor);
             }
             if ((actor->flags_1f4 & 0xE0) != 0) {
-                if (func_0011FF40((EgEquipWave3Actor *)actor, 0) != 0 &&
+                if (EgField_CancelActiveEntityAction((EgEquipWave3Actor *)actor, 0) != 0 &&
                     actor->slot_link->descriptor->skip_pos_sync_02 == 0) {
                     actor->flags_1f4 &= (u8)~0xE0U;
                 }
                 updated = 1;
-                func_001379E0(actor);
-            } else if (func_001375F0(actor) != 0) {
-                func_0011FD48(actor, 1);
+                EgEquip_ApplyAnimRootMotion((EgEquipActor *)actor);
+            } else if (EgEquip_IsPlayerInCylinderRange((const EgEquipWave3Actor *)actor) != 0) {
+                EgCore_UpdateModelMatrixAndQuad(actor, 1);
                 updated = 1;
-                func_001379E0(actor);
+                EgEquip_ApplyAnimRootMotion((EgEquipActor *)actor);
                 actor->flags_1f4 = (u8)((actor->flags_1f4 & ~0xE0U) | 0x20U);
             } else if (actor->slot_link->descriptor->kind_00 != 0) {
-                func_00120500((EgEquipActor *)actor, 0, 1);
+                EgField_UpdateEntityAnimAlt((EgEquipActor *)actor, 0, 1);
                 updated = 1;
-                func_001379E0(actor);
+                EgEquip_ApplyAnimRootMotion((EgEquipActor *)actor);
             }
         } else if (state_nibble == 1) {
             if (actor->slot_link->descriptor->kind_00 != 0) {
-                func_0011FF40((EgEquipWave3Actor *)actor, 1);
+                EgField_CancelActiveEntityAction((EgEquipWave3Actor *)actor, 1);
                 updated = 1;
-                func_001379E0(actor);
+                EgEquip_ApplyAnimRootMotion((EgEquipActor *)actor);
             }
         } else if (state_nibble == 2) {
             s32 anim_done;
             if (actor->anim_state->anim_id != 0x0A) {
                 do {
-                    anim_done = func_0011FF40((EgEquipWave3Actor *)actor, 0);
-                    func_001379E0(actor);
+                    anim_done = EgField_CancelActiveEntityAction((EgEquipWave3Actor *)actor, 0);
+                    EgEquip_ApplyAnimRootMotion((EgEquipActor *)actor);
                 } while (anim_done == 0);
             }
             updated = 1;
-            anim_done = ((EgEquipAnimSwitchFn)(void *)func_00120500)((EgEquipActor *)actor, 0x0A, 0);
-            func_001379E0(actor);
+            anim_done = ((EgEquipAnimSwitchFn)(void *)EgField_UpdateEntityAnimAlt)((EgEquipActor *)actor, 0x0A, 0);
+            EgEquip_ApplyAnimRootMotion((EgEquipActor *)actor);
             if (anim_done != 0) {
                 if (actor->slot_link->descriptor->skip_pos_sync_02 == 0) {
                     actor->field_1f8 = 0;
                 }
-                if (func_00120980((EgEquipActor *)actor, 0) != -1) {
-                    func_0011FD48(actor, 0);
+                if (ActorModel_HasPartTag((EgEquipActor *)actor, 0) != -1) {
+                    EgCore_UpdateModelMatrixAndQuad(actor, 0);
                 } else {
-                    func_0011FD48(actor, 0x0A);
+                    EgCore_UpdateModelMatrixAndQuad(actor, 0x0A);
                 }
                 actor->flags_1f5 = (u8)((actor->flags_1f5 & ~0x0FU) | 0x01U);
                 updated = 1;
-                func_001379E0(actor);
+                EgEquip_ApplyAnimRootMotion((EgEquipActor *)actor);
             }
         }
 
         if (updated == 0 && (actor->slot_link->active_flags_01 & 0x01) != 0) {
-            func_001379E0(actor);
+            EgEquip_ApplyAnimRootMotion((EgEquipActor *)actor);
         }
     }
 }
@@ -303,9 +305,9 @@ void EgEquip_ResolveGroundAndCeilingHits(
     f32 chosen_y;
     s32 i;
 
-    for (i = 0; i < (s32)g_egequip_collision_hits.hit_count; i++) {
-        if (g_egequip_collision_hits.slope_y[i] >= 0.0f) {
-            f32 surf_y = g_egequip_collision_hits.surface_y[i];
+    for (i = 0; i < (s32)g_egfield_push_impulses.hit_count; i++) {
+        if (g_egfield_push_impulses.slope_y[i] >= 0.0f) {
+            f32 surf_y = g_egfield_push_impulses.surface_y[i];
             if (surf_y >= actor->position.y - 250.0f && surf_y > best_ceil_y) {
                 best_ceil_y = surf_y;
                 best_ceil_idx = i;
@@ -317,35 +319,35 @@ void EgEquip_ResolveGroundAndCeilingHits(
     out_hit->wall_flag_1f = 0;
     out_hit->out_of_bounds_13 = 0;
 
-    for (i = 0; i < (s32)g_egequip_collision_hits.hit_count; i++) {
+    for (i = 0; i < (s32)g_egfield_push_impulses.hit_count; i++) {
         u8 skip_floor = 0;
         f32 surf_y;
         EgEquipWave5Actor *hit_actor;
         u8 kind;
 
-        if (g_egequip_collision_hits.slope_y[i] > 0.0f) {
+        if (g_egfield_push_impulses.slope_y[i] > 0.0f) {
             continue;
         }
 
-        if (g_egequip_collision_hits.surface_flags[i] == 0x80) {
-            hit_actor = g_egequip_collision_hits.hit_actors[i];
+        if (g_egfield_push_impulses.surface_flags[i] == 0x80) {
+            hit_actor = g_egfield_push_impulses.hit_actors[i];
             if (hit_actor->faction_kind_141 != 1 && hit_actor->faction_kind_141 == 2) {
                 skip_floor = hit_actor->slot_link->descriptor->floor_skip_flags_2b;
                 if ((skip_floor & 0x01) != 0) {
                     out_hit->wall_flag_1f = 1;
-                    out_hit->step_y_34 = g_egequip_collision_hits.surface_y[i];
-                    if (g_egequip_collision_hits.surface_y[i] < actor->position.y - max_step_down) {
+                    out_hit->step_y_34 = g_egfield_push_impulses.surface_y[i];
+                    if (g_egfield_push_impulses.surface_y[i] < actor->position.y - max_step_down) {
                         out_hit->wall_flag_1f = 2;
                     }
                 }
             }
         }
 
-        if (g_egequip_collision_hits.surface_y[i] < best_ceil_y) {
+        if (g_egfield_push_impulses.surface_y[i] < best_ceil_y) {
             continue;
         }
 
-        hit_actor = g_egequip_collision_hits.hit_actors[i];
+        hit_actor = g_egfield_push_impulses.hit_actors[i];
         kind = hit_actor->faction_kind_141;
         if (kind == 1) {
             surface_attr = g_egequip_env_surface_attr;
@@ -354,14 +356,14 @@ void EgEquip_ResolveGroundAndCeilingHits(
         }
 
         if ((surface_attr & 0x04) != 0) {
-            out_hit->attr_flag_1e = (u8)func_0012ED40(actor, g_egequip_collision_hits.surface_y[i], max_step_down);
+            out_hit->attr_flag_1e = (u8)EgField_CheckGaugeThreshold(actor, g_egfield_push_impulses.surface_y[i], max_step_down);
         }
 
         if ((skip_floor & 0x01) != 0) {
             continue;
         }
 
-        surf_y = g_egequip_collision_hits.surface_y[i];
+        surf_y = g_egfield_push_impulses.surface_y[i];
         if (surf_y < actor->position.y) {
             if (best_below_y < surf_y) {
                 best_below_idx = i;
@@ -394,14 +396,14 @@ void EgEquip_ResolveGroundAndCeilingHits(
 
     out_hit->ground_y_04 = chosen_y;
     if (chosen_idx != -1) {
-        EgEquipWave5Actor *chosen_actor = g_egequip_collision_hits.hit_actors[chosen_idx];
+        EgEquipWave5Actor *chosen_actor = g_egfield_push_impulses.hit_actors[chosen_idx];
         out_hit->prev_actor_38 = out_hit->actor_00;
         out_hit->actor_00 = chosen_actor;
         out_hit->hit_pos_x_20 = chosen_actor->position.x;
         out_hit->hit_pos_y_24 = chosen_actor->position.y;
         out_hit->hit_pos_z_28 = chosen_actor->position.z;
         out_hit->hit_rot_y_30 = chosen_actor->transform.angle;
-        out_hit->slope_or_dot_14 = g_egequip_collision_hits.slope_y[chosen_idx];
+        out_hit->slope_or_dot_14 = g_egfield_push_impulses.slope_y[chosen_idx];
         out_hit->out_of_bounds_13 = 0;
     } else {
         out_hit->out_of_bounds_13 = 1;
@@ -409,13 +411,13 @@ void EgEquip_ResolveGroundAndCeilingHits(
         out_hit->actor_00 = NULL;
     }
 
-    if (g_egequip_world_height_limit <= actor->position.y) {
+    if (g_egfield_grid_max_y <= actor->position.y) {
         out_hit->out_of_bounds_13 = 1;
     }
 
     if (best_ceil_idx != -1) {
-        out_hit->ceil_actor_08 = g_egequip_collision_hits.hit_actors[best_ceil_idx];
-        out_hit->ceil_y_0c = g_egequip_collision_hits.surface_y[best_ceil_idx];
+        out_hit->ceil_actor_08 = g_egfield_push_impulses.hit_actors[best_ceil_idx];
+        out_hit->ceil_y_0c = g_egfield_push_impulses.surface_y[best_ceil_idx];
     } else {
         out_hit->ceil_actor_08 = NULL;
         out_hit->ceil_y_0c = g_egequip_ceil_default_y;
@@ -429,8 +431,8 @@ s32 EgEquip_SweepSphereAgainstActors(
     f32 radius) {
     s32 i;
 
-    for (i = 0; i < g_egequip_target_actor_count; i++) {
-        EgEquipWave5Actor *actor = (EgEquipWave5Actor *)&g_egequip_target_actors[i];
+    for (i = 0; i < g_egboot_entity_b_count; i++) {
+        EgEquipWave5Actor *actor = (EgEquipWave5Actor *)&g_egboot_entity_b_list[i];
         EgEquipWave5ModelMetrics *bounds;
         EgEquipVec4 rel_end;
         EgEquipVec4 rel_start;
@@ -483,7 +485,7 @@ s32 EgEquip_SweepSphereAgainstActors(
         rel_start.y = rel_end.y;
         rel_start.z = ray_start->z - actor->position.z;
 
-        if (func_00133498(actor, &rel_end, &rel_start, &hit_pos, radius) != 0) {
+        if (EgEquip_TestSphereSegmentMeshA(actor, &rel_end, &rel_start, &hit_pos, radius) != 0) {
             if (out_hit_pos != NULL) {
                 *out_hit_pos = hit_pos;
             }
@@ -491,8 +493,8 @@ s32 EgEquip_SweepSphereAgainstActors(
         }
     }
 
-    for (i = 0; i < g_egequip_effect_actor_count; i++) {
-        EgEquipWave5Actor *eff_actor = (EgEquipWave5Actor *)&g_egequip_effect_actors[i];
+    for (i = 0; i < g_egboot_entity_a_count; i++) {
+        EgEquipWave5Actor *eff_actor = (EgEquipWave5Actor *)&g_egboot_entity_a_list[i];
         EgEquipWave5ModelMetrics *bounds;
         EgEquipVec4 rel_end;
         EgEquipVec4 rel_start;
@@ -542,7 +544,7 @@ s32 EgEquip_SweepSphereAgainstActors(
         rel_start.y = rel_end.y;
         rel_start.z = ray_start->z - eff_actor->position.z;
 
-        if (func_00133498(eff_actor, &rel_end, &rel_start, &hit_pos, radius) != 0) {
+        if (EgEquip_TestSphereSegmentMeshA(eff_actor, &rel_end, &rel_start, &hit_pos, radius) != 0) {
             if (out_hit_pos != NULL) {
                 *out_hit_pos = hit_pos;
             }

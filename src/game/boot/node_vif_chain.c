@@ -85,12 +85,12 @@ void EgBoot_ProcessOtSceneNodes(void) {
             case 0:
             case 6:
                 egboot_w11_sync_party_rig_textures(node->skel_meta, &last_skel);
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
 
             case 1:
             case 2:
-                func_00106778(node, (s32)node->flag_13e, NULL);
+                EgBoot_DispatchNodeRender(node, (s32)node->flag_13e, NULL);
                 break;
 
             case 3:
@@ -99,7 +99,7 @@ void EgBoot_ProcessOtSceneNodes(void) {
                     skel,
                     &last_skel,
                     skel->flags_24->width_shift_131);
-                func_00106778(node, (s32)node->flag_13e, NULL);
+                EgBoot_DispatchNodeRender(node, (s32)node->flag_13e, NULL);
                 break;
 
             case 4:
@@ -108,7 +108,7 @@ void EgBoot_ProcessOtSceneNodes(void) {
                     skel,
                     &last_skel,
                     skel->flags_24->width_shift_18);
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
 
             case 5:
@@ -117,7 +117,7 @@ void EgBoot_ProcessOtSceneNodes(void) {
                     skel,
                     &last_skel,
                     skel->flags_24->width_shift_00);
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
 
             case 9:
@@ -126,13 +126,13 @@ void EgBoot_ProcessOtSceneNodes(void) {
                     skel,
                     &last_skel,
                     skel->flags_24->width_shift_131);
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
 
             case 7:
             case 8:
             default:
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
             }
 
@@ -167,7 +167,7 @@ static EgBootW11Qword *egboot_w11_append_mesh_vif_packets(
                         if (mats_base[group_idx].active_flag != 0U) {
                             g_egboot_w7_vif_tmpl_mesh[1].words[3] =
                                 0x6C040000U | ((u32)(mesh_slot << 2) + 0x44U);
-                            g_egboot_w7_vif_tmpl_mesh[2].words[1] = egboot_w11_ptr_to_u32(part);
+                            g_egboot_w7_vif_tmpl_mesh[2].words[1] = (u32)(uintptr_t)part;
                             egboot_w11_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_mesh, 3U);
                             out_pkt += 3;
                             mesh_slot++;
@@ -181,7 +181,7 @@ static EgBootW11Qword *egboot_w11_append_mesh_vif_packets(
         out_pkt += 3;
     }
 
-    g_egboot_w7_vif_tmpl_node_tail[2].words[1] = egboot_w11_ptr_to_u32(&node->pos_block);
+    g_egboot_w7_vif_tmpl_node_tail[2].words[1] = (u32)(uintptr_t)(&node->pos_block);
     egboot_w11_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_node_tail, 3U);
     return out_pkt + 3;
 }
@@ -211,7 +211,7 @@ EgBootW11Qword *EgBoot_BuildNodeVifChainAlt(
     u32 prev_head = ot_bucket->head;
     void *cb_128;
 
-    ot_bucket->head = egboot_w11_ptr_to_u32(out_pkt);
+    ot_bucket->head = (u32)(uintptr_t)out_pkt;
 
     if (node->flag_147 == 0U) {
         cb_128 = node->cb_128;
@@ -231,14 +231,14 @@ EgBootW11Qword *EgBoot_BuildNodeVifChainAlt(
     egboot_w11_copy_qwords(out_pkt, g_egboot_w11_vif_tmpl_0f30, 3U);
     out_pkt += 3;
 
-    g_egboot_w7_vif_tmpl_node_head[2].words[1] = egboot_w11_ptr_to_u32(&node->mat_80[0]);
+    g_egboot_w7_vif_tmpl_node_head[2].words[1] = (u32)(uintptr_t)(&node->mat_80[0]);
     egboot_w11_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_node_head, 3U);
     out_pkt += 3;
 
     out_pkt = egboot_w11_append_mesh_vif_packets(node, out_pkt);
 
     if (cb_128 != NULL) {
-        u32 mat_base = egboot_w11_ptr_to_u32(node->matrix_120);
+        u32 mat_base = (u32)(uintptr_t)node->matrix_120;
 
         g_egboot_w11_vif_tmpl_1100[2].words[1] = mat_base + 0x10U;
         egboot_w11_copy_qwords(out_pkt, g_egboot_w11_vif_tmpl_1100, 3U);
@@ -266,7 +266,7 @@ EgBootW11Qword *EgBoot_BuildNodeVifChainScaled(
     u32 init_addr_a;
     u32 init_addr_b;
 
-    ot_bucket->head = egboot_w11_ptr_to_u32(out_pkt);
+    ot_bucket->head = (u32)(uintptr_t)out_pkt;
 
     if (vis_stage == 0U || vis_stage == 3U || vis_stage == 4U || vis_stage == 6U) {
         const EgBootW11UserData11C *user_data = node->user_data;
@@ -281,12 +281,12 @@ EgBootW11Qword *EgBoot_BuildNodeVifChainScaled(
         } else {
             color_vec = node->qword_100;
         }
-        init_addr_a = egboot_w11_ptr_to_u32(node->matrix_120);
+        init_addr_a = (u32)(uintptr_t)node->matrix_120;
         init_addr_b = init_addr_a + 0x40U;
     } else {
         color_vec = node->qword_100;
-        init_addr_a = egboot_w11_ptr_to_u32(g_egboot_vif_init_block_a);
-        init_addr_b = egboot_w11_ptr_to_u32(g_egboot_vif_init_block_b);
+        init_addr_a = (u32)(uintptr_t)g_egboot_vif_init_block_a;
+        init_addr_b = (u32)(uintptr_t)g_egboot_vif_init_block_b;
     }
 
     out_pkt[0].words[0] = 0x10000002U;
@@ -336,7 +336,7 @@ EgBootW11Qword *EgBoot_BuildNodeVifChainScaled(
     out_pkt[5].words[3] = 0U;
     out_pkt += 6;
 
-    g_egboot_w7_vif_tmpl_node_head[2].words[1] = egboot_w11_ptr_to_u32(&node->mat_80[0]);
+    g_egboot_w7_vif_tmpl_node_head[2].words[1] = (u32)(uintptr_t)(&node->mat_80[0]);
     egboot_w11_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_node_head, 3U);
     out_pkt += 3;
 
@@ -443,7 +443,7 @@ void EgBoot_DrawPauseFadeOverlay(void) {
         y_pos -= 2;
 
         GifDma_SendScratchpadChain(
-            egboot_w11_ptr_to_u32(pkt_base),
+            (u32)(uintptr_t)pkt_base,
             egboot_w11_qwc_diff(pkt_end, pkt_base));
 
         buf_idx = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
@@ -511,7 +511,7 @@ void EgBoot_DrawOverlayRect(const EgBootW11OverlayCmd *cmd) {
     pkt[12].words[3] = 0U;
 
     GifDma_SendScratchpadChain(
-        egboot_w11_ptr_to_u32(pkt_base),
+        (u32)(uintptr_t)pkt_base,
         egboot_w11_qwc_diff(pkt + 13, pkt_base));
 
     buf_idx = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
@@ -535,7 +535,7 @@ static EgBootW11Qword *egboot_w11_flush_gif_buffer(EgBootW11Qword *pkt) {
     EgBootW11Qword *base_ptr = egboot_w11_gif_buf(buf_idx);
 
     GifDma_SendScratchpadChain(
-        egboot_w11_ptr_to_u32(base_ptr),
+        (u32)(uintptr_t)base_ptr,
         egboot_w11_qwc_diff(pkt, base_ptr));
 
     buf_idx = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
@@ -548,7 +548,7 @@ static void egboot_w11_flush_gif_if_nonempty(EgBootW11Qword *pkt) {
 
     if (pkt != base_ptr) {
         GifDma_SendScratchpadChain(
-            egboot_w11_ptr_to_u32(base_ptr),
+            (u32)(uintptr_t)base_ptr,
             egboot_w11_qwc_diff(pkt, base_ptr));
         g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
     }

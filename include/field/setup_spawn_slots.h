@@ -125,7 +125,7 @@ extern EgFieldPlayerStatus g_egfield_player_status;
 extern EgFieldGaugeConfig g_egfield_gauge_cfg;
 extern EgFieldStageWorkA g_egfield_stage_work_a;
 extern EgFieldStageWorkB g_egfield_stage_work_b;
-extern u32 g_egfield_draw_flags;
+extern u32 g_egcore_party_status;
 extern f32 g_egfield_clip_distances[6];
 extern s32 g_egfield_draw_dist_index;
 extern f32 g_egfield_clip_dist_far_a;
@@ -143,8 +143,8 @@ extern u8 g_egfield_spawn_slots_h[32];
 extern u8 g_egfield_spawn_slots_i[32];
 
 s32 rand(void);
-void EgField_NotifyGaugeEvent(s32 channel, u32 message_id, s32 category, u32 *param_ptr, EgFieldGaugeTarget *target);
-void EgField_ConfigureSceneLayer(s32 layer_mode);
+s32 EgRender_DispatchEffectSlot(s32 target, s32 mode, s32 param_b, ...);
+void EgField_UpdateCameraAndSky(s32 layer_mode);
 
 void EgField_ScaleMeshToScratchpad(EgFieldMeshHost *mesh_host, const EgFieldVec4 *scale);
 void EgField_UpdateFallDamage(void);

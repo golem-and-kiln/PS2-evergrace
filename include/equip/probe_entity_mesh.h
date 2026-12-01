@@ -138,7 +138,7 @@ extern f32 g_egequip_w11_engage_angle_limit;
 extern f32 g_egequip_w11_retreat_yaw_offset;
 
 extern f32 EgUtil_WrapAngle(f32 angle);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 extern void sceVu0RotMatrixY(EgEquipW11Matrix4 *dst, const EgEquipW11Matrix4 *src, f32 angle);
 extern void EgField_ScaleMeshToScratchpad(EgEquipW11Rig *mesh_host, const EgEquipW11Vec4 *scale);
 extern s32 EgEquip_ProbeSegmentAgainstWorld(

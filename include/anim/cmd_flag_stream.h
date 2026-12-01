@@ -152,7 +152,7 @@ extern f32 CRT__cosf(f32 angle);
 extern s32 EgScript_ConsumeSlotActionCharge(s32 slot_group, s32 slot_number, s32 action_id);
 extern void FlagTable_SetBit(s32 group_index, s32 bit_index, s32 enabled);
 extern s32 FlagTable_GetBit(s32 group_index, s32 bit_index);
-extern void func_001A8840(u32 channel_index, s32 value);
+extern void EgWorld_SetChannelSlotVolume(u32 channel_index, s32 value);
 extern void EgWorld_EnqueuePendingEntry(u8 kind, s16 param);
 extern void EgWorld_ReleaseChannelSlot(u32 channel_index);
 extern void EgWorld_SetChannelFlagBit5(u32 channel_index);
@@ -163,14 +163,9 @@ extern void EgEquip_SetPrimaryCrestFlag(s32 flag_index);
 extern s32 EgScript_GetOrSetSlotByte04(s32 slot_number, s32 target_value, s32 value);
 extern void EgField_RebuildAllPlayerRenderSlots(void);
 extern void EgRender_StopAllEmitterSlots(void);
-extern void EgUtil_StartCdRead(s32 channel, u32 buf_addr, u32 offset, u32 size);
+extern void EgUtil_StartCdRead(s32 channel, void *dst_buf, u32 offset, u32 size);
 extern s32 EgUtil_PollCdStream(s32 wait_until_done);
 extern void EgAnim_UpdateStreamMonitor(void);
-
-/* Pure inline helpers (keep raw casts out of .c) */
-static inline u32 eganim_w15_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
 
 /* Wave 15 lifted functions */
 s32 EgAnim_CmdSinfReg(EgAnimW15ScriptCtx *ctx, EgAnimW15FloatUnaryOp *op);

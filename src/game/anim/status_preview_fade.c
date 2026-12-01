@@ -68,19 +68,19 @@ void EgAnim_InitStatusPreviewScene(void) {
     g_egcore_draw_pool_cursor = eganim_w8_align_u32_ptr16(g_egcore_draw_pool_cursor);
     g_egcore_draw_slice_cursor = eganim_w8_align_u32_ptr16(g_egcore_draw_slice_cursor);
 
-    func_0011E458(&latch->slot_0, &g_egscript_render_ctx_a, 7, NULL, NULL, NULL);
-    func_0011E458(&latch->slot_1, &g_egscript_render_ctx_b, 7, NULL, NULL, NULL);
-    func_0011E458(&latch->slot_2, &g_egscript_render_ctx_c, 7, NULL, NULL, NULL);
+    EgCore_InitEntitySlot(&latch->slot_0, &g_egscript_render_ctx_a, 7, NULL, NULL, NULL);
+    EgCore_InitEntitySlot(&latch->slot_1, &g_egscript_render_ctx_b, 7, NULL, NULL, NULL);
+    EgCore_InitEntitySlot(&latch->slot_2, &g_egscript_render_ctx_c, 7, NULL, NULL, NULL);
 
     latch = g_eganim_input_latch;
-    latch->slot_2.cb_12c = func_00109098;
+    latch->slot_2.cb_12c = EgBoot_LightVertsFloat;
     latch->slot_2.cb_130 = EgBoot_SubmitEntityGifTexturedLit;
     latch->slot_0.f0c = 1.0f;
     latch->slot_1.f0c = 1.0f;
     latch->slot_2.f0c = 1.0f;
-    latch->slot_1.cb_124 = func_0010EF58;
-    latch->slot_2.cb_124 = func_0010F168;
-    latch->slot_1.cb_12c = func_00108D08;
+    latch->slot_1.cb_124 = EgBoot_TransformProjectClipVerts;
+    latch->slot_2.cb_124 = EgBoot_TransformProjectVerts;
+    latch->slot_1.cb_12c = EgBoot_LightClampVerts;
     latch->slot_1.cb_130 = EgBoot_SubmitMeshGifTextured;
     latch->slot_2.word_128 = 0U;
     latch->slot_1.word_128 = 0U;
@@ -129,12 +129,12 @@ s32 EgAnim_RunStatusPreviewMenu(void) {
     }
     g_eganim_w8_confirm_pending = 0U;
 
-    func_001A7450(5, 0x19);
+    EgWorld_PlayEnvVoice(5, 0x19);
     EgScript_InitRenderBuffers(g_egcore_draw_pool_cursor);
     EgCore_BuildHudStripQuads();
     EgCore_InitDrawSliceDisplayEnv();
     EgCore_InitDrawSliceTexEnv();
-    func_00151EB0(0);
+    EgStage_LoadAnimTextureBank(0);
 
     g_eganim_input_latch->flag_1c09 = 1U;
     g_egequip_default_state_id = 0U;
@@ -150,14 +150,14 @@ s32 EgAnim_RunStatusPreviewMenu(void) {
 
     while (1) {
         EgBoot_SyncAndSwapDisplayBuffers(0);
-        func_001A9D40();
+        EgWorld_PollPadInputsAndSyncSlots();
         if (g_eganim_input_latch->state_1c0c == 2U) {
             break;
         }
 
-        func_00196B08();
+        EgAnim_UpdateStatusPreviewMenu();
         EgAnim_ProcessDrawQueue();
-        func_00199318();
+        EgAnim_RenderMenuAndHudOverlay();
 
         g_eganim_menu_overlay->anim_phase_393 = (u8)((g_egequip_default_state_id >> 1) % 12U);
         if (g_eganim_menu_overlay->anim_phase_393 == 7U) {
@@ -168,7 +168,7 @@ s32 EgAnim_RunStatusPreviewMenu(void) {
             g_eganim_menu_overlay->anim_phase_393 = 0U;
         }
 
-        func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
         EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
         EgBoot_SetGsTex1(0x14, 0, 0, 1, 1, 0, 0, 0);
 
@@ -176,13 +176,13 @@ s32 EgAnim_RunStatusPreviewMenu(void) {
         if ((g_eganim_input_latch->mode_1c0d == 15U) && (g_eganim_menu_overlay->state_391 == 4U)) {
             EgCore_EmitDmaAaLine(0x3C, 0x18A, 0x208, 0x20, 0x40, g_egcore_hud_overlay.tint_04, 4);
             EgCore_FlushGifPacket(0x14);
-            func_00160168(g_eganim_menu_overlay);
+            EgMenu_RenderConfigMenu(g_eganim_menu_overlay);
         }
 
         if (g_eganim_menu_overlay->state_391 == 5U) {
             EgCore_EmitDmaAaLine(0x64, 0x18A, 0x1B8, 0x20, 0x40, g_egcore_hud_overlay.tint_04, 4);
             EgCore_FlushGifPacket(0x14);
-            func_00193B48();
+            EgAnim_ResetDrawQueueCount();
             EgCombat_UpdateLoadMenuOverlay(g_eganim_menu_overlay);
         }
 
@@ -196,10 +196,10 @@ s32 EgAnim_RunStatusPreviewMenu(void) {
         g_egequip_default_state_id++;
     }
 
-    func_00193B48();
+    EgAnim_ResetDrawQueueCount();
     fade_steps = 1;
     do {
-        func_001020E0(0x47, 1, 4, 0x80, 0, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x80, 0, 0, 0, 1, 3);
         fade_steps--;
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
         EgCore_EmitDmaAaLine(0, 0, 0x280, 0x1C0, 0x80, 0U, 1);
@@ -215,9 +215,9 @@ s32 EgAnim_RunStatusPreviewMenu(void) {
     g_egcore_draw_slice_cursor = g_egboot_sub_heap_ptr;
     FlushCache(0);
     EgWorld_FlushFadeOutChannels();
-    func_001A7160(&g_egscript_gs_packet_table);
+    EgWorld_RestoreBanksAndStopSoundHandle(&g_egscript_gs_packet_table);
     EgWorld_StopPendingVoice();
-    func_001A76F8(&g_egfield_warp_sound_handle);
+    EgWorld_StopAndReleaseSoundHandle(&g_egfield_warp_sound_handle);
 
     packed_tint = ((u32)g_egcore_party_status.color_8c << 16) |
                   ((u32)g_egcore_party_status.color_8d << 8) |
@@ -235,21 +235,21 @@ void EgAnim_RunTexWorkFadeLoop(void) {
 
     EgAnim_InitHudTexWorkAndClear();
     EgBoot_FlushRenderPasses(0, 0, 0);
-    func_0019BFE0();
+    EgAnim_StartTexSlotsStreamLoad();
     prev_ticks = Timer_GetTicks();
 
     while (1) {
         EgBoot_SyncAndSwapDisplayBuffers(Timer_GetTicks() - prev_ticks);
         prev_ticks = Timer_GetTicks();
-        func_001A9D40();
+        EgWorld_PollPadInputsAndSyncSlots();
 
         if (g_eganim_tex_work_buf->ready_40000 == 0U) {
-            g_eganim_tex_work_buf->ready_40000 = (u8)func_0019BFF8();
+            g_eganim_tex_work_buf->ready_40000 = (u8)EgAnim_PollTexSlotsStream();
         } else {
             if (EgAnim_UpdateTexWorkFadeState() == 5U) {
                 break;
             }
-            func_0019BA28();
+            EgAnim_RenderTexWorkPass();
         }
 
         EgWorld_UpdateSoundChannels();
@@ -267,21 +267,21 @@ void EgAnim_RunHudMenuArenaLoop(void) {
     s32 prev_ticks;
 
     EgAnim_InitHudMenuArena();
-    func_0019DF50(0);
+    EgAnim_StartBgTexStreamLoad(0);
     prev_ticks = Timer_GetTicks();
 
     while (1) {
         EgBoot_SyncAndSwapDisplayBuffers(Timer_GetTicks() - prev_ticks);
         prev_ticks = Timer_GetTicks();
-        func_001A9D40();
+        EgWorld_PollPadInputsAndSyncSlots();
 
         if (g_eganim_hud_menu_layout->ready_40000 == 0U) {
-            g_eganim_hud_menu_layout->ready_40000 = (u8)func_0019DF80();
+            g_eganim_hud_menu_layout->ready_40000 = (u8)EgAnim_PollBgTexStream();
         } else {
-            if (func_0019C220() == 6) {
+            if (EgAnim_UpdateHudMenuState() == 6) {
                 break;
             }
-            func_0019CB20();
+            EgAnim_RenderHudMenu();
         }
 
         EgWorld_UpdateSoundChannels();
@@ -360,7 +360,7 @@ void EgAnim_InitDualFadeTask(EgAnimW8DualFadeTask *task) {
         if (cam_panel_state != fade3c_state) {
             return;
         }
-        if (func_00152998(0) != cam_panel_state) {
+        if (EgStage_StepEquipPreviewLoad(0) != cam_panel_state) {
             return;
         }
 
@@ -465,13 +465,13 @@ void EgAnim_InitDualFadeTask(EgAnimW8DualFadeTask *task) {
             } while ((rem / 10) != 0);
         }
 
-        body->slots_40[5] = func_001A1C60(0x65, 0x146, height_cm, digits, 0, 0x7F, 0x00808080U, 0x00F43400U, 0);
+        body->slots_40[5] = EgWorld_CreateDigitLabelTask(0x65, 0x146, height_cm, digits, 0, 0x7F, 0x00808080U, 0x00F43400U, 0);
         body->slots_40[6] = EgWorld_CreateMenuBoxTask(0x61 + digits * 12, 0x140, g_eganim_w8_str_cm, 0x7F, 0x00F43400U, 0x40, 0);
         body->slots_40[7] = EgWorld_CreateMenuBoxTask(0x20, 0x17C, g_eganim_w8_str_resist_table, 0x7F, 0x00F43400U, 0x40, 0);
     }
 
     if (body->paused_84 == 1) {
-        body->slots_40[1] = func_001A1C60(base_x + 0x46, base_y + 0x0C, (s32)body->stats_7c->hp_02, 4, 0, 0x7F, 0x00808080U, 0x00F43400U, 0);
+        body->slots_40[1] = EgWorld_CreateDigitLabelTask(base_x + 0x46, base_y + 0x0C, (s32)body->stats_7c->hp_02, 4, 0, 0x7F, 0x00808080U, 0x00F43400U, 0);
     } else {
         s32 hp_val = (s32)body->stats_7c->hp_02;
         s32 digits = 1;
@@ -484,7 +484,7 @@ void EgAnim_InitDualFadeTask(EgAnimW8DualFadeTask *task) {
             } while ((rem / 10) != 0);
         }
 
-        body->slots_40[1] = func_001A1C60(0x65, 0x164, hp_val, digits, 0, 0x7F, 0x00808080U, 0x00F43400U, 0);
+        body->slots_40[1] = EgWorld_CreateDigitLabelTask(0x65, 0x164, hp_val, digits, 0, 0x7F, 0x00808080U, 0x00F43400U, 0);
     }
 
     body->str_len_2f = 0U;
@@ -541,7 +541,7 @@ void EgAnim_InitDualFadeTask(EgAnimW8DualFadeTask *task) {
                 offense_text++;
             }
 
-            sub_obj->panels_78[row] = func_001A3638(
+            sub_obj->panels_78[row] = EgWorld_CreateStatBarTask(
                 (s32)body->paused_84,
                 base_x + 0x3C,
                 row_y + 0x1A,
@@ -586,7 +586,7 @@ void EgAnim_InitDualFadeTask(EgAnimW8DualFadeTask *task) {
             0x00808080U,
             0x00F43400U
         );
-        sub_obj->panel_5c[def_idx] = func_001A3638(
+        sub_obj->panel_5c[def_idx] = EgWorld_CreateStatBarTask(
             (s32)body->paused_84,
             def_x + 0x2C,
             def_y_base + 5 + def_idx * 0x14,

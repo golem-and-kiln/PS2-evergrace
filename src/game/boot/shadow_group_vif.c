@@ -8,16 +8,16 @@ static void egboot_w16_render_equip_shadow_slots(
     EgBootW16RigPart *fallback_rig) {
     s32 slot_idx;
 
-    func_00111F28(node, tbp_addr, 9U, shadow_scale);
+    EgCore_RenderEntityModel(node, tbp_addr, 9U, shadow_scale);
     for (slot_idx = 0; slot_idx < 4; slot_idx++) {
         u32 slot_bit = EGBOOT_W16_OVERLAY_SLOT_MASK_BASE << (u32)slot_idx;
 
         if ((g_egscript_overlay_config.active_mask & slot_bit) != 0U) {
             node->base.skel_meta = equip_slots[slot_idx].skel_meta;
-            func_00111F28(node, tbp_addr, 0U, shadow_scale);
+            EgCore_RenderEntityModel(node, tbp_addr, 0U, shadow_scale);
         }
     }
-    func_00111F28(node, tbp_addr, 0xAU, shadow_scale);
+    EgCore_RenderEntityModel(node, tbp_addr, 0xAU, shadow_scale);
     node->base.skel_meta = fallback_rig;
 }
 
@@ -98,7 +98,7 @@ static void egboot_w16_submit_receiver_shadows(
                     tbp_addr,
                     5);
             } else {
-                func_00112A60(ent, node, shadow_scale);
+                EgCore_DrawEntityShadowVolume(ent, node, shadow_scale);
             }
         }
     }
@@ -147,9 +147,9 @@ EgBootW16Qword *EgBoot_BuildShadowGroupVifChain(
     EgBootW16Qword *cursor_pkt;
     s32 shadow_count = 0;
 
-    ot_bucket->head = egboot_w16_ptr_to_u32(out_pkt);
+    ot_bucket->head = (u32)(uintptr_t)out_pkt;
     out_pkt[0].words[0] = 0x50000000U;
-    out_pkt[0].words[1] = egboot_w16_ptr_to_u32(gs_offset_target);
+    out_pkt[0].words[1] = (u32)(uintptr_t)gs_offset_target;
     out_pkt[0].words[2] = 0U;
     out_pkt[0].words[3] = 0U;
     out_pkt[1].words[0] = 0x20000000U;
@@ -189,9 +189,9 @@ EgBootW16Qword *EgBoot_BuildShadowGroupVifChain(
     if (shadow_count != 0) {
         u32 tail_prev_head = ot_bucket->head;
 
-        ot_bucket->head = egboot_w16_ptr_to_u32(cursor_pkt);
+        ot_bucket->head = (u32)(uintptr_t)cursor_pkt;
         cursor_pkt[0].words[0] = 0x50000000U;
-        cursor_pkt[0].words[1] = egboot_w16_ptr_to_u32(g_egcore_w7_env_pkt_head);
+        cursor_pkt[0].words[1] = (u32)(uintptr_t)g_egcore_w7_env_pkt_head;
         cursor_pkt[0].words[2] = 0U;
         cursor_pkt[0].words[3] = 0U;
         cursor_pkt[1].words[0] = 0x20000000U;
@@ -247,7 +247,7 @@ void EgBoot_RenderNodeShadowPass(EgBootW16SceneNode220 *node, u32 flags) {
 
                     EgBoot_UpdateNodeTransformWithBob(child);
                     alt_flag = ((child->skel_meta->flags_24->flag_11 & 0x8U) != 0U) ? 4U : 0U;
-                    func_00112368(
+                    EgCore_DrawEntityMeshPass(
                         node,
                         child,
                         EGBOOT_W16_SHADOW_PASS_TAG_A,
@@ -258,7 +258,7 @@ void EgBoot_RenderNodeShadowPass(EgBootW16SceneNode220 *node, u32 flags) {
                 child = *cursor;
             }
             EgCore_SubmitDisplayEnvPacket();
-            func_00112D90(
+            EgCore_DrawEntityShadowProjective(
                 node,
                 node->base.user_data->target_pos_18,
                 node->base.user_data->scale_00);
@@ -297,7 +297,7 @@ void EgBoot_RenderNodeShadowPass(EgBootW16SceneNode220 *node, u32 flags) {
             dist_bias = (extra->radius_00 * node->base.scale.x) + EGBOOT_W16_DEFAULT_DIST_BIAS;
             shadow_scale = (EGBOOT_W16_CASE2_SCALE_NUM / height_span) * g_egboot_w16_shadow_scale_case2;
             if ((flags & 1U) != 0U) {
-                func_00111F28(node, tbp_addr, 3U, shadow_scale);
+                EgCore_RenderEntityModel(node, tbp_addr, 3U, shadow_scale);
             }
             run_list_a = 1;
             run_list_b = 0;
@@ -311,19 +311,19 @@ void EgBoot_RenderNodeShadowPass(EgBootW16SceneNode220 *node, u32 flags) {
                 u8 sub_mode = node->sub_mode_219;
 
                 if (sub_mode == 0U) {
-                    func_00111F28(node, tbp_addr, 3U, shadow_scale);
+                    EgCore_RenderEntityModel(node, tbp_addr, 3U, shadow_scale);
                 } else if (sub_mode == 1U) {
                     EgBootW16RigPart *saved_skel = node->base.skel_meta;
                     void *saved_anim = node->base.anim_118;
                     s32 rig_idx;
 
                     node->base.anim_118 = g_egmenu_fx_player_state;
-                    func_00111F28(node, tbp_addr, 9U, shadow_scale);
+                    EgCore_RenderEntityModel(node, tbp_addr, 9U, shadow_scale);
                     for (rig_idx = 0; rig_idx < 4; rig_idx++) {
                         node->base.skel_meta = &g_egfield_player_rigs[rig_idx];
-                        func_00111F28(node, tbp_addr, 0U, g_egboot_w16_shadow_scale_case3_part);
+                        EgCore_RenderEntityModel(node, tbp_addr, 0U, g_egboot_w16_shadow_scale_case3_part);
                     }
-                    func_00111F28(node, tbp_addr, 0xAU, g_egboot_w16_shadow_scale_case3_end);
+                    EgCore_RenderEntityModel(node, tbp_addr, 0xAU, g_egboot_w16_shadow_scale_case3_end);
                     node->base.skel_meta = saved_skel;
                     node->base.anim_118 = saved_anim;
                 } else if (sub_mode == 2U) {
@@ -339,7 +339,7 @@ void EgBoot_RenderNodeShadowPass(EgBootW16SceneNode220 *node, u32 flags) {
             shadow_scale = g_egboot_w16_shadow_scale_case4;
             dist_bias = EGBOOT_W16_DEFAULT_DIST_BIAS;
             if ((flags & 1U) != 0U) {
-                func_00111F28(node, tbp_addr, 3U, shadow_scale);
+                EgCore_RenderEntityModel(node, tbp_addr, 3U, shadow_scale);
             }
             run_list_a = 1;
             run_list_b = 2;
@@ -349,7 +349,7 @@ void EgBoot_RenderNodeShadowPass(EgBootW16SceneNode220 *node, u32 flags) {
             shadow_scale = g_egboot_w16_shadow_scale_case9;
             dist_bias = EGBOOT_W16_DEFAULT_DIST_BIAS;
             if ((flags & 1U) != 0U) {
-                func_00111F28(node, tbp_addr, 3U, shadow_scale);
+                EgCore_RenderEntityModel(node, tbp_addr, 3U, shadow_scale);
             }
             shadow_scale /= node->base.scale.x;
             run_list_a = 1;
@@ -420,7 +420,7 @@ void EgBoot_DrawGlyphGrid(
     pkt[5].dwords[0] = 0x8007FC6555407FE0ULL;
     pkt[5].dwords[1] = 0x6ULL;
 
-    GifDma_SendScratchpadChain(egboot_w16_ptr_to_u32(pkt), 6U);
+    GifDma_SendScratchpadChain((u32)(uintptr_t)pkt, 6U);
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
 
     if (rows <= 0 || max_glyphs <= 0) {
@@ -467,7 +467,7 @@ void EgBoot_DrawGlyphGrid(
             egboot_w16_emit_glyph_rect(out + 6, color, x0, y0, x1, y1);
 
             GifDma_SendScratchpadChain(
-                egboot_w16_ptr_to_u32(glyph_pkt),
+                (u32)(uintptr_t)glyph_pkt,
                 egboot_w16_qwc_diff(out + 12, glyph_pkt));
             g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
         }

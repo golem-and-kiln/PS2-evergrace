@@ -272,7 +272,7 @@ void EgAnim_HealPlayerPercent(s32 percent) {
         g_egfield_spawn_pos.stat_2a0 = g_egcore_party_status.stat_24;
     }
 
-    func_001A8470(
+    EgWorld_PlaySoundEffectAtTarget(
         &g_egfield_spawn_pos,
         g_egfield_warp_sound_handle,
         0x10,
@@ -339,7 +339,7 @@ s32 EgAnim_CmdPlaySoundAtPos(void *ctx, EgAnimW12SoundPosOp *op) {
         return 0;
     }
 
-    result = func_001A8658(
+    result = EgWorld_PlaySoundEffectAtPos(
         &pos,
         sound_handle,
         op->bank_id,
@@ -371,7 +371,7 @@ s32 EgAnim_CmdPlaySoundOnTarget(void *ctx, EgAnimW12SoundTargetOp *op) {
         return 0;
     }
 
-    result = func_001A8470(
+    result = EgWorld_PlaySoundEffectAtTarget(
         target,
         sound_handle,
         op->bank_id,
@@ -413,7 +413,7 @@ s32 EgAnim_CmdSetOverlayTransform(void *ctx, EgAnimW12OverlayTransformOp *op) {
         op->mode_3c);
 
     (void)ctx;
-    func_0010B258(
+    EgBoot_SetOverlayTransform(
         packed_flags,
         op->f00,
         op->f04,
@@ -440,7 +440,7 @@ EgAnimW12CommandWaitWidget *EgAnim_CreateCommandWaitWidget(void) {
     }
 
     widget->header.type_id = 0;
-    panel = func_001A1D18(
+    panel = EgWorld_CreateWindowRectTask(
         &g_eganim_w12_wait_box_preset.rect,
         g_eganim_w12_wait_box_preset.color_a,
         g_eganim_w12_wait_box_preset.color_b,

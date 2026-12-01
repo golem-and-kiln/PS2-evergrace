@@ -206,17 +206,17 @@ typedef void (*EgWorldCdReadCallback)(void);
 
 extern s32 g_egworld_channel_cursor;
 extern s32 g_egworld_channel_next;
-extern EgWorldFadeBank g_egworld_fade_banks[2];
+extern EgWorldFadeBank g_egcombat_color_slots[2];
 extern EgWorldCdArchiveEntry g_egworld_cd_archives[64];
 extern const char g_egworld_cdrom_format[];
 
 extern s32 sprintf(char *buffer, const char *format, ...);
-extern void EgWorld_UpdateSubGroup(EgWorldSubGroupTask *task);
-extern void EgWorld_CdReadCallback(void);
-extern void EgWorld_LoadCdFile(const char *path, void *buffer, s32 buffer_size, u8 mode, EgWorldCdReadCallback callback);
-extern void EgWorld_ResetLoadState(s32 param_a, s32 param_b, s32 param_c);
-extern void EgWorld_PostLoadResetA(void);
-extern void EgWorld_PostLoadResetB(s32 mask);
+extern void EgAnim_DismissHudWidget(EgWorldSubGroupTask *task);
+extern void EgUtil_PollPadSlots(void);
+extern void EgUtil_StartMovieSession(const char *path, void *buffer, s32 buffer_size, u8 mode, EgWorldCdReadCallback callback);
+extern void EgBoot_FlushRenderPasses(s32 param_a, s32 param_b, s32 param_c);
+extern void EgWorld_InitSpuEffects(void);
+extern void EgWorld_PlayUiSfxId(u32 mask);
 
 s32 EgWorld_AllocChannelSlot(void);
 void EgWorld_AdjustFadeBanks(void);

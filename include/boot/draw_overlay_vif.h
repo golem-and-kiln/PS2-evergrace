@@ -190,15 +190,11 @@ extern EgBootSpriteQword *EgBoot_AppendSpriteGifQuad(
     s32 width,
     s32 height);
 extern void EgCore_CollectTaskSlotContacts(void *entity, void *probe);
-extern void func_00109210(void *node);
-extern void *func_00121778(void *tex_data);
-extern s32 func_0014EEE8(s32 slot_idx, u32 bank_slot, s32 op);
+extern void EgBoot_UpdateNodeTransformPiZXY(void *node);
+extern void *EgField_UploadTexAndClut(void *tex_data);
+extern s32 EgScript_GetOrSetSlotBrokenFlag(s32 slot_idx, u32 bank_slot, s32 op);
 
 /* Static inline helpers to keep .c free of raw pointer casts */
-static inline u32 egboot_w7_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
 static inline EgBootW7Qword *egboot_w7_gif_buf(u32 buf_idx) {
     return (EgBootW7Qword *)(void *)g_egcore_gif_buffers[buf_idx];
 }

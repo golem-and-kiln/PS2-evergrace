@@ -344,7 +344,7 @@ extern s32 EgRender_DispatchEffectSlot(
     s32 param_b,
     EgAnimW12EffectSlotPair *arg_a,
     EgAnimW12RenderActor *actor);
-extern s32 func_001A8470(
+extern s32 EgWorld_PlaySoundEffectAtTarget(
     void *target,
     s32 sound_handle,
     s32 bank_id,
@@ -354,7 +354,7 @@ extern s32 func_001A8470(
     s32 param_6,
     s32 param_7,
     s32 param_8);
-extern s32 func_001A8658(
+extern s32 EgWorld_PlaySoundEffectAtPos(
     const EgAnimW12Vec4 *pos,
     s32 sound_handle,
     s32 bank_id,
@@ -375,7 +375,7 @@ extern void *EgActor_AllocDrawPacket(
     f32 radius);
 extern void EgAnim_DrawSpriteBufferPass(s32 slot_index);
 extern void EgAnim_RenderHudSlotOverlay(void);
-extern void func_0010B258(
+extern void EgBoot_SetOverlayTransform(
     u64 packed_flags,
     f32 f0,
     f32 f1,
@@ -389,7 +389,7 @@ extern void func_0010B258(
     f32 f9,
     f32 f10,
     f32 f11);
-extern void *func_001A1D18(
+extern void *EgWorld_CreateWindowRectTask(
     const EgAnimW12BoxRect *rect,
     u32 color_a,
     u32 color_b,

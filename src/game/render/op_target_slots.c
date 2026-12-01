@@ -15,7 +15,7 @@ s32 EgRender_DispatchSlotEntries(s32 unused_param, void *arg_a, EgRenderW6SceneS
 }
 
 void EgRender_ResetActorTaskAndSlots(s32 task_index) {
-    EgRenderW6TaskSlotsView *task_view = (EgRenderW6TaskSlotsView *)&g_egrender_emitter_callbacks[task_index];
+    EgRenderW6TaskSlotsView *task_view = (EgRenderW6TaskSlotsView *)&g_egmenu_tasks[task_index];
     s32 i;
 
     for (i = 0; i < 350; i++) {
@@ -57,7 +57,7 @@ s32 EgRender_OpFlushHostChannels(void *unused_ctx, EgRenderHostModeNode *node) {
     (void)unused_ctx;
 
     for (i = 0; i < 32; i++) {
-        const EgRenderW6StaticHostView *host = (const EgRenderW6StaticHostView *)&g_egrender_static_hosts[i];
+        const EgRenderW6StaticHostView *host = (const EgRenderW6StaticHostView *)&g_egboot_static_nodes_220[i];
 
         if (host->active_ptr != NULL && host->channel_active != 0U) {
             EgWorld_AdvanceChannelFlag(host->channel_index);

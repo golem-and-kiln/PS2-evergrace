@@ -440,13 +440,13 @@ extern f32 sqrtf(f32 x);
 extern void EgField_HandleGuardHit(void);
 extern void EgEquip_HandleAttackHitReaction(void);
 extern void Entity_ResetSlot(u32 slot_index);
-extern u32 func_0010A8B0(EgActorEntity *entity, u32 anim_frame);
-extern void func_0011E458(EgActorEntity *entity, EgActorEffectEntry *entry, s32 mode, EgActorVec4f *pos, EgActorVec4f *rot, EgActorVec4f *scale);
+extern u32 EgBoot_SelectNodeMaterialFrame(EgActorEntity *entity, u32 anim_frame);
+extern void EgCore_InitEntitySlot(EgActorEntity *entity, EgActorEffectEntry *entry, s32 mode, EgActorVec4f *pos, EgActorVec4f *rot, EgActorVec4f *scale);
 extern void EgCore_EvalEntityPartTransformA(const EgActorEntity *entity, const EgActorEntityData *data_ptr, s32 part_id, EgActorVec4f *out_pos, EgActorVec4f *out_rot);
 extern s32 EgField_CancelActiveEntityAction(EgActorEntity *entity, s32 mode);
 extern void EgField_UpdateAndResolveCollisions(EgActorEntity *entity, EgActorPushWork *push_work, f32 diameter, f32 step_height);
 extern void EgField_ResolveActorCollisions(EgActorEntity *entity, EgActorPushWork *push_work, f32 diameter, f32 step_height);
-extern EgActorHitEntry *func_001702B0(EgActorEntity *entity, u32 param_1, u16 param_2, u16 param_3, EgActorVec4f *pos_a, EgActorVec4f *pos_b, EgActorHitCallback hit_cb, f32 radius);
+extern EgActorHitEntry *EgActor_AllocDrawPacket(EgActorEntity *entity, u32 param_1, u16 param_2, u16 param_3, EgActorVec4f *pos_a, EgActorVec4f *pos_b, EgActorHitCallback hit_cb, f32 radius);
 extern s32 EgRender_FindNthNearestStaticHost(EgActorVec4f *origin, s32 rank_index);
 
 static inline EgActorVec4f eg_actor_vec4_scale_xyz(EgActorVec4f v, f32 s) {

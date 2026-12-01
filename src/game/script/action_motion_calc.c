@@ -87,7 +87,7 @@ s32 EgScript_UpdateAerialDiveAttack(EgScriptW9Actor *actor, EgScriptW9State *sta
     }
 
     if (state->phase_09 == 0x10U) {
-        f32 angle_diff = func_001B03C0(state->angle_14, actor->rot_20.y);
+        f32 angle_diff = EgUtil_AngleAbsDiff(state->angle_14, actor->rot_20.y);
         if (angle_diff <= g_egscript_w9_dive_angle_limit) {
             state->phase_09 = 0x17U;
             state->timer_dc = 10U;
@@ -220,7 +220,7 @@ void EgScript_UpdateConfiguredModeAction(EgScriptW9Actor *actor, EgScriptW9State
 
 f32 EgScript_CalcRetreatActionWeightA(EgScriptW9Actor *actor, EgScriptW9State *state) {
     f32 pi = g_egscript_w9_retreat_weight_a_pi;
-    f32 angle_diff = func_001B03C0(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
+    f32 angle_diff = EgUtil_AngleAbsDiff(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
     f32 angle_factor;
     f32 action_scale;
     f32 jitter;
@@ -233,7 +233,7 @@ f32 EgScript_CalcRetreatActionWeightA(EgScriptW9Actor *actor, EgScriptW9State *s
     if (pi < angle_diff) {
         angle_factor = 0.0f;
     } else {
-        f32 clamped_diff = func_001B03C0(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
+        f32 clamped_diff = EgUtil_AngleAbsDiff(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
         angle_factor = (pi - clamped_diff) / pi;
     }
 
@@ -320,11 +320,11 @@ f32 EgScript_CalcRetreatActionWeightB(EgScriptW9Actor *actor, EgScriptW9State *s
     }
 
     pi = g_egscript_w9_retreat_weight_b_pi;
-    angle_diff = func_001B03C0(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
+    angle_diff = EgUtil_AngleAbsDiff(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
     if (pi < angle_diff) {
         angle_factor = 0.0f;
     } else {
-        f32 clamped_diff = func_001B03C0(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
+        f32 clamped_diff = EgUtil_AngleAbsDiff(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
         angle_factor = (pi - clamped_diff) / pi;
     }
 
@@ -358,7 +358,7 @@ void EgScript_UpdateBackpedalTurnMotion(EgScriptW9Actor *actor, EgScriptW9State 
 
     actor->pos_00.x += sinf(actor->rot_20.y) * move_speed;
     actor->pos_00.z += CRT__cosf(actor->rot_20.y) * move_speed;
-    yaw_delta = func_001B0380(actor->rot_20.y, orig_yaw);
+    yaw_delta = EgUtil_AngleSignedDiff(actor->rot_20.y, orig_yaw);
 
     anim_rate = actor->model_data_110->config_24->anim_turn_rate_78;
     thresh = anim_rate * 0.5f;
@@ -394,7 +394,7 @@ void EgScript_UpdateForwardTurnMotion(EgScriptW9Actor *actor, EgScriptW9State *s
 
     actor->pos_00.x += sinf(actor->rot_20.y) * move_speed;
     actor->pos_00.z += CRT__cosf(actor->rot_20.y) * move_speed;
-    yaw_delta = func_001B0380(actor->rot_20.y, orig_yaw);
+    yaw_delta = EgUtil_AngleSignedDiff(actor->rot_20.y, orig_yaw);
 
     anim_rate = actor->model_data_110->config_24->anim_turn_rate_78;
     thresh = anim_rate * 0.5f;
@@ -413,7 +413,7 @@ void EgScript_UpdateForwardTurnMotion(EgScriptW9Actor *actor, EgScriptW9State *s
 f32 EgScript_CalcHalfPiRetreatWeight(EgScriptW9Actor *actor, EgScriptW9State *state) {
     f32 pi = g_egscript_w9_half_pi_retreat_pi;
     f32 half_pi = g_egscript_w9_half_pi_retreat_half_pi;
-    f32 angle_diff = func_001B03C0(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
+    f32 angle_diff = EgUtil_AngleAbsDiff(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
     f32 angle_factor;
     f32 jitter;
     f32 dist;
@@ -423,7 +423,7 @@ f32 EgScript_CalcHalfPiRetreatWeight(EgScriptW9Actor *actor, EgScriptW9State *st
     if (half_pi < angle_diff) {
         angle_factor = 0.0f;
     } else {
-        f32 clamped_diff = func_001B03C0(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
+        f32 clamped_diff = EgUtil_AngleAbsDiff(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
         angle_factor = (half_pi - clamped_diff) / half_pi;
     }
 
@@ -439,7 +439,7 @@ f32 EgScript_CalcHalfPiRetreatWeight(EgScriptW9Actor *actor, EgScriptW9State *st
 
 f32 EgScript_CalcPiRetreatWeight(EgScriptW9Actor *actor, EgScriptW9State *state) {
     f32 pi = g_egscript_w9_pi_retreat_pi;
-    f32 angle_diff = func_001B03C0(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
+    f32 angle_diff = EgUtil_AngleAbsDiff(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
     f32 angle_factor;
     f32 jitter;
     f32 dist;
@@ -449,7 +449,7 @@ f32 EgScript_CalcPiRetreatWeight(EgScriptW9Actor *actor, EgScriptW9State *state)
     if (pi < angle_diff) {
         angle_factor = 0.0f;
     } else {
-        f32 clamped_diff = func_001B03C0(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
+        f32 clamped_diff = EgUtil_AngleAbsDiff(state->angle_14 + pi, g_egfield_spawn_pos.rot_20.y);
         angle_factor = (pi - clamped_diff) / pi;
     }
 

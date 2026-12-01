@@ -234,8 +234,8 @@ extern EgWorldW9SoundBank g_egworld_sound_banks[16];
 extern s32 g_egworld_w9_bgm_master_vol;
 extern s32 g_egworld_w9_active_voice_slot;
 
-extern void func_001B4BE0(void);
-extern void func_001A9C98(EgWorldW9PadSlot *pad_slot);
+extern void EgUtil_PollPadSlots(void);
+extern void EgWorld_UpdatePadActuator(EgWorldW9PadSlot *pad_slot);
 extern u32 EgUtil_GetChannelState(s32 group, s32 slot);
 extern s32 EgUtil_TriggerChannelStart(s32 group, s32 slot, u8 param);
 extern s32 EgUtil_TriggerChannelStop(s32 group, s32 slot);
@@ -243,14 +243,14 @@ extern EgWorldW9ChannelSubBlock *EgUtil_GetChannelSubBlock(s32 group, s32 slot);
 extern void Memory_CopyBytes(u8 *dst, const u8 *src, u32 byte_count);
 extern void EgWorld_ResetSlotGlobals(void);
 
-extern void func_001020E0(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
+extern void EgBoot_SetGsTest(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
 extern void EgCore_EmitDmaAaLine(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 color, s32 z_val);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern s32 sceGsSyncPath(s32 mode, s32 timeout);
 extern void EgField_UpdateSkyMatrices(void);
 extern void EgBoot_SetGsClamp(s32 reg, s32 wms, s32 wmt, s32 minu, s32 maxu, s32 minv, s32 maxv);
-extern void func_00106650(EgWorldW9MeshCtx *ctx);
-extern void func_00106778(EgWorldW9MeshCtx *ctx, s32 mode, void (*callback)(void));
+extern void EgBoot_UploadNodeEquipTexture(EgWorldW9MeshCtx *ctx);
+extern void EgBoot_DispatchNodeRender(EgWorldW9MeshCtx *ctx, s32 mode, void (*callback)(void));
 extern void EgBoot_UpdateNodeTransformModeB(void);
 extern void EgBoot_UpdateNodeTransformFlip(void);
 extern s32 EgField_CancelActiveEntityAction(EgWorldW9MeshCtx *ctx, s32 mode);
@@ -264,15 +264,15 @@ extern u32 GlobalFlag_TestBitMask(s32 bit_index);
 extern EgWorldW9ListSlot *EgAnim_CreateIconWidget(s32 row_index, s32 item_index);
 
 extern void *puts(u32 size);
-extern s32 func_001B6CD8(void);
+extern s32 EgUtil_FindFreeSoundSlot(void);
 extern s32 EgUtil_SetSlotValue(u32 slot_index, s32 slot_value);
 extern s32 EgUtil_LoadSoundBank(s32 slot_index, u32 addr_a, u32 size_a, u32 addr_b, s32 size_b, s8 flag);
-extern s32 func_001B71D8(s32 slot_index, const u8 *addr_a, u32 size_a, const u8 *addr_b, s32 size_b, s8 flag);
-extern s32 func_001B8060(s32 slot_index, s32 bank_id, const u8 *addr_c, s32 size_c);
-extern s32 func_001B7C50(s32 bank_id, s32 value);
-extern s32 func_001B7C90(s32 bank_id, s32 volume);
-extern s32 func_001B76D8(s32 bank_id, s32 mode);
-extern s32 func_001B7740(s32 bank_id, s32 mode, s32 bgm_id);
+extern s32 EgUtil_LoadSoundBankDirect(s32 slot_index, const u8 *addr_a, u32 size_a, const u8 *addr_b, s32 size_b, s8 flag);
+extern s32 EgUtil_LoadSoundBankMem(s32 slot_index, s32 bank_id, const u8 *addr_c, s32 size_c);
+extern s32 EgUtil_SendSoundSlotCmd1040(s32 bank_id, s32 value);
+extern s32 EgUtil_SetSoundSlotVolume(s32 bank_id, s32 volume);
+extern s32 EgUtil_TransferSoundBankToSpu(s32 bank_id, s32 mode);
+extern s32 EgUtil_CommitSoundBankToSpu(s32 bank_id, s32 mode, s32 bgm_id);
 extern void FlushCache(s32 mode);
 
 extern f32 CRT__cosf(f32 angle);
@@ -317,10 +317,6 @@ static inline u16 eg_w9_read_u16_at(const u8 *base, u32 offset) {
     u16 val;
     memcpy(&val, base + offset, sizeof(val));
     return val;
-}
-
-static inline u32 eg_w9_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
 }
 
 static inline EgWorldW9Vec4 eg_w9_vu0_sub_xyz(EgWorldW9Vec4 lhs, EgWorldW9Vec4 rhs) {

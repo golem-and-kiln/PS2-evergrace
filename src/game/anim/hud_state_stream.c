@@ -43,7 +43,7 @@ static void eganim_w11_step_menu_closing_to_sub(EgAnimW11HudMenuLayout *layout) 
         }
     }
 
-    if (func_0019DF80() != 0U) {
+    if (EgAnim_PollBgTexStream() != 0U) {
         EgAnimW11BgTexArena *arena = g_eganim_bg_tex_arena;
         u8 page_count = (u8)((arena->layer_pages[1].flag_00 != 0U ? 1U : 0U) +
                              (arena->layer_pages[2].flag_00 != 0U ? 1U : 0U) +
@@ -105,7 +105,7 @@ static void eganim_w11_handle_main_menu_input(EgAnimW11HudMenuLayout *layout) {
     if (g_egcombat_color_slots[5] == 1U) {
         EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 0, -1, 0, 0x3F, -1);
         layout->state_40001 = 2U;
-        func_0019DF50(g_eganim_w11_slot_mode_table[layout->selected_slot_40003]);
+        EgAnim_StartBgTexStreamLoad(g_eganim_w11_slot_mode_table[layout->selected_slot_40003]);
     }
 
     if (g_egcombat_color_slots[7] == 1U) {
@@ -483,7 +483,7 @@ static void eganim_w11_run_stream_monitor_body(EgAnimW11StreamMonitor *mon) {
         }
         mon->action_code_0c = 0U;
         if (g_egworld_w6_bgm_active_flag != 0) {
-            func_001A8CC8();
+            EgWorld_StopBgmStream();
         }
     } else if (mon->action_code_0c == 2U) {
         if (confirm_pressed == 0) {

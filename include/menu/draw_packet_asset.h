@@ -185,18 +185,18 @@ extern EgMenuRenderConfig g_egmenu_render_config;
 extern f32 g_egmenu_step_float_lut[EG_MENU_STEP_LUT_COUNT];
 extern f32 g_egmenu_default_scale;
 extern EgMenuWorkBuffer g_egmenu_work_buffers[EG_MENU_WORK_BUFFER_COUNT];
-extern EgMenuViewportEntry g_egmenu_viewports[EG_MENU_VIEWPORT_COUNT];
-extern EgMenuStage2State g_egmenu_stage2_state;
+extern EgMenuViewportEntry g_egboot_static_nodes_220[EG_MENU_VIEWPORT_COUNT];
+extern EgMenuStage2State g_egfield_player_status;
 extern EgMenuSubEntity g_egmenu_alt_sub_entities[EG_MENU_SUB_ENTITY_COUNT];
-extern EgMenuViewportEntry *g_egmenu_stage4_list;
-extern s32 g_egmenu_stage4_count;
-extern EgMenuStage3Entry *g_egmenu_stage3_list;
-extern s32 g_egmenu_stage3_count;
+extern EgMenuViewportEntry *g_egboot_entity_a_list;
+extern s32 g_egboot_entity_a_count;
+extern EgMenuStage3Entry *g_egboot_entity_b_list;
+extern s32 g_egboot_entity_b_count;
 extern EgMenuTaskUpdateCallback g_egmenu_effect_task_cb;
 
-extern void EgMenu_NotifyViewport(s32 viewport_id);
-extern s32 EgMenu_TestBoundingVolume(void *entry, EgMenuVec4 *delta_a, EgMenuVec4 *delta_b, EgMenuVec4 *out_vec, f32 depth);
-extern s32 EgMenu_CheckStage3Clip(EgMenuDrawPacketFull *packet, EgMenuStage3Entry *entry);
+extern void EgEquip_SetPrimaryCrestFlag(s32 viewport_id);
+extern s32 EgEquip_TestSphereSegmentMeshB(void *entry, EgMenuVec4 *delta_a, EgMenuVec4 *delta_b, EgMenuVec4 *out_vec, f32 depth);
+extern s32 EgEquip_EvaluateAttackHit(EgMenuDrawPacketFull *packet, EgMenuStage3Entry *entry);
 
 u8 *EgMenu_InitAssetTables(u8 *cursor, s32 table_type);
 void EgMenu_ResetAllState(void);

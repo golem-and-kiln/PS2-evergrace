@@ -255,14 +255,14 @@ extern s32 g_egutil_movie_disp_zero_3;
 extern s32 g_egutil_movie_disp_zero_4;
 extern const u8 g_egutil_w10_pts_overflow_msg[];
 
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
 extern u32 sceSifAllocIopHeap(u32 size);
 extern s32 EgUtil_StartSifTransfer(u32 iop_dst, u32 ee_src, u32 transfer_size);
 extern s32 EgUtil_StepIopTransfer(void);
-extern s32 func_001B82F8(s32 aux_slot);
+extern s32 EgUtil_FreeAuxSoundSlot(s32 aux_slot);
 extern void FlushCache(s32 mode);
 extern s32 EgUtil_GetFileAlignedSize(const char *path);
-extern s32 func_001B8F68(const char *path, u32 iop_addr);
+extern s32 EgUtil_LoadFileToIopHeap(const char *path, u32 iop_addr);
 
 extern s32 CreateSema(EgUtilW10SemaParam *param);
 extern s32 WaitSema(s32 sid);
@@ -289,29 +289,25 @@ extern u32 GsPacket_AddGifTag(u32 pkt_addr, u32 regs, s32 nreg, s32 flg, s32 pri
 extern u32 GsPacket_AddScissor(u32 pkt_addr, s32 x0, s32 x1, s32 y0, s32 y1);
 extern u32 GsPacket_AddColorSprite(u32 pkt_addr, const EgUtilW10GsRect *rect, u32 rgba);
 extern s32 sceGsSyncPath(s32 mode, u16 timeout);
-extern u32 func_001B37C0(EgUtilW10MovieRingState *ring_state);
-extern void func_001B3E10(EgUtilW10MovieDisplay *disp, s32 field_idx);
+extern u32 MovieOut_GetReadSlot(EgUtilW10MovieRingState *ring_state);
+extern void MovieDisplay_PutFieldEnv(EgUtilW10MovieDisplay *disp, s32 field_idx);
 extern void EgUtil_StartGifDma(u32 addr);
 
-extern void func_001B30D0(EgUtilW10MovieVideoState *video_state, u32 *out_a, s32 *out_cap_a, u32 *out_b, s32 *out_cap_b);
+extern void MovieVideo_BeginPut(EgUtilW10MovieVideoState *video_state, u32 *out_a, s32 *out_cap_a, u32 *out_b, s32 *out_cap_b);
 extern s32 EgUtil_CopyVideoRingBuffers(u8 *dst_a, s32 cap_a, u8 *dst_b, s32 cap_b, const u8 *src_a, s32 len_a, const u8 *src_b, s32 len_b);
 extern s32 MovieVideo_PutStamp(EgUtilW10MovieVideoState *video_state, s64 pts, s64 dts, u32 offset, s32 size);
-extern void func_001B1228(const u8 *msg);
-extern void func_001B30D8(EgUtilW10MovieVideoState *video_state, s32 size);
+extern void Movie_DebugPrint(const u8 *msg);
+extern void MovieVideo_EndPut(EgUtilW10MovieVideoState *video_state, s32 size);
 
 extern s32 sceMpegCreate(EgUtilW10MovieVideoState *video_state, u32 video_buf, s32 video_size);
 extern s32 sceMpegAddCallback(EgUtilW10MovieVideoState *video_state, s32 type, s32 (*callback)(void), s32 arg);
-extern s32 func_001B3430(void);
+extern s32 Movie_OnMpegDefaultCb(void);
 extern s32 Movie_OnMpegNoData(void);
-extern s32 func_001B3470(void);
-extern s32 func_001B3498(void);
-extern s32 func_001B34C0(void);
+extern s32 Movie_OnMpegDmaStop(void);
+extern s32 Movie_OnMpegDmaRestart(void);
+extern s32 Movie_OnMpegAudioSync(void);
 extern s32 Movie_OnMpegTimeStamp(void);
-extern void func_001B30E0(EgUtilW10MovieVideoState *video_state);
-
-static inline u32 egutil_w10_ptr_to_u32(const void *ptr) {
-    return (u32)(u64)ptr;
-}
+extern void MovieVideo_ResetStatus(EgUtilW10MovieVideoState *video_state);
 
 static inline u32 *egutil_w10_uncached_u32_ptr(u32 addr) {
     return (u32 *)(u64)(addr | EGUTIL_W10_EE_UNCACHED_BIT);

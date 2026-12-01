@@ -5,7 +5,7 @@ static s32 EgEquip_StepActionWithTable(
     EgEquipWave4Actor *actor,
     EgEquipWave4ActionState *action,
     const EgEquipActionHandler *handlers) {
-    if (func_001395C0(actor, action) != 0) {
+    if (EgEquip_ReturnZero() != 0) {
         return 0;
     }
 
@@ -18,7 +18,7 @@ static s32 EgEquip_StepActionWithTable(
         actor->hit_info.damage_154 = 0;
     } else {
         do {
-            func_0013A130(actor, action);
+            EgEquip_UpdateActionDecision(actor, action);
             if (action->sub_flag == 0) {
                 action->submode = 0;
                 action->sub_flag = 1;
@@ -31,15 +31,15 @@ static s32 EgEquip_StepActionWithTable(
     if (action->mode == 0x0D) {
         EgEquipAnimState *anim = actor->anim_state;
         if (anim->anim_id == 9 && (s32)anim->frame_count < (s32)anim->frame + 2) {
-            func_0013EC08(actor, action, 0);
+            EgEquip_ResetActorEquipState((EgEquipActor *)actor, (EgEquipActionState *)action, 0);
             return 0;
         }
         return 1;
     }
 
-    func_0012EE80(actor, &actor->turn_state, actor->target_angle_208, actor->turn_speed_204);
-    func_0013DFE0(actor);
-    if (func_00139808(actor, action) != 0) {
+    EgField_UpdateAndResolveCollisions(actor, &actor->turn_state, actor->target_angle_208, actor->turn_speed_204);
+    EgEquip_UpdateActorVerticalAndCollision(actor);
+    if (EgEquip_CheckActionRangeAndAnim((const EgEquipActor *)actor, (EgEquipActionState *)action) != 0) {
         action->sub_flag = 0;
     }
     return 1;
@@ -54,15 +54,15 @@ void EgEquip_CheckActorInteraction(EgEquipWave4Actor *actor) {
     f32 dist;
     s32 prompt_state;
 
-    if (func_0011F108(actor, slot_link, 0) != -1) {
-        func_0011E5B8(actor, actor->slot_link, 0, &target_pos, 0);
-        delta.x = target_pos.x - g_egequip_player_actor.position.x;
-        delta.y = target_pos.y - g_egequip_player_actor.position.y;
-        delta.z = target_pos.z - g_egequip_player_actor.position.z;
+    if (EgCore_HasMatchingSubEntry(actor, slot_link, 0) != -1) {
+        EgCore_EvalEntityPartTransformA(actor, actor->slot_link, 0, &target_pos, 0);
+        delta.x = target_pos.x - g_egfield_spawn_pos.position.x;
+        delta.y = target_pos.y - g_egfield_spawn_pos.position.y;
+        delta.z = target_pos.z - g_egfield_spawn_pos.position.z;
     } else {
-        delta.x = actor->position.x - g_egequip_player_actor.position.x;
-        delta.y = actor->position.y - g_egequip_player_actor.position.y;
-        delta.z = actor->position.z - g_egequip_player_actor.position.z;
+        delta.x = actor->position.x - g_egfield_spawn_pos.position.x;
+        delta.y = actor->position.y - g_egfield_spawn_pos.position.y;
+        delta.z = actor->position.z - g_egfield_spawn_pos.position.z;
     }
 
     dist_sq = (delta.x * delta.x) + (delta.y * delta.y) + (delta.z * delta.z);
@@ -73,7 +73,7 @@ void EgEquip_CheckActorInteraction(EgEquipWave4Actor *actor) {
 
     if ((desc->interact_angle_flags_2c & 0x01) != 0) {
         f32 target_angle = atan2f(delta.x, delta.z);
-        if (g_egequip_interact_view_angle_limit <= func_001B03C0(g_egequip_player_actor.transform.angle, target_angle)) {
+        if (g_egequip_interact_view_angle_limit <= EgUtil_AngleAbsDiff(g_egfield_spawn_pos.transform.angle, target_angle)) {
             return;
         }
     }
@@ -81,12 +81,12 @@ void EgEquip_CheckActorInteraction(EgEquipWave4Actor *actor) {
     if ((desc->interact_angle_flags_2c & 0x06) != 0) {
         s32 angle_mismatch = 1;
         if ((desc->interact_angle_flags_2c & 0x02) != 0) {
-            if (func_001B03C0(g_egequip_player_actor.transform.angle, actor->transform.angle) < g_egequip_interact_front_angle_limit) {
+            if (EgUtil_AngleAbsDiff(g_egfield_spawn_pos.transform.angle, actor->transform.angle) < g_egequip_interact_front_angle_limit) {
                 angle_mismatch = 0;
             }
         }
         if ((desc->interact_angle_flags_2c & 0x04) != 0) {
-            if (func_001B03C0(g_egequip_player_actor.transform.angle, actor->transform.angle + g_egequip_interact_back_angle_offset) < g_egequip_interact_back_angle_limit) {
+            if (EgUtil_AngleAbsDiff(g_egfield_spawn_pos.transform.angle, actor->transform.angle + g_egequip_interact_back_angle_offset) < g_egequip_interact_back_angle_limit) {
                 angle_mismatch = 0;
             }
         }
@@ -96,18 +96,18 @@ void EgEquip_CheckActorInteraction(EgEquipWave4Actor *actor) {
     }
 
     if ((desc->behavior_flags_12 & 0x02) != 0) {
-        g_egequip_interact_target_record = actor->record_index;
+        g_egequip_locked_target_id = actor->record_index;
     }
     prompt_state = g_egequip_interact_prompt_state;
-    if (prompt_state == g_egequip_interact_prompt_active_val) {
+    if (prompt_state == (s32)g_egequip_default_state_id) {
         return;
     }
 
-    func_00126E98(actor);
-    if (actor->interact_sfx_id_1ea != 0 && func_0018E0C0(actor->interact_sfx_id_1ea) == 0) {
+    EgField_OpenEntityText(actor);
+    if (actor->interact_sfx_id_1ea != 0 && ActiveVoice_IsPresent(actor->interact_sfx_id_1ea) == 0) {
         atof(actor->interact_sfx_id_1ea);
     }
-    g_egequip_interact_prompt_state = g_egequip_interact_prompt_active_val;
+    g_egequip_interact_prompt_state = (s32)g_egequip_default_state_id;
 }
 
 s32 EgEquip_EvaluateAttackHit(EgEquipWave4HitContext *hit_ctx, EgEquipWave4Actor *target_actor) {
@@ -122,15 +122,15 @@ s32 EgEquip_EvaluateAttackHit(EgEquipWave4HitContext *hit_ctx, EgEquipWave4Actor
     s32 hit_result = 0;
 
     if (attacker_kind == 0) {
-        if (g_egequip_player_weapon_slot != NULL && g_egequip_player_weapon_slot->descriptor != NULL) {
-            attacker_mask = g_egequip_player_weapon_slot->descriptor->attacker_attr_mask_44;
+        if (g_egfield_camera_ptr != NULL && g_egfield_camera_ptr->descriptor != NULL) {
+            attacker_mask = g_egfield_camera_ptr->descriptor->attacker_attr_mask_44;
         }
     } else if (attacker_kind == 5) {
-        if (g_egequip_sub_actor_records[attacker->record_index].active_flag_2c != 0) {
+        if (g_egmenu_tasks[attacker->record_index].active_flag_2c != 0) {
             return 0;
         }
-        if (g_egequip_sub_slot_holder.slot_link != NULL && g_egequip_sub_slot_holder.slot_link->descriptor != NULL) {
-            attacker_mask = g_egequip_sub_slot_holder.slot_link->descriptor->attacker_attr_mask_44;
+        if (g_egfield_equip_slots.slot_link != NULL && g_egfield_equip_slots.slot_link->descriptor != NULL) {
+            attacker_mask = g_egfield_equip_slots.slot_link->descriptor->attacker_attr_mask_44;
         }
     } else {
         return 0;
@@ -138,7 +138,7 @@ s32 EgEquip_EvaluateAttackHit(EgEquipWave4HitContext *hit_ctx, EgEquipWave4Actor
 
     can_hit_phys = ((attacker_mask & 0x8000) == 0);
     if ((target_mask & 0x8000) != 0) {
-        u8 equip_state = g_egequip_roster_state.members[g_egequip_roster_state.active_index & 1].equip_state;
+        u8 equip_state = g_egcore_party_status.members[g_egcore_party_status.active_index & 1].equip_state;
         can_hit_phys = 0;
         if (equip_state == 0x1E && g_egequip_equip_match_mode == 2) {
             u16 common_mask = target_mask & attacker_mask;
@@ -161,7 +161,7 @@ s32 EgEquip_EvaluateAttackHit(EgEquipWave4HitContext *hit_ctx, EgEquipWave4Actor
         }
     }
 
-    func_00170C70(hit_ctx, target_actor, &target_actor->hit_info);
+    EgMenu_BuildRenderCommand(hit_ctx, target_actor, &target_actor->hit_info);
     if (can_hit_phys == 0 || can_hit_elem == 0) {
         target_actor->hit_info.damage_154 = 0;
     } else {
@@ -172,14 +172,14 @@ s32 EgEquip_EvaluateAttackHit(EgEquipWave4HitContext *hit_ctx, EgEquipWave4Actor
         hit_result = 0;
     }
 
-    if (target_actor->hit_sfx_id_1ed != 0 && func_0018E0C0(target_actor->hit_sfx_id_1ed) == 0) {
+    if (target_actor->hit_sfx_id_1ed != 0 && ActiveVoice_IsPresent(target_actor->hit_sfx_id_1ed) == 0) {
         atof(target_actor->hit_sfx_id_1ed);
     }
 
     if ((target_actor->slot_link->descriptor->behavior_flags_12 & 0x08) != 0) {
         s32 roll = rand() & 0xFFFF;
         if (((roll * 5) >> 16) == 0) {
-            func_00144CE8(target_actor);
+            EgActor_SpawnPartnerEntity(target_actor);
         }
     }
 
@@ -203,7 +203,7 @@ void EgEquip_ApplyDamageAndEffects(EgEquipWave4Actor *actor, s32 damage, const E
         if (current_hp == 0) {
             desc = actor->slot_link->descriptor;
             if (desc->hit_fx_id_1d != 0) {
-                func_0018BE90(
+                EgRender_SpawnEffectParticles(
                     actor,
                     hit_pos,
                     desc->hit_fx_id_1d,
@@ -224,7 +224,7 @@ void EgEquip_ApplyDamageAndEffects(EgEquipWave4Actor *actor, s32 damage, const E
     if (actor->hp_1f0 > 0) {
         desc = actor->slot_link->descriptor;
         if (desc->hit_fx_id_1d != 0) {
-            func_0018BE90(
+            EgRender_SpawnEffectParticles(
                 actor,
                 hit_pos,
                 desc->hit_fx_id_1d,
@@ -244,7 +244,7 @@ void EgEquip_ApplyDamageAndEffects(EgEquipWave4Actor *actor, s32 damage, const E
     effect_pos.z = actor->position.z;
 
     if (desc->death_fx_id_1a != 0) {
-        func_0018BE90(
+        EgRender_SpawnEffectParticles(
             actor,
             &effect_pos,
             desc->death_fx_id_1a,
@@ -256,7 +256,7 @@ void EgEquip_ApplyDamageAndEffects(EgEquipWave4Actor *actor, s32 damage, const E
     }
 
     if (slot_link->descriptor->death_sub_fx_14 != 0) {
-        func_00136F80(actor, &effect_pos);
+        EgEquip_AllocEffectSlot((EgEquipEntity *)actor, (const EgEquipVec4 *)&effect_pos);
     }
 
     if (actor->death_sfx_id_1e1 != 0) {
@@ -265,12 +265,12 @@ void EgEquip_ApplyDamageAndEffects(EgEquipWave4Actor *actor, s32 damage, const E
 
     if ((actor->slot_link->descriptor->behavior_flags_12 & 0x01) == 0 && actor->drop_item_id != 0) {
         actor->dead_flag_143 = 1;
-        func_0014D6A8((EgEquipWave3Actor *)actor, actor->drop_item_id);
+        EgAi_TrySpawnChestOrDrop((EgEquipWave3Actor *)actor, actor->drop_item_id);
     }
 }
 
 void EgEquip_UpdateActionAnimationEnd(EgEquipWave4Actor *actor, EgEquipWave4ActionState *action) {
-    func_00120920((EgEquipActor *)actor, action->status, 0);
+    EgField_UpdateEntityAnim((EgEquipActor *)actor, action->status, 0);
     if (action->timer_6a != 0) {
         action->timer_6a--;
         return;
@@ -306,11 +306,12 @@ void EgEquip_TryEnterEngageAction(EgEquipWave4Actor *actor, EgEquipWave4ActionSt
     }
 
     desc = actor->slot_link->descriptor;
-    if (func_0013C388(actor, action, desc->detect_range * g_egequip_chase_detect_scale) == 0) {
+    (void)desc;
+    if (EgEquip_StepAttackChargeAction(actor, action) == 0) {
         return;
     }
 
-    func_00118978(actor, 6);
+    EgCore_TriggerEntityAttachment(actor, 6);
     step_state = action->step_state_64;
     if (step_state <= 0) {
         action->status = 9;
@@ -320,7 +321,7 @@ void EgEquip_TryEnterEngageAction(EgEquipWave4Actor *actor, EgEquipWave4ActionSt
 
     if (action->status < 0x18) {
         action->mode = 5;
-        action->status = func_00139960(actor, action, action->step_amount);
+        action->status = (u8)EgEquip_ResolveMotionDirection((EgEquipEntity *)actor, (const EgEquipMotionState *)action, action->step_amount);
     } else {
         action->status += 1;
         action->mode = 0x0B;
@@ -340,7 +341,7 @@ void EgEquip_UpdateMaterializeEffect(EgEquipWave4Actor *actor, EgEquipWave4Actio
     u8 status = (u8)((action->anim_variant & 1) << 3);
 
     action->status = status;
-    func_00120500((EgEquipActor *)actor, status, 1);
+    EgField_UpdateEntityAnimAlt((EgEquipActor *)actor, status, 1);
 
     anim = actor->anim_state;
     if (anim->frame_count == 0x78) {

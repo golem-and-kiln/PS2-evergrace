@@ -27,7 +27,7 @@ typedef struct EgScriptVramPacket {
 extern EgScriptRenderBank g_egscript_render_bank;
 extern u32 g_egscript_vram_texture_handles[6];
 
-extern void func_00102F90(
+extern void EgBoot_DownloadGsTexture(
     u32 texture_handle,
     s32 vram_addr,
     s32 offset_x,
@@ -36,9 +36,9 @@ extern void func_00102F90(
     s32 psm,
     s32 flags
 );
-extern void func_0011F8A8(u8 *transform_block, s32 axis_flags, s32 delta);
-extern void func_001223C8(u8 *payload, u32 data_size);
-extern void func_001B06B8(s32 channel, u32 buffer_addr, s32 mode, s32 transfer_size);
+extern void EgCore_ScrollModelUvCoords(u8 *transform_block, s32 axis_flags, s32 delta);
+extern void EgField_AdvancePacketChainA(u8 *payload, u32 data_size);
+extern void EgUtil_StartCdRead(s32 channel, u32 buffer_addr, s32 mode, s32 transfer_size);
 
 void EgScript_SelectRenderSlot(s32 slot_index);
 void EgScript_UploadVramTextures(void);

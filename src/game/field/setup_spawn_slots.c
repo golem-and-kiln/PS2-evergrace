@@ -67,11 +67,11 @@ void EgField_ApplyRootMotion(EgFieldActorEntity *actor) {
         if (g_egfield_player_status.move_mode == 13) {
             return;
         }
-        angle = EgField_SampleAngle(
+        angle = EgUtil_WrapAngle(
             (actor->facing_angle - g_egfield_player_status.heading_base) +
             g_egfield_player_status.heading_offset);
     } else {
-        angle = EgField_SampleAngle(actor->facing_angle);
+        angle = EgUtil_WrapAngle(actor->facing_angle);
     }
     anim_ctrl = actor->anim_ctrl;
     if ((s32)actor->cached_anim_id == (s32)anim_ctrl->anim_id &&
@@ -98,7 +98,7 @@ s32 EgField_CheckGaugeThreshold(EgFieldGaugeTarget *target, f32 next_value, f32 
         if ((old_value - delta_limit) <= next_value) {
             if ((((u32)(rand() & 0xFFFF) * 60U) >> 16) == 0U) {
                 target->curr_value = next_value;
-                EgField_NotifyGaugeEvent(0, g_egfield_gauge_cfg.msg_low, 0xFB,
+                EgRender_DispatchEffectSlot(0, g_egfield_gauge_cfg.msg_low, 0xFB,
                                          &g_egfield_gauge_cfg.param_low, target);
                 target->curr_value = old_value;
             }
@@ -109,10 +109,10 @@ s32 EgField_CheckGaugeThreshold(EgFieldGaugeTarget *target, f32 next_value, f32 
     if (next_value < old_value && target->max_value <= next_value) {
         target->curr_value = next_value;
         if ((target->max_value - 100.0f) <= next_value) {
-            EgField_NotifyGaugeEvent(0, g_egfield_gauge_cfg.msg_full, 0xFB,
+            EgRender_DispatchEffectSlot(0, g_egfield_gauge_cfg.msg_full, 0xFB,
                                      &g_egfield_gauge_cfg.param_full, target);
         } else {
-            EgField_NotifyGaugeEvent(0, g_egfield_gauge_cfg.msg_low, 0xFB,
+            EgRender_DispatchEffectSlot(0, g_egfield_gauge_cfg.msg_low, 0xFB,
                                      &g_egfield_gauge_cfg.param_low, target);
         }
         target->curr_value = old_value;
@@ -123,9 +123,9 @@ s32 EgField_CheckGaugeThreshold(EgFieldGaugeTarget *target, f32 next_value, f32 
 void EgField_ResetStageVisualState(void) {
     s32 pair_offset;
 
-    EgField_InitByteArray((u8 *)&g_egfield_stage_work_a, 0x2C);
-    EgField_InitByteArray((u8 *)&g_egfield_stage_work_b, 0x1C);
-    pair_offset = (s32)((g_egfield_draw_flags & 1U) * 3U);
+    Memory_ZeroWords((u8 *)&g_egfield_stage_work_a, 0x2C);
+    Memory_ZeroWords((u8 *)&g_egfield_stage_work_b, 0x1C);
+    pair_offset = (s32)((g_egcore_party_status & 1U) * 3U);
     g_egfield_clip_distances[0] = 2000.0f;
     g_egfield_clip_distances[1] = g_egfield_clip_dist_far_a;
     g_egfield_clip_distances[2] = g_egfield_clip_dist_far_b;
@@ -139,7 +139,7 @@ void EgField_ResetStageVisualState(void) {
     g_egfield_stage_work_a.slot_b = 0;
     g_egfield_stage_work_a.slot_c = 0;
     g_egfield_render_settings.mode_flags = 0;
-    EgField_ConfigureSceneLayer(1);
+    EgField_UpdateCameraAndSky(1);
     g_egfield_stage_work_b.state_a = 0;
     g_egfield_stage_work_b.value_b = 0;
     g_egfield_stage_work_b.state_b = 0;
@@ -147,7 +147,7 @@ void EgField_ResetStageVisualState(void) {
 }
 
 void EgField_SetupSpawnSlotsC(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_c, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_c, 10);
     g_egfield_spawn_slots_c[10] = 1;
     g_egfield_spawn_slots_c[0] = 1;
     g_egfield_spawn_slots_c[14] = 1;
@@ -156,7 +156,7 @@ void EgField_SetupSpawnSlotsC(void) {
 }
 
 void EgField_SetupSpawnSlotsD(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_d, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_d, 10);
     g_egfield_spawn_slots_d[15] = 1;
     g_egfield_spawn_slots_d[0] = 1;
     g_egfield_spawn_slots_d[1] = 1;
@@ -165,7 +165,7 @@ void EgField_SetupSpawnSlotsD(void) {
 }
 
 void EgField_SetupSpawnSlotsE(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_e, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_e, 10);
     g_egfield_spawn_slots_e[15] = 1;
     g_egfield_spawn_slots_e[0] = 1;
     g_egfield_spawn_slots_e[1] = 1;
@@ -174,7 +174,7 @@ void EgField_SetupSpawnSlotsE(void) {
 }
 
 void EgField_SetupSpawnSlotsF(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_f, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_f, 10);
     g_egfield_spawn_slots_f[13] = 1;
     g_egfield_spawn_slots_f[6] = 2;
     g_egfield_spawn_slots_f[11] = 3;
@@ -184,7 +184,7 @@ void EgField_SetupSpawnSlotsF(void) {
 }
 
 void EgField_SetupSpawnSlotsG(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_g, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_g, 10);
     g_egfield_spawn_slots_g[15] = 1;
     g_egfield_spawn_slots_g[10] = 1;
     g_egfield_spawn_slots_g[3] = 1;
@@ -197,7 +197,7 @@ void EgField_SetupSpawnSlotsG(void) {
 }
 
 void EgField_SetupSpawnSlotsH(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_h, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_h, 10);
     g_egfield_spawn_slots_h[13] = 2;
     g_egfield_spawn_slots_h[6] = 3;
     g_egfield_spawn_slots_h[1] = 3;
@@ -209,7 +209,7 @@ void EgField_SetupSpawnSlotsH(void) {
 }
 
 void EgField_SetupSpawnSlotsI(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_i, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_i, 10);
     g_egfield_spawn_slots_i[15] = 1;
     g_egfield_spawn_slots_i[16] = 1;
     g_egfield_spawn_slots_i[4] = 1;

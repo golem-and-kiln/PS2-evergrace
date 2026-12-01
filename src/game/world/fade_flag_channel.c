@@ -39,10 +39,10 @@ void EgWorld_StartFadeOut(EgWorldFadeTask *task) {
 void EgWorld_EnqueuePendingEntry(u8 kind, s16 param) {
     s32 i;
 
-    if (((g_egworld_system_flags >> 1) & 1U) == 0U) {
+    if (((g_egcore_party_status.flags >> 1) & 1U) == 0U) {
         return;
     }
-    if (g_egworld_pending_lock != 0) {
+    if (g_egrender_command_pending != 0) {
         return;
     }
 
@@ -78,7 +78,7 @@ void EgWorld_ResetSlotGlobals(void) {
 }
 
 s32 EgWorld_GetSlotFlagBit(s32 bit_index) {
-    EgWorldFlagContext *flag_context = g_egworld_flag_context;
+    EgWorldFlagContext *flag_context = g_eganim_texture_bank;
     s32 word_index = bit_index / 32;
     u32 bit_word = flag_context->slots[flag_context->active_slot].bit_words[word_index];
 
@@ -116,22 +116,22 @@ void EgWorld_AdvanceChannelFlag(u32 channel_index) {
 }
 
 void EgWorld_ResetDefaultWeights(void) {
-    g_egworld_default_weights[0] = 100;
-    g_egworld_default_weights[15] = 100;
-    g_egworld_default_weights[1] = 100;
-    g_egworld_default_weights[2] = 100;
-    g_egworld_default_weights[3] = 100;
-    g_egworld_default_weights[4] = 100;
-    g_egworld_default_weights[5] = 100;
-    g_egworld_default_weights[6] = 100;
-    g_egworld_default_weights[7] = 100;
-    g_egworld_default_weights[8] = 100;
-    g_egworld_default_weights[9] = 100;
-    g_egworld_default_weights[10] = 100;
-    g_egworld_default_weights[11] = 100;
-    g_egworld_default_weights[12] = 100;
-    g_egworld_default_weights[13] = 100;
-    g_egworld_default_weights[14] = 100;
+    g_egscript_gs_packet_table[0] = 100;
+    g_egscript_gs_packet_table[15] = 100;
+    g_egscript_gs_packet_table[1] = 100;
+    g_egscript_gs_packet_table[2] = 100;
+    g_egscript_gs_packet_table[3] = 100;
+    g_egscript_gs_packet_table[4] = 100;
+    g_egscript_gs_packet_table[5] = 100;
+    g_egscript_gs_packet_table[6] = 100;
+    g_egscript_gs_packet_table[7] = 100;
+    g_egscript_gs_packet_table[8] = 100;
+    g_egscript_gs_packet_table[9] = 100;
+    g_egscript_gs_packet_table[10] = 100;
+    g_egscript_gs_packet_table[11] = 100;
+    g_egscript_gs_packet_table[12] = 100;
+    g_egscript_gs_packet_table[13] = 100;
+    g_egscript_gs_packet_table[14] = 100;
 }
 
 void EgWorld_SetChannelFlagBit5(u32 channel_index) {
@@ -149,13 +149,13 @@ void EgWorld_PushPendingItem(s16 item_id) {
         return;
     }
 
-    queue_count = g_egworld_queued_item_count;
+    queue_count = g_egequip_alert_entry_count;
     if (queue_count == 4) {
         return;
     }
 
-    g_egworld_queued_item_count = queue_count + 1;
-    g_egworld_queued_items[queue_count].item_id = item_id;
+    g_egequip_alert_entry_count = queue_count + 1;
+    g_egequip_alert_entries[queue_count].item_id = item_id;
 }
 
 s32 EgWorld_IsChannelFlagSet(u32 channel_index) {

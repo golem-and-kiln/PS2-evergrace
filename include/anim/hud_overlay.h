@@ -173,12 +173,12 @@ extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern void EgCore_UpdateCompassStripQuads(void);
 
 /* Unnamed callees */
-extern void func_001020E0(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
-extern void func_00106778(void *node, s32 mode, void (*callback)(void *node));
-extern void func_00109210(void *node);
-extern void func_0011AC58(s32 x, s32 y, s32 w, s32 h, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
-extern void func_0011B030(const u64 *tex0, const EgAnimW10SpriteUvDesc *uv, s32 x, s32 y, u32 alpha, u32 color, s32 z_val);
-extern void func_0011B330(
+extern void EgBoot_SetGsTest(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
+extern void EgBoot_DispatchNodeRender(void *node, s32 mode, void (*callback)(void *node));
+extern void EgBoot_UpdateNodeTransformPiZXY(void *node);
+extern void EgCore_EmitDmaShadedColorRect(s32 x, s32 y, s32 w, s32 h, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
+extern void EgCore_EmitDmaTexSprite(const u64 *tex0, const EgAnimW10SpriteUvDesc *uv, s32 x, s32 y, u32 alpha, u32 color, s32 z_val);
+extern void EgCore_EmitDmaShadedTexAlphaQuad(
     const u64 *tex0,
     const EgAnimW10SpriteUvDesc *uv,
     s32 x0,

@@ -134,13 +134,13 @@ extern f32 g_egactor_facing_near_bias;
 
 extern f32 sinf(f32 angle);
 extern f32 CRT__cosf(f32 angle);
-extern void func_00118978(EgActorEntity *entity, s32 mode);
-extern s32 func_00139960(EgActorEntity *entity, EgActorAiState *ai_state, f64 angle);
-extern s32 func_00142770(EgActorEntity *entity, EgActorAiState *ai_state);
-extern void func_001AF4D0(f32 *yaw_ptr, f32 target_yaw, f32 turn_rate);
-extern void func_001AF660(f32 *yaw_ptr, f32 target_yaw, f32 turn_rate, f32 scale, f32 offset);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern void EgCore_TriggerEntityAttachment(EgActorEntity *entity, s32 mode);
+extern s32 EgEquip_ResolveMotionDirection(EgActorEntity *entity, EgActorAiState *ai_state, f64 angle);
+extern s32 EgScript_UpdateAerialDiveAttack(EgActorEntity *entity, EgActorAiState *ai_state);
+extern void EgWorld_StepWrappedAngle(f32 *yaw_ptr, f32 target_yaw, f32 turn_rate);
+extern void EgWorld_LerpStepWrappedAngleClamped(f32 *yaw_ptr, f32 target_yaw, f32 turn_rate, f32 scale, f32 offset);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 
 void EgActor_ResetSlotTables(void);
 void EgActor_StepChaseMotion(EgActorEntity *entity, EgActorAiState *ai_state);

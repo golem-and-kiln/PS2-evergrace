@@ -175,28 +175,28 @@ extern EgCombatWindowSpriteStyle g_egcombat_window_style_mid;
 extern EgCombatWindowSpriteStyle g_egcombat_window_style_main;
 extern s32 g_egcombat_voice_3d_disabled;
 
-extern void EgCombat_DispatchPanelAction(void *action_target, s32 cursor_idx);
-extern void EgCombat_SetStageRenderMode(s32 mode, s32 layer, s32 value);
-extern void EgCombat_OnDialogConfirmed(EgCombatDialogController *ctrl);
-extern void EgCombat_OnDialogCancelled(EgCombatDialogController *ctrl);
+extern void EgMenu_CollectEquipInventory(void *action_target, s32 cursor_idx);
+extern void FlagTable_SetBit(s32 mode, s32 layer, s32 value);
+extern void EgMenu_StartItemGridAfterVoice(EgCombatDialogController *ctrl);
+extern void EgMenu_WaitEquipDialogClose(EgCombatDialogController *ctrl);
 
-extern void EgCombat_DrawTextBoxFrameA(s32 pos_x, s32 pos_y, s32 width, s32 height, s32 depth);
-extern void EgCombat_DrawTextBoxFrameB(s32 pos_x, s32 pos_y, s32 width, s32 height, s32 depth);
-extern void EgCombat_DrawTextBoxString(const char *text, s32 pos_x, s32 pos_y, s32 alpha, s32 depth, s32 text_alpha, s32 flags);
+extern void EgCore_DrawWindowBorderBox(s32 pos_x, s32 pos_y, s32 width, s32 height, s32 depth);
+extern void EgCore_DrawWindowTintFrame(s32 pos_x, s32 pos_y, s32 width, s32 height, s32 depth);
+extern void EgCore_DrawFormattedText(const char *text, s32 pos_x, s32 pos_y, s32 alpha, s32 depth, s32 text_alpha, s32 flags);
 
-extern void EgCombat_TriggerVoiceSlot(s32 *voice_handle_ptr, s32 slot_param, s32 flags);
-extern void EgCombat_CommitVoiceQueue(s32 mode);
-extern u32 EgCombat_AlignBufferCursor(u32 addr, s32 align);
+extern void EgWorld_ReloadSoundHandleBank(s32 *voice_handle_ptr, s32 slot_param, s32 flags);
+extern void EgWorld_PollAndReleaseActiveVoice(s32 mode);
+extern u32 Memory_AlignUp(u32 addr, s32 align);
 
-extern EgCombatRenderNode *EgCombat_AllocWindowFrameNode(EgCombatWindowSpriteStyle *style, u8 *uv_data, s32 pos_x, s32 flag_a, s32 pos_y, s32 width, s32 *rect_params, s32 height, s32 color, s32 priority);
-extern EgCombatRenderNode *EgCombat_AllocWindowCornerNode(EgCombatWindowSpriteStyle *style, u8 *uv_data, s32 pos_x, s32 pos_y, s32 alpha, s32 color, s32 priority);
-extern void EgCombat_UpdateWindowPanel(EgCombatWindowPanelCtrl *ctrl);
+extern void *EgMenu_CreateSlideTask(EgCombatWindowSpriteStyle *style, u8 *uv_data, s32 pos_x, s32 flag_a, s32 pos_y, s32 width, s32 *rect_params, s32 height, s32 color, s32 priority);
+extern void *EgMenu_CreateSpriteNode(EgCombatWindowSpriteStyle *style, u8 *uv_data, s32 pos_x, s32 pos_y, s32 alpha, s32 color, s32 priority);
+extern void EgCombat_UpdateRenderTargetList(EgCombatWindowPanelCtrl *ctrl);
 
-extern void EgCombat_SampleActorBoneVec(EgCombatActionActor *actor, EgCombatActorMeshCtx *mesh_ctx, s32 bone_id, EgCombatVec4f *out_vec_a, EgCombatVec4f *out_vec_b);
-extern void EgCombat_SpawnActionEffect(EgCombatActionActor *actor, s32 fx_type, s32 param_a, s32 param_b, EgCombatVec4f *vec_a, EgCombatVec4f *vec_b, s32 flags, f32 scale);
-extern void EgCombat_RegisterActionHitbox(s32 param_a, s32 param_b, s32 param_c, s32 *table_entry, EgCombatActionActor *actor);
-extern s32 EgCombat_PlayBankSfx(s32 bank_handle, s32 sfx_id, s32 param);
-extern s32 EgCombat_PlayVoice3D(EgCombatActionActor *actor, s32 bank_handle, s32 sfx_id, s32 param, s32 pitch, s32 vol, s32 pan, s32 aux, s32 flags);
+extern void EgCore_EvalEntityPartTransformA(EgCombatActionActor *actor, EgCombatActorMeshCtx *mesh_ctx, s32 bone_id, EgCombatVec4f *out_vec_a, EgCombatVec4f *out_vec_b);
+extern void EgActor_AllocDrawPacket(EgCombatActionActor *actor, s32 fx_type, s32 param_a, s32 param_b, EgCombatVec4f *vec_a, EgCombatVec4f *vec_b, s32 flags, f32 scale);
+extern void EgRender_DispatchEffectSlot(s32 param_a, s32 param_b, s32 param_c, s32 *table_entry, EgCombatActionActor *actor);
+extern s32 RangeRule_CheckValue(s32 bank_handle, s32 sfx_id, s32 param);
+extern s32 EgWorld_PlaySoundEffectAtTarget(EgCombatActionActor *actor, s32 bank_handle, s32 sfx_id, s32 param, s32 pitch, s32 vol, s32 pan, s32 aux, s32 flags);
 
 void EgCombat_HandleDialogInput(EgCombatDialogController *ctrl);
 void EgCombat_UpdateAndDrawTextBox(EgCombatTextBoxState *box, s32 draw_mode);

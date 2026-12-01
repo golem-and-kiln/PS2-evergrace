@@ -11,18 +11,18 @@ void EgCombat_HandleDialogInput(EgCombatDialogController *ctrl) {
     s32 i;
 
     if (g_egcombat_pad_input.btn_confirm == 1) {
-        EgCombat_PlayVoiceLine(g_egcombat_menu_voice_handle, 1, 0x3C, 0, 0x40, 0x7F);
+        EgWorld_PlaySoundEffect(g_egcombat_menu_voice_handle, 1, 0x3C, 0, 0x40, 0x7F);
         sfx_id = -1;
-        EgCombat_DispatchPanelAction(ctrl->action_target, sub_panel->cursor_idx);
+        EgMenu_CollectEquipInventory(ctrl->action_target, sub_panel->cursor_idx);
 
         switch (sub_panel->cursor_idx) {
             case 0:
                 if (ctrl->mode_count < 5) {
-                    if (EgCombat_CheckStageRenderMode(0x23, 1) != 0) {
+                    if (FlagTable_GetBit(0x23, 1) != 0) {
                         sfx_id = 0x6A;
                     } else {
                         sfx_id = 0x6E;
-                        EgCombat_SetStageRenderMode(0x23, 1, 1);
+                        FlagTable_SetBit(0x23, 1, 1);
                     }
                 } else {
                     sfx_id = 0x6A;
@@ -54,11 +54,11 @@ void EgCombat_HandleDialogInput(EgCombatDialogController *ctrl) {
 
         if (found_empty != 0) {
             ctrl->pending_sfx = sfx_id;
-            EgCombat_PlayUiSound(sfx_id);
+            atof(sfx_id);
         }
 
         sub_panel->confirmed = 1;
-        ctrl->callback = EgCombat_OnDialogConfirmed;
+        ctrl->callback = EgMenu_StartItemGridAfterVoice;
         return;
     }
 
@@ -72,8 +72,8 @@ void EgCombat_HandleDialogInput(EgCombatDialogController *ctrl) {
             }
         }
 
-        EgCombat_PlayVoiceLine(g_egcombat_menu_voice_handle, 2, 0x3C, 0, 0x40, 0x7F);
-        ctrl->callback = EgCombat_OnDialogCancelled;
+        EgWorld_PlaySoundEffect(g_egcombat_menu_voice_handle, 2, 0x3C, 0, 0x40, 0x7F);
+        ctrl->callback = EgMenu_WaitEquipDialogClose;
         return;
     }
 
@@ -83,7 +83,7 @@ void EgCombat_HandleDialogInput(EgCombatDialogController *ctrl) {
         if (sub_panel->cursor_idx < 0) {
             sub_panel->cursor_idx = sub_panel->item_count - 1;
         }
-        EgCombat_PlayVoiceLine(g_egcombat_menu_voice_handle, 0, 0x3C, 0, 0x40, 0x7F);
+        EgWorld_PlaySoundEffect(g_egcombat_menu_voice_handle, 0, 0x3C, 0, 0x40, 0x7F);
         return;
     }
 
@@ -93,7 +93,7 @@ void EgCombat_HandleDialogInput(EgCombatDialogController *ctrl) {
         if (sub_panel->cursor_idx > sub_panel->item_count - 1) {
             sub_panel->cursor_idx = 0;
         }
-        EgCombat_PlayVoiceLine(g_egcombat_menu_voice_handle, 0, 0x3C, 0, 0x40, 0x7F);
+        EgWorld_PlaySoundEffect(g_egcombat_menu_voice_handle, 0, 0x3C, 0, 0x40, 0x7F);
     }
 }
 
@@ -176,16 +176,16 @@ void EgCombat_UpdateAndDrawTextBox(EgCombatTextBoxState *box, s32 draw_mode) {
         }
 
         if (draw_mode == 1) {
-            EgCombat_DrawTextBoxFrameA(draw_x, draw_y, box->cur_width + 8, box->cur_height, 0x1E834);
+            EgCore_DrawWindowBorderBox(draw_x, draw_y, box->cur_width + 8, box->cur_height, 0x1E834);
         } else {
-            EgCombat_DrawTextBoxFrameB(draw_x, draw_y, box->cur_width + 8, box->cur_height, 0x1E834);
+            EgCore_DrawWindowTintFrame(draw_x, draw_y, box->cur_width + 8, box->cur_height, 0x1E834);
         }
     }
 
     if (box->state == 2) {
         text_x = 0x14A - (box->target_width / 2);
         text_y = 0xEA - ((s32)box->target_height / 2);
-        EgCombat_DrawTextBoxString(box->text, text_x, text_y, 0x7F, 0x1E848, box->text_alpha, 0);
+        EgCore_DrawFormattedText(box->text, text_x, text_y, 0x7F, 0x1E848, box->text_alpha, 0);
     }
 }
 
@@ -201,20 +201,20 @@ void EgCombat_FlushPendingVoiceSlots(void) {
 
         switch (i) {
             case 0:
-                EgCombat_TriggerVoiceSlot(&g_egcombat_menu_voice_table[3], slot_val, 0x69010);
-                EgCombat_CommitVoiceQueue(1);
+                EgWorld_ReloadSoundHandleBank(&g_egcombat_menu_voice_table[3], slot_val, 0x69010);
+                EgWorld_PollAndReleaseActiveVoice(1);
                 break;
             case 3:
-                EgCombat_TriggerVoiceSlot(&g_egcombat_menu_voice_table[4], slot_val, 0x78010);
-                EgCombat_CommitVoiceQueue(1);
+                EgWorld_ReloadSoundHandleBank(&g_egcombat_menu_voice_table[4], slot_val, 0x78010);
+                EgWorld_PollAndReleaseActiveVoice(1);
                 break;
             case 7:
-                EgCombat_TriggerVoiceSlot(&g_egcombat_menu_voice_table[6], slot_val, 0x7D010);
-                EgCombat_CommitVoiceQueue(1);
+                EgWorld_ReloadSoundHandleBank(&g_egcombat_menu_voice_table[6], slot_val, 0x7D010);
+                EgWorld_PollAndReleaseActiveVoice(1);
                 break;
             case 9:
-                EgCombat_TriggerVoiceSlot(&g_egcombat_menu_voice_handle, slot_val, 0x5010);
-                EgCombat_CommitVoiceQueue(1);
+                EgWorld_ReloadSoundHandleBank(&g_egcombat_menu_voice_handle, slot_val, 0x5010);
+                EgWorld_PollAndReleaseActiveVoice(1);
                 break;
             default:
                 break;
@@ -230,8 +230,8 @@ void EgCombat_InitRenderMemoryPools(s32 pool_mode) {
     s32 i;
     s32 j;
 
-    g_egcombat_vram_cursor_primary = EgCombat_AlignBufferCursor(g_egcombat_vram_cursor_primary, 0x80);
-    g_egcombat_vram_cursor_secondary = EgCombat_AlignBufferCursor(g_egcombat_vram_cursor_secondary, 0x80);
+    g_egcombat_vram_cursor_primary = Memory_AlignUp(g_egcombat_vram_cursor_primary, 0x80);
+    g_egcombat_vram_cursor_secondary = Memory_AlignUp(g_egcombat_vram_cursor_secondary, 0x80);
 
     if (pool_mode == 0) {
         for (i = 0; i < 10; i += 1) {
@@ -374,7 +374,7 @@ void EgCombat_InitWindowPanelNodes(EgCombatWindowPanelCtrl *ctrl) {
         return;
     }
 
-    ctrl->main_node = EgCombat_AllocWindowFrameNode(
+    ctrl->main_node = EgMenu_CreateSlideTask(
         &g_egcombat_window_style_main,
         g_egcombat_window_style_main.uv_data,
         metrics->pos_x + 8,
@@ -386,7 +386,7 @@ void EgCombat_InitWindowPanelNodes(EgCombatWindowPanelCtrl *ctrl) {
         0x808080,
         metrics->priority + 1);
 
-    ctrl->top_node = EgCombat_AllocWindowCornerNode(
+    ctrl->top_node = EgMenu_CreateSpriteNode(
         &g_egcombat_window_style_top,
         g_egcombat_window_style_top.uv_data,
         (metrics->pos_x + metrics->width - 0x18) << 4,
@@ -395,7 +395,7 @@ void EgCombat_InitWindowPanelNodes(EgCombatWindowPanelCtrl *ctrl) {
         0x808080,
         metrics->priority + 1);
 
-    ctrl->mid_node = EgCombat_AllocWindowCornerNode(
+    ctrl->mid_node = EgMenu_CreateSpriteNode(
         &g_egcombat_window_style_mid,
         g_egcombat_window_style_mid.uv_data,
         (metrics->pos_x + metrics->width - 0x18) << 4,
@@ -413,7 +413,7 @@ void EgCombat_InitWindowPanelNodes(EgCombatWindowPanelCtrl *ctrl) {
     }
 
     ctrl->initialized = 1;
-    ctrl->callback = EgCombat_UpdateWindowPanel;
+    ctrl->callback = EgCombat_UpdateRenderTargetList;
 }
 
 void EgCombat_StepActorActionTimeline(EgCombatActionActor *actor, s32 anim_id, s32 target_frame, EgCombatAnimTimeline *timeline) {
@@ -465,8 +465,8 @@ void EgCombat_StepActorActionTimeline(EgCombatActionActor *actor, s32 anim_id, s
         EgCombatAnimFxCmd *fx_cmd = cmd_ptr;
 
         fx_count -= 1;
-        EgCombat_SampleActorBoneVec(actor, actor->mesh_ctx, fx_cmd->bone_id, &vec_a, &vec_b);
-        EgCombat_SpawnActionEffect(
+        EgCore_EvalEntityPartTransformA(actor, actor->mesh_ctx, fx_cmd->bone_id, &vec_a, &vec_b);
+        EgActor_AllocDrawPacket(
             actor,
             fx_cmd->fx_type,
             fx_cmd->param_a,
@@ -484,7 +484,7 @@ void EgCombat_StepActorActionTimeline(EgCombatActionActor *actor, s32 anim_id, s
         EgCombatAnimHitCmd *hit_cmd = cmd_ptr;
 
         hit_count -= 1;
-        EgCombat_RegisterActionHitbox(
+        EgRender_DispatchEffectSlot(
             hit_cmd->arg_a,
             hit_cmd->arg_b,
             hit_cmd->arg_c,
@@ -505,7 +505,7 @@ void EgCombat_StepActorActionTimeline(EgCombatActionActor *actor, s32 anim_id, s
         } else {
             voice_handle = g_egcombat_menu_voice_table[snd_cmd->bank_raw & 0x0F];
         }
-        EgCombat_PlayBankSfx(voice_handle, snd_cmd->sfx_id, snd_cmd->param);
+        RangeRule_CheckValue(voice_handle, snd_cmd->sfx_id, snd_cmd->param);
         cur_bytes += 4;
     }
 
@@ -561,8 +561,8 @@ void EgCombat_StepPlayerActionTimeline(EgCombatActionActor *actor, s32 anim_id, 
         EgCombatAnimFxCmd *fx_cmd = cmd_ptr;
 
         fx_count -= 1;
-        EgCombat_SampleActorBoneVec(actor, actor->mesh_ctx, fx_cmd->bone_id, &vec_a, &vec_b);
-        EgCombat_SpawnActionEffect(
+        EgCore_EvalEntityPartTransformA(actor, actor->mesh_ctx, fx_cmd->bone_id, &vec_a, &vec_b);
+        EgActor_AllocDrawPacket(
             actor,
             fx_cmd->fx_type,
             fx_cmd->param_a,
@@ -580,7 +580,7 @@ void EgCombat_StepPlayerActionTimeline(EgCombatActionActor *actor, s32 anim_id, 
         EgCombatAnimHitCmd *hit_cmd = cmd_ptr;
 
         hit_count -= 1;
-        EgCombat_RegisterActionHitbox(
+        EgRender_DispatchEffectSlot(
             hit_cmd->arg_a,
             hit_cmd->arg_b,
             hit_cmd->arg_c,
@@ -604,10 +604,10 @@ void EgCombat_StepPlayerActionTimeline(EgCombatActionActor *actor, s32 anim_id, 
             voice_handle = g_egcombat_menu_voice_table[snd_cmd->bank_raw & 0x0F];
         }
 
-        voice_result = EgCombat_PlayBankSfx(voice_handle, snd_cmd->sfx_id, snd_cmd->param);
+        voice_result = RangeRule_CheckValue(voice_handle, snd_cmd->sfx_id, snd_cmd->param);
         if (actor->voice_active == 0 || voice_result == 0) {
             if (g_egcombat_voice_3d_disabled == 0) {
-                active_id = EgCombat_PlayVoice3D(
+                active_id = EgWorld_PlaySoundEffectAtTarget(
                     actor,
                     voice_handle,
                     snd_cmd->sfx_id,

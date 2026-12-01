@@ -300,7 +300,7 @@ s32 EgField_UpdateAnimAndModel(EgCoreModelUnit *actor, s32 anim_id) {
                     if (cur_bone == root_bone && anim_work->root_motion != NULL) {
                         eg_field_w8_write_quad_to_vec4(&cur_bone->pos, &g_egcore_default_quad);
                     }
-                    step_ret = func_001AFCA8(
+                    step_ret = EgWorld_ClampedLerpStepVec3Towards(
                         &track_node->pos,
                         &cur_bone->pos,
                         0.5f,
@@ -421,7 +421,7 @@ void EgField_FindTargetEntity(s32 mode) {
         }
 
         angle = atan2f(delta.x, delta.z);
-        angle_diff = func_001B03C0(angle, g_egfield_spawn_pos.yaw);
+        angle_diff = EgUtil_AngleAbsDiff(angle, g_egfield_spawn_pos.yaw);
 
         if (angle_diff < best_abs_diff) {
             best_abs_diff = angle_diff;
@@ -541,7 +541,7 @@ void EgField_UpdateCameraRig(void) {
             if (EgWorld_LerpStepFloatTowards(&g_egfield_stage_work_b.rot_step_cur, g_egfield_stage_work_b.rot_ratio, g_egfield_stage_work_b.rot_step, rot_min) != -1) {
                 next_flag = 0U;
             }
-            if (func_001AFCA8(&g_egfield_stage_work_b.pos, &g_egfield_w8_cam_pos, g_egfield_stage_work_b.pos_step, pos_min, g_egfield_stage_work_b.pos_step_cur) != -1) {
+            if (EgWorld_ClampedLerpStepVec3Towards(&g_egfield_stage_work_b.pos, &g_egfield_w8_cam_pos, g_egfield_stage_work_b.pos_step, pos_min, g_egfield_stage_work_b.pos_step_cur) != -1) {
                 next_flag = 0U;
             }
             if (EgUtil_StepAngleVec3Smooth(eg_field_w8_vec4_to_util3(&g_egfield_stage_work_b.angles), eg_field_w8_vec4_to_util3(&g_egmenu_fx_zero_vec), g_egfield_stage_work_b.rot_step, rot_min, g_egfield_stage_work_b.rot_step_cur) != -1) {
@@ -580,7 +580,7 @@ void EgField_UpdateCameraRig(void) {
             if (EgWorld_LerpStepFloatTowards(&g_egfield_stage_work_b.rot_step_cur, g_egfield_stage_work_b.rot_ratio, g_egfield_stage_work_b.rot_step, rot_min) != -1) {
                 next_flag = 0U;
             }
-            if (func_001AFCA8(&cam_target_pos, &g_egfield_w8_cam_pos, g_egfield_stage_work_b.pos_step, pos_min, g_egfield_stage_work_b.pos_step_cur) != -1) {
+            if (EgWorld_ClampedLerpStepVec3Towards(&cam_target_pos, &g_egfield_w8_cam_pos, g_egfield_stage_work_b.pos_step, pos_min, g_egfield_stage_work_b.pos_step_cur) != -1) {
                 next_flag = 0U;
             }
             if (EgUtil_StepAngleVec3Smooth(eg_field_w8_vec4_to_util3(&g_egfield_stage_work_b.angles), eg_field_w8_vec4_to_util3(&g_egmenu_fx_zero_vec), g_egfield_stage_work_b.rot_step, rot_min, g_egfield_stage_work_b.rot_step_cur) != -1) {
@@ -596,7 +596,7 @@ void EgField_UpdateCameraRig(void) {
 
         EgWorld_LerpStepFloatTowards(&g_egfield_stage_work_b.pos_step_cur, g_egfield_stage_work_b.pos_ratio, g_egfield_stage_work_b.pos_step, follow_pos_step);
         cam_target_pos = eg_field_w8_vec_add_xyz(g_egfield_w8_cam_pos, g_egfield_stage_work_b.follow_offset);
-        func_001AFCA8(&cam_target_pos, &g_egfield_w8_cam_pos, g_egfield_stage_work_b.pos_step, follow_pos_step, g_egfield_stage_work_b.pos_step_cur);
+        EgWorld_ClampedLerpStepVec3Towards(&cam_target_pos, &g_egfield_w8_cam_pos, g_egfield_stage_work_b.pos_step, follow_pos_step, g_egfield_stage_work_b.pos_step_cur);
 
         delta = eg_field_w8_vec_sub_xyz(*g_egfield_stage_work_b.target, g_egfield_w8_cam_pos);
         sq = eg_field_w8_vec_mul_xyz(delta, delta);

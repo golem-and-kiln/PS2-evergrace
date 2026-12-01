@@ -52,7 +52,7 @@ static void egcore_upload_glyph_scratch(EgCoreGlyphScratch *scratch) {
     egcore_mmio_write32(EGCORE_SPR_BASE + 0x98u, 0xEu);
     egcore_mmio_write32(EGCORE_SPR_BASE + 0xA0u, 0xFFFFFFFFu);
     egcore_mmio_write32(EGCORE_SPR_BASE + 0xA8u, 0x3Fu);
-    egcore_mmio_write32(EGCORE_SPR_BASE + 0x74u, egcore_ptr_to_u32(scratch));
+    egcore_mmio_write32(EGCORE_SPR_BASE + 0x74u, (u32)(uintptr_t)scratch);
     egcore_mmio_write32(EGCORE_SPR_BASE + 0x78u, 0u);
     egcore_mmio_write32(EGCORE_SPR_BASE + 0x7Cu, 0u);
     egcore_mmio_write32(EGCORE_SPR_BASE + 0x84u, 0u);
@@ -192,16 +192,16 @@ void EgCore_DrawFormattedText(const u8 *text, s32 x, s32 y, s32 z, s32 flags, s3
             while (*text != 0x29u) {
                 u8 tag = *text++;
                 if (tag == 0x74u) {
-                    func_0011B030(&g_egcore_w9_tex0_2e90, &g_egcore_w9_glyph_box_2f78, cur_x + 1, row_y, z, 0x80, flags);
+                    EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2e90, &g_egcore_w9_glyph_box_2f78, cur_x + 1, row_y, z, 0x80, flags);
                     param_accum += 0x12;
                 } else if (tag == 0x73u) {
-                    func_0011B030(&g_egcore_w9_tex0_2e90, &g_egcore_w9_glyph_box_2f8c, cur_x + 1, row_y, z, 0x80, flags);
+                    EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2e90, &g_egcore_w9_glyph_box_2f8c, cur_x + 1, row_y, z, 0x80, flags);
                     param_accum += 0x12;
                 } else if (tag == 0x63u) {
-                    func_0011B030(&g_egcore_w9_tex0_2e90, &g_egcore_w9_glyph_box_2fa0, cur_x + 1, row_y, z, 0x80, flags);
+                    EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2e90, &g_egcore_w9_glyph_box_2fa0, cur_x + 1, row_y, z, 0x80, flags);
                     param_accum += 0x12;
                 } else if (tag == 0x66u) {
-                    func_0011B030(&g_egcore_w9_tex0_2e90, &g_egcore_w9_glyph_box_2fb4, cur_x + 1, row_y, z, 0x80, flags);
+                    EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2e90, &g_egcore_w9_glyph_box_2fb4, cur_x + 1, row_y, z, 0x80, flags);
                     param_accum += 0x12;
                 } else if (tag == 0x64u) {
                     color_base = egcore_eval_pulse_bright(pulse_enable);
@@ -231,14 +231,14 @@ void EgCore_DrawFormattedText(const u8 *text, s32 x, s32 y, s32 z, s32 flags, s3
             if (icon != NULL) {
                 if (icon->group == 0u) {
                     cur_x += 9;
-                    func_0011B030(&g_egcore_w9_tex0_2ea0, icon->box, cur_x + 1, row_y, z, icon->rgb, flags);
+                    EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2ea0, icon->box, cur_x + 1, row_y, z, icon->rgb, flags);
                     cur_x += 12;
                 } else if (icon->group == 1u) {
                     cur_x += 9;
-                    func_0011B030(&g_egcore_w9_tex0_2e98, icon->box, cur_x + 3, cur_y + 4, z, icon->rgb, flags);
+                    EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2e98, icon->box, cur_x + 3, cur_y + 4, z, icon->rgb, flags);
                     cur_x += 18;
                 } else {
-                    func_0011B030(&g_egcore_w9_tex0_2ea8, icon->box, cur_x + 3, cur_y + 4, z, icon->rgb, flags);
+                    EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2ea8, icon->box, cur_x + 3, cur_y + 4, z, icon->rgb, flags);
                     cur_x += 18;
                     EgCore_FlushGifPacket(0x1C);
                     g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
@@ -252,8 +252,8 @@ void EgCore_DrawFormattedText(const u8 *text, s32 x, s32 y, s32 z, s32 flags, s3
         EgAnim_InitGridSpritesA(glyph_id, &glyph_scratch);
         SCE__internal_sub_001BECB8(&glyph_scratch, &glyph_id);
         egcore_upload_glyph_scratch(&glyph_scratch);
-        func_0011B030(&g_egcore_w9_tex0_2e80, &g_egcore_w9_glyph_box_2eb0, cur_x + 2, cur_y + 3, z, 0x20, flags - 1);
-        func_0011B030(&g_egcore_w9_tex0_2e80, &g_egcore_w9_glyph_box_2eb0, cur_x + 1, cur_y + 2, z, color_base, flags);
+        EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2e80, &g_egcore_w9_glyph_box_2eb0, cur_x + 2, cur_y + 3, z, 0x20, flags - 1);
+        EgCore_EmitDmaTexSprite(&g_egcore_w9_tex0_2e80, &g_egcore_w9_glyph_box_2eb0, cur_x + 1, cur_y + 2, z, color_base, flags);
         cur_x += 9;
         EgCore_FlushGifPacket(0x1C);
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];

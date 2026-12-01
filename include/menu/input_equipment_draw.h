@@ -227,26 +227,26 @@ extern void *g_egmenu_w6_equip_bg_tex;
 
 extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 slot, s32 volume, s32 pan, s32 pitch, s32 flags);
 extern s32 PackedLookup_FindFirstActive(s32 slot_group, s32 slot_number);
-extern s32 func_0014DDA8(s32 side_flag, s32 limit, s32 current_index, s32 direction);
-extern s32 func_0014EEE8(s32 slot_group, s32 target_value, s32 mode);
-extern void func_00162830(u8 *slot, s32 x, s32 y, s32 flags, const char *text);
-extern void func_00163620(void);
+extern s32 EgScript_StepActiveSlotItemId(s32 side_flag, s32 limit, s32 current_index, s32 direction);
+extern s32 EgScript_GetOrSetSlotBrokenFlag(s32 slot_group, s32 target_value, s32 mode);
+extern void EgCombat_InitTextBox(u8 *slot, s32 x, s32 y, s32 flags, const char *text);
+extern void EgMenu_ResetPlayerRigEffects(void);
 extern s32 FadeSlot_Allocate(u32 channel_id, u32 fade_mode, u32 duration);
-extern void func_00194458(void);
+extern void EgAnim_RecalcPartyEquipStats(void);
 extern void EgScript_InitOverlayState(s32 show_alpha);
 extern const char *StringTable_GetEntry(s32 category, s32 string_index);
 extern f32 sinf(f32 angle);
 extern void EgField_UpdateSkyMatrices(void);
 extern void EgBoot_UploadGsTexture(void *src, s32 tbp, s32 dsax, s32 dsay, s32 width, s32 height, s32 psm);
 extern void GifDma_SendDefaultChain(void);
-extern void func_00106778(EgMenuW6EntityNode *node, s32 mode, void (*callback)(void));
-extern void func_00109210(void);
-extern void func_0010BC38(void);
-extern void func_0010BEC8(void);
+extern void EgBoot_DispatchNodeRender(EgMenuW6EntityNode *node, s32 mode, void (*callback)(void));
+extern void EgBoot_UpdateNodeTransformPiZXY(void);
+extern void EgBoot_SubmitMeshGifTextured(void);
+extern void EgBoot_SubmitMeshGifAlpha(void);
 extern s32 EgBoot_SyncAndSwapDisplayBuffers(s32 frame_cycles);
 extern void EgBoot_UpdateViewScreenMatrices(s32 use_shake_offset);
 extern u32 EgAnim_LookupMappingId(const u16 *target_key, s32 slot_index);
-extern void func_00103368(s32 param_a, s32 param_b, s32 param_c);
+extern void EgBoot_DrawCenterFadeOverlay(s32 param_a, s32 param_b, s32 param_c);
 extern EgMenuW6SpriteQword *EgBoot_AppendSpriteGifQuad(
     EgMenuW6SpriteQword *out_pkt,
     const EgMenuW6SpriteQword *uv_pair,

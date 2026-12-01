@@ -3,7 +3,7 @@
 static void eganim_w10_draw_particles(void) {
     s32 idx;
 
-    func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
     for (idx = 255; idx >= 0; idx--) {
@@ -14,7 +14,7 @@ static void eganim_w10_draw_particles(void) {
             latch->slot_2.rot.y = latch->rot_y_17f0[idx];
             latch->slot_2.rot.z = 0.0f;
             latch->slot_2.rot.w = 1.0f;
-            func_00106778(&latch->slot_2, 0, func_00109210);
+            EgBoot_DispatchNodeRender(&latch->slot_2, 0, EgBoot_UpdateNodeTransformPiZXY);
         }
     }
 }
@@ -32,7 +32,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
     uv_table[10].u1 = (f32)latch->byte_1c1b * 0.0078125f;
 
     if (latch->byte_1c0e < 5U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &tex0_table[14],
             &uv_table[10],
             0x1A9,
@@ -53,7 +53,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
                 latch->s16_1c4c = (s16)(latch->s16_1c4c + 1);
             }
         }
-        func_0011B030(&tex0_table[12], &uv_table[18], (s32)latch->s16_1c4c, 0xF7, latch->alpha_1c11, 0x30U, 3);
+        EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[18], (s32)latch->s16_1c4c, 0xF7, latch->alpha_1c11, 0x30U, 3);
     }
 
     latch = g_eganim_input_latch;
@@ -68,7 +68,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
             }
         }
         if (latch->byte_1c08 != 0U) {
-            func_0011B030(&tex0_table[12], &uv_table[19], (s32)latch->s16_1c4e, 0x117, latch->alpha_1c11, 0x30U, 3);
+            EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[19], (s32)latch->s16_1c4e, 0x117, latch->alpha_1c11, 0x30U, 3);
         }
     }
 
@@ -83,7 +83,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
                 latch->s16_1c50 = (s16)(latch->s16_1c50 + 1);
             }
         }
-        func_0011B030(&tex0_table[12], &uv_table[20], (s32)latch->s16_1c50, 0x137, latch->alpha_1c11, 0x30U, 3);
+        EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[20], (s32)latch->s16_1c50, 0x137, latch->alpha_1c11, 0x30U, 3);
     }
 
     latch = g_eganim_input_latch;
@@ -98,7 +98,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
             }
         }
         if (latch->byte_1c08 >= 2U) {
-            func_0011B030(&tex0_table[12], &uv_table[25], (s32)latch->s16_1c52, 0x157, latch->alpha_1c11, 0x30U, 3);
+            EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[25], (s32)latch->s16_1c52, 0x157, latch->alpha_1c11, 0x30U, 3);
         }
     }
 
@@ -114,13 +114,13 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
             }
         }
         if (latch->byte_1c08 >= 2U) {
-            func_0011B030(&tex0_table[12], &uv_table[26], (s32)latch->s16_1c54, 0x177, latch->alpha_1c11, 0x30U, 3);
+            EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[26], (s32)latch->s16_1c54, 0x177, latch->alpha_1c11, 0x30U, 3);
         }
     }
 
     latch = g_eganim_input_latch;
     color_mode = (latch->byte_1c0e == 0U) ? 0x00A08040U : 0x80U;
-    func_0011B330(
+    EgCore_EmitDmaShadedTexAlphaQuad(
         &tex0_table[12],
         &uv_table[18],
         (s32)latch->s16_1c24,
@@ -141,7 +141,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
     latch = g_eganim_input_latch;
     if (latch->byte_1c08 != 0U) {
         color_mode = (latch->byte_1c0e == 1U) ? 0x00A08040U : 0x80U;
-        func_0011B330(
+        EgCore_EmitDmaShadedTexAlphaQuad(
             &tex0_table[12],
             &uv_table[19],
             (s32)latch->s16_1c2c,
@@ -162,7 +162,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
     }
 
     color_mode = (latch->byte_1c0e == 2U) ? 0x00A08040U : 0x80U;
-    func_0011B330(
+    EgCore_EmitDmaShadedTexAlphaQuad(
         &tex0_table[12],
         &uv_table[20],
         (s32)latch->s16_1c34,
@@ -183,7 +183,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
     latch = g_eganim_input_latch;
     if (latch->byte_1c08 >= 2U) {
         color_mode = (latch->byte_1c0e == 3U) ? 0x00A08040U : 0x80U;
-        func_0011B330(
+        EgCore_EmitDmaShadedTexAlphaQuad(
             &tex0_table[12],
             &uv_table[25],
             (s32)latch->s16_1c3c,
@@ -203,7 +203,7 @@ static void eganim_w10_draw_main_slots(const u64 *tex0_table, EgAnimW10SpriteUvD
 
         latch = g_eganim_input_latch;
         color_mode = (latch->byte_1c0e == 4U) ? 0x00A08040U : 0x80U;
-        func_0011B330(
+        EgCore_EmitDmaShadedTexAlphaQuad(
             &tex0_table[12],
             &uv_table[26],
             (s32)latch->s16_1c44,
@@ -232,7 +232,7 @@ static void eganim_w10_draw_extra_slots(const u64 *tex0_table, const EgAnimW10Sp
 
     latch = g_eganim_input_latch;
     if (latch->byte_1c0e >= 5U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &tex0_table[14],
             &uv_table[10],
             0x2A,
@@ -254,11 +254,11 @@ static void eganim_w10_draw_extra_slots(const u64 *tex0_table, const EgAnimW10Sp
                     latch->s16_1c70 = (s16)(latch->s16_1c70 + 1);
                 }
             }
-            func_0011B030(&tex0_table[12], &uv_table[29], (s32)latch->s16_1c70, 0x157, latch->alpha_1c11, 0x30U, 3);
+            EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[29], (s32)latch->s16_1c70, 0x157, latch->alpha_1c11, 0x30U, 3);
         }
 
         color_mode = (latch->byte_1c0e == 5U) ? 0x00A08040U : 0x80U;
-        func_0011B330(
+        EgCore_EmitDmaShadedTexAlphaQuad(
             &tex0_table[12],
             &uv_table[29],
             (s32)latch->s16_1c60,
@@ -291,11 +291,11 @@ static void eganim_w10_draw_extra_slots(const u64 *tex0_table, const EgAnimW10Sp
                     latch->s16_1c72 = (s16)(latch->s16_1c72 + 1);
                 }
             }
-            func_0011B030(&tex0_table[12], &uv_table[30], (s32)latch->s16_1c72, 0x177, latch->alpha_1c11, 0x30U, 3);
+            EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[30], (s32)latch->s16_1c72, 0x177, latch->alpha_1c11, 0x30U, 3);
         }
 
         color_mode = (is_slot6 != 0U) ? 0x00A08040U : 0x80U;
-        func_0011B330(
+        EgCore_EmitDmaShadedTexAlphaQuad(
             &tex0_table[12],
             &uv_table[30],
             (s32)latch->s16_1c68,
@@ -322,7 +322,7 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
     s32 i;
 
     if (latch->byte_1c16 != 0U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &tex0_table[6],
             &uv_table[3],
             0x5A - (s32)latch->s16_1c22,
@@ -336,7 +336,7 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
     if (latch->byte_1c12 != 0U) {
         uv_table[9].w = 0x124U;
         uv_table[9].h = 0x1A2U;
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &tex0_table[13],
             &uv_table[9],
             0xAD - (s32)latch->s16_1c22,
@@ -349,9 +349,9 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
 
     if ((latch->mode_1c0d == 8U) && (latch->byte_1c1c != 0U)) {
         EgCore_FlushGifPacket(0x1C);
-        func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
-        func_00106778(&g_eganim_input_latch->slot_0, 0, func_00109210);
-        func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+        EgBoot_DispatchNodeRender(&g_eganim_input_latch->slot_0, 0, EgBoot_UpdateNodeTransformPiZXY);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
         EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
         eganim_w10_reset_gif_cursor();
         latch = g_eganim_input_latch;
@@ -361,23 +361,23 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
         u32 alpha_a = (u32)(((s32)latch->byte_1c12 * (0x80 - (s32)latch->byte_1c18)) >> 7);
         u32 alpha_b;
 
-        func_0011B030(&tex0_table[0], &uv_table[0], 0x9C - (s32)latch->s16_1c22, 0, alpha_a, 0x80U, 0x1775);
+        EgCore_EmitDmaTexSprite(&tex0_table[0], &uv_table[0], 0x9C - (s32)latch->s16_1c22, 0, alpha_a, 0x80U, 0x1775);
         latch = g_eganim_input_latch;
         alpha_a = (u32)(((s32)latch->byte_1c12 * (0x80 - (s32)latch->byte_1c18)) >> 7);
-        func_0011B030(&tex0_table[1], &uv_table[1], 0x178 - (s32)latch->s16_1c22, 1, alpha_a, 0x80U, 0x1775);
+        EgCore_EmitDmaTexSprite(&tex0_table[1], &uv_table[1], 0x178 - (s32)latch->s16_1c22, 1, alpha_a, 0x80U, 0x1775);
         latch = g_eganim_input_latch;
         alpha_a = (u32)(((s32)latch->byte_1c12 * (0x80 - (s32)latch->byte_1c18)) >> 7);
-        func_0011B030(&tex0_table[2], &uv_table[2], 0x178 - (s32)latch->s16_1c22, 0xDF, alpha_a, 0x80U, 0x1775);
+        EgCore_EmitDmaTexSprite(&tex0_table[2], &uv_table[2], 0x178 - (s32)latch->s16_1c22, 0xDF, alpha_a, 0x80U, 0x1775);
 
         latch = g_eganim_input_latch;
         alpha_b = ((u32)latch->byte_1c12 * (u32)latch->byte_1c18) >> 7;
-        func_0011B030(&tex0_table[3], &uv_table[0], 0x9C - (s32)latch->s16_1c22, 0, alpha_b, 0x80U, 0x1775);
+        EgCore_EmitDmaTexSprite(&tex0_table[3], &uv_table[0], 0x9C - (s32)latch->s16_1c22, 0, alpha_b, 0x80U, 0x1775);
         latch = g_eganim_input_latch;
         alpha_b = ((u32)latch->byte_1c12 * (u32)latch->byte_1c18) >> 7;
-        func_0011B030(&tex0_table[4], &uv_table[1], 0x178 - (s32)latch->s16_1c22, 1, alpha_b, 0x80U, 0x1775);
+        EgCore_EmitDmaTexSprite(&tex0_table[4], &uv_table[1], 0x178 - (s32)latch->s16_1c22, 1, alpha_b, 0x80U, 0x1775);
         latch = g_eganim_input_latch;
         alpha_b = ((u32)latch->byte_1c12 * (u32)latch->byte_1c18) >> 7;
-        func_0011B030(&tex0_table[5], &uv_table[2], 0x178 - (s32)latch->s16_1c22, 0xDF, alpha_b, 0x80U, 0x1775);
+        EgCore_EmitDmaTexSprite(&tex0_table[5], &uv_table[2], 0x178 - (s32)latch->s16_1c22, 0xDF, alpha_b, 0x80U, 0x1775);
         latch = g_eganim_input_latch;
     }
 
@@ -390,7 +390,7 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
                 }
                 uv_table[14].w = (u16)((val >> 1) + (u32)(0xE0 - (i * 8)));
                 uv_table[14].h = (u16)((val >> 1) + (u32)(0x1C0 - (i * 8)));
-                func_0011B030(
+                EgCore_EmitDmaTexSprite(
                     &tex0_table[17],
                     &uv_table[14],
                     (0xCA + (i * 4)) - (s32)(val >> 2),
@@ -401,18 +401,18 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
                 latch = g_eganim_input_latch;
             }
         }
-        func_0011B030(&tex0_table[16], &uv_table[13], 0x7D, 0x90, latch->byte_1c13, 0x80U, 0x1776);
+        EgCore_EmitDmaTexSprite(&tex0_table[16], &uv_table[13], 0x7D, 0x90, latch->byte_1c13, 0x80U, 0x1776);
         latch = g_eganim_input_latch;
     }
 
     if (latch->byte_1c15 != 0U) {
-        func_0011B030(&tex0_table[12], &uv_table[21], 0xAF, 0x154, latch->byte_1c14, 0x80U, 0x1776);
+        EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[21], 0xAF, 0x154, latch->byte_1c14, 0x80U, 0x1776);
         latch = g_eganim_input_latch;
-        func_0011B030(&tex0_table[12], &uv_table[24], 0x159, 0x154, latch->byte_1c14, 0x80U, 0x1776);
+        EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[24], 0x159, 0x154, latch->byte_1c14, 0x80U, 0x1776);
         latch = g_eganim_input_latch;
-        func_0011B030(&tex0_table[12], &uv_table[31], 0xE4, 0x176, latch->byte_1c15, 0x80U, 0x1776);
+        EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[31], 0xE4, 0x176, latch->byte_1c15, 0x80U, 0x1776);
         latch = g_eganim_input_latch;
-        func_0011B030(&tex0_table[12], &uv_table[17], 0xC6, 0x18E, latch->byte_1c15, 0x80U, 0x1776);
+        EgCore_EmitDmaTexSprite(&tex0_table[12], &uv_table[17], 0xC6, 0x18E, latch->byte_1c15, 0x80U, 0x1776);
         latch = g_eganim_input_latch;
     }
 
@@ -422,10 +422,10 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
         u32 alpha_mid;
         s32 x_pos;
 
-        func_0011B030(&tex0_table[18], &uv_table[15], 0x88, -0x40, alpha_l, 0x80U, 0x1776);
+        EgCore_EmitDmaTexSprite(&tex0_table[18], &uv_table[15], 0x88, -0x40, alpha_l, 0x80U, 0x1776);
         latch = g_eganim_input_latch;
         alpha_r = (u32)(((0xBC - (s32)latch->byte_1c17) * (s32)latch->byte_1c19) >> 7);
-        func_0011B030(&tex0_table[19], &uv_table[16], -3, 0, alpha_r, 0x80U, 0x1776);
+        EgCore_EmitDmaTexSprite(&tex0_table[19], &uv_table[16], -3, 0, alpha_r, 0x80U, 0x1776);
 
         latch = g_eganim_input_latch;
         uv_table[10].w = (u16)(latch->byte_1c1b << 1);
@@ -433,14 +433,14 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
         uv_table[10].u1 = (f32)latch->byte_1c1b * 0.0078125f;
         x_pos = (latch->byte_1c0e == 0U) ? 0x177 : 0x2A;
         alpha_mid = (u32)(((s32)latch->byte_1c19 * 127) >> 7);
-        func_0011B030(&tex0_table[14], &uv_table[10], x_pos, 0x15A, alpha_mid, 0x80U, 0x1777);
+        EgCore_EmitDmaTexSprite(&tex0_table[14], &uv_table[10], x_pos, 0x15A, alpha_mid, 0x80U, 0x1777);
 
         latch = g_eganim_input_latch;
         alpha_l = ((u32)latch->byte_1c17 * (u32)latch->byte_1c19) >> 7;
-        func_0011B030(&tex0_table[15], &uv_table[11], 0x170, 0x15A, alpha_l, 0x80U, 0x1778);
+        EgCore_EmitDmaTexSprite(&tex0_table[15], &uv_table[11], 0x170, 0x15A, alpha_l, 0x80U, 0x1778);
         latch = g_eganim_input_latch;
         alpha_r = (u32)(((0xBC - (s32)latch->byte_1c17) * (s32)latch->byte_1c19) >> 7);
-        func_0011B030(&tex0_table[15], &uv_table[12], 0x1C, 0x15A, alpha_r, 0x80U, 0x1778);
+        EgCore_EmitDmaTexSprite(&tex0_table[15], &uv_table[12], 0x1C, 0x15A, alpha_r, 0x80U, 0x1778);
         latch = g_eganim_input_latch;
     }
 
@@ -450,10 +450,10 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
 
         if (latch->byte_1c0e == 0U) {
             u32 alpha_l = ((u32)latch->byte_1c17 * (u32)latch->byte_1c19) >> 7;
-            func_0011B030(&tex0_table[18], &uv_table[15], 0x88, -0x40, alpha_l, 0x80U, 0x1776);
+            EgCore_EmitDmaTexSprite(&tex0_table[18], &uv_table[15], 0x88, -0x40, alpha_l, 0x80U, 0x1776);
         } else {
             u32 alpha_r = (u32)(((0xBC - (s32)latch->byte_1c17) * (s32)latch->byte_1c19) >> 7);
-            func_0011B030(&tex0_table[19], &uv_table[16], -3, 0, alpha_r, 0x80U, 0x1776);
+            EgCore_EmitDmaTexSprite(&tex0_table[19], &uv_table[16], -3, 0, alpha_r, 0x80U, 0x1776);
         }
 
         latch = g_eganim_input_latch;
@@ -462,15 +462,15 @@ static void eganim_w10_draw_overlay_layers(const u64 *tex0_table, EgAnimW10Sprit
         uv_table[10].u1 = (f32)latch->byte_1c1b * 0.0078125f;
         x_pos = (latch->byte_1c0e == 0U) ? 0x177 : 0x2A;
         alpha_mid = (u32)(((s32)latch->byte_1c19 * 127) >> 7);
-        func_0011B030(&tex0_table[14], &uv_table[10], x_pos, 0x15A, alpha_mid, 0x80U, 0x1777);
+        EgCore_EmitDmaTexSprite(&tex0_table[14], &uv_table[10], x_pos, 0x15A, alpha_mid, 0x80U, 0x1777);
 
         latch = g_eganim_input_latch;
         if (latch->byte_1c0e == 0U) {
             u32 alpha_l = ((u32)latch->byte_1c17 * (u32)latch->byte_1c19) >> 7;
-            func_0011B030(&tex0_table[15], &uv_table[11], 0x170, 0x15A, alpha_l, 0x80U, 0x1778);
+            EgCore_EmitDmaTexSprite(&tex0_table[15], &uv_table[11], 0x170, 0x15A, alpha_l, 0x80U, 0x1778);
         } else {
             u32 alpha_r = (u32)(((0xBC - (s32)latch->byte_1c17) * (s32)latch->byte_1c19) >> 7);
-            func_0011B030(&tex0_table[15], &uv_table[12], 0x1C, 0x15A, alpha_r, 0x80U, 0x1778);
+            EgCore_EmitDmaTexSprite(&tex0_table[15], &uv_table[12], 0x1C, 0x15A, alpha_r, 0x80U, 0x1778);
         }
     }
 }
@@ -496,7 +496,7 @@ static void eganim_w10_draw_sound_options_menu(const u64 *tex0_table, const EgAn
     }
 
     eganim_w10_reset_gif_cursor();
-    func_0011B030(
+    EgCore_EmitDmaTexSprite(
         &tex0_table[20],
         &uv_table[27],
         (((s32)g_egcore_party_status.bytes.byte_03 * 3) >> 2) + 0xE4,
@@ -521,13 +521,13 @@ static void eganim_w10_draw_sound_options_menu(const u64 *tex0_table, const EgAn
         bar_x = 0xA0 - (s32)menu->anim_phase_393;
         bar_y = ((s32)cursor * 0x1A) + 0xF9;
     }
-    func_0011B030(&tex0_table[20], &uv_table[28], bar_x, bar_y, 0x7FU, (u32)base_alpha, 0x0001FBD0);
+    EgCore_EmitDmaTexSprite(&tex0_table[20], &uv_table[28], bar_x, bar_y, 0x7FU, (u32)base_alpha, 0x0001FBD0);
 
-    func_0011AC58(0xEB, 0x117, 0xC0, 4, 0x40, 0x00202000, 0x00202000, 0x00808000, 0x00808000, 0x0001FBD0);
+    EgCore_EmitDmaShadedColorRect(0xEB, 0x117, 0xC0, 4, 0x40, 0x00202000, 0x00202000, 0x00808000, 0x00808000, 0x0001FBD0);
 
     menu = g_eganim_menu_overlay;
     if (menu->sub_val_4c7 != 0U) {
-        func_0011AC58(
+        EgCore_EmitDmaShadedColorRect(
             0xEB,
             0x131,
             ((s32)menu->sub_val_4c7 * 3) >> 2,
@@ -609,24 +609,24 @@ void EgAnim_RenderMenuAndHudOverlay(void) {
 
     latch = g_eganim_input_latch;
     if (latch->mode_1c0d < 6U) {
-        func_001020E0(0x47, 1, 4, 0x80, 0, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x80, 0, 0, 0, 1, 3);
         eganim_w10_reset_gif_cursor();
         EgCore_EmitDmaAaLine(0, 0, 0x280, 0x1C0, 0x80, 0U, 1);
         EgCore_FlushGifPacket(0x14);
     } else {
         EgCore_UpdateCompassStripQuads();
-        func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
-        func_00106778(&g_eganim_input_latch->slot_1, 0, func_00109210);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+        EgBoot_DispatchNodeRender(&g_eganim_input_latch->slot_1, 0, EgBoot_UpdateNodeTransformPiZXY);
     }
 
-    func_001020E0(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
     eganim_w10_reset_gif_cursor();
 
     latch = g_eganim_input_latch;
     if ((latch->mode_1c0d < 7U) && (latch->alpha_1c11 != 0U)) {
-        func_0011B030(&tex0_table[22], &uv_table[4], 0, 0, latch->alpha_1c11, 0x80U, 3);
-        func_0011B030(&tex0_table[23], &uv_table[5], 0x1FF, 0, g_eganim_input_latch->alpha_1c11, 0x80U, 3);
-        func_0011B030(&tex0_table[24], &uv_table[6], 0x1FF, 0xFF, g_eganim_input_latch->alpha_1c11, 0x80U, 3);
+        EgCore_EmitDmaTexSprite(&tex0_table[22], &uv_table[4], 0, 0, latch->alpha_1c11, 0x80U, 3);
+        EgCore_EmitDmaTexSprite(&tex0_table[23], &uv_table[5], 0x1FF, 0, g_eganim_input_latch->alpha_1c11, 0x80U, 3);
+        EgCore_EmitDmaTexSprite(&tex0_table[24], &uv_table[6], 0x1FF, 0xFF, g_eganim_input_latch->alpha_1c11, 0x80U, 3);
     }
 
     EgCore_FlushGifPacket(0x1C);
@@ -634,7 +634,7 @@ void EgAnim_RenderMenuAndHudOverlay(void) {
         eganim_w10_draw_particles();
     }
 
-    func_001020E0(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
     eganim_w10_reset_gif_cursor();
 
@@ -642,12 +642,12 @@ void EgAnim_RenderMenuAndHudOverlay(void) {
     switch (latch->mode_1c0d) {
         case 1:
         case 2:
-            func_0011B030(&tex0_table[25], &uv_table[32], 0, 0, latch->alpha_1c10, 0x80U, 2);
+            EgCore_EmitDmaTexSprite(&tex0_table[25], &uv_table[32], 0, 0, latch->alpha_1c10, 0x80U, 2);
             break;
 
         case 4:
         case 5:
-            func_0011B030(&tex0_table[10], &uv_table[7], 0x40, 0xC8, latch->alpha_1c10, 0x80U, 2);
+            EgCore_EmitDmaTexSprite(&tex0_table[10], &uv_table[7], 0x40, 0xC8, latch->alpha_1c10, 0x80U, 2);
             break;
 
         case 7:
@@ -658,7 +658,7 @@ void EgAnim_RenderMenuAndHudOverlay(void) {
         case 12:
         case 13:
         case 14:
-            func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+            EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
             EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
             latch = g_eganim_input_latch;
@@ -692,7 +692,7 @@ void EgAnim_RenderMenuAndHudOverlay(void) {
 
     latch = g_eganim_input_latch;
     if ((u32)(latch->fade_1c1a - 1U) < 0x7FU) {
-        func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
         EgBoot_SetGsAlpha(0x42, 1, 2, 2, 2, (s32)g_eganim_input_latch->fade_1c1a);
         eganim_w10_reset_gif_cursor();
         EgCore_EmitDmaAaLine(0, 0, 0x280, 0x1C0, (s32)g_eganim_input_latch->fade_1c1a, 0U, 0x177A);

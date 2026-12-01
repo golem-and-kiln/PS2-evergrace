@@ -149,7 +149,7 @@ void EgCombat_CancelMultiEffectTask(EgCombatMultiEffectTask *task) {
 
 EgCombatPromptTask *EgCombat_CreatePromptTask(s32 panel_type) {
     EgCombatPromptModeTable local_modes = g_egcombat_prompt_modes;
-    EgCombatPromptTask *task = EgCombat_AllocPromptTask();
+    EgCombatPromptTask *task = PoolBeta_AllocSlot();
 
     if (task == NULL) {
         return NULL;
@@ -163,19 +163,19 @@ EgCombatPromptTask *EgCombat_CreatePromptTask(s32 panel_type) {
     task->extra_state = 0;
 
     if (panel_type == 7) {
-        task->update_fn = EgCombat_UpdatePromptType7;
+        task->update_fn = EgMenu_StartPromptChannel79;
     } else if (panel_type == 6) {
-        if (EgCombat_CheckFlag(0x23, 2) == 0) {
+        if (FlagTable_GetBit(0x23, 2) == 0) {
             task->sound_handle = 0x6F;
-            EgCombat_PlaySoundEffect(0x6F);
-            EgCombat_SetFlag(0x23, 2, 1);
+            atof(0x6F);
+            FlagTable_SetBit(0x23, 2, 1);
         }
-        EgCombat_ResetCursorState();
-        task->update_fn = EgCombat_UpdatePromptType6;
+        EgCombat_CollectVisibleRenderTargets();
+        task->update_fn = EgMenu_OpenTargetPreviewArrows;
     } else {
-        task->handle_a = EgCombat_CreatePanelHeader(panel_type);
-        task->handle_b = EgCombat_CreatePanelBody(task->panel_type);
-        task->update_fn = EgCombat_UpdatePromptDefault;
+        task->handle_a = EgMenu_CreateCurrencyBox(panel_type);
+        task->handle_b = EgCombat_AllocStagePassNode(task->panel_type);
+        task->update_fn = EgMenu_InitDialogArrows;
     }
 
     return task;
@@ -183,24 +183,24 @@ EgCombatPromptTask *EgCombat_CreatePromptTask(s32 panel_type) {
 
 void EgCombat_UpdatePromptChannel88(EgCombatPromptTask *task) {
     if (task->sound_handle != EGCOMBAT_SOUND_NONE) {
-        if (EgCombat_IsSoundPlaying(task->sound_handle) == EGCOMBAT_SOUND_PLAYING) {
+        if (ActiveVoice_IsPresent(task->sound_handle) == EGCOMBAT_SOUND_PLAYING) {
             return;
         }
     }
     task->sound_handle = 0x88;
-    EgCombat_PlaySoundEffect(0x88);
+    atof(0x88);
     task->update_fn = EgCombat_UpdatePromptChannel88Done;
 }
 
 void EgCombat_UpdatePromptChannel7A(EgCombatPromptTask *task) {
     if (task->sound_handle != EGCOMBAT_SOUND_NONE) {
-        if (EgCombat_IsSoundPlaying(task->sound_handle) == EGCOMBAT_SOUND_PLAYING) {
+        if (ActiveVoice_IsPresent(task->sound_handle) == EGCOMBAT_SOUND_PLAYING) {
             return;
         }
     }
     task->sound_handle = 0x7A;
-    EgCombat_PlaySoundEffect(0x7A);
-    task->update_fn = EgCombat_UpdatePromptChannel7ADone;
+    atof(0x7A);
+    task->update_fn = EgCombat_InitEquipRankPrompt;
 }
 
 void EgCombat_UpdatePromptChannel6B(EgCombatPromptTask *task) {
@@ -208,7 +208,7 @@ void EgCombat_UpdatePromptChannel6B(EgCombatPromptTask *task) {
     u8 gate_flag;
 
     if (task->sound_handle != EGCOMBAT_SOUND_NONE) {
-        if (EgCombat_IsSoundPlaying(task->sound_handle) == EGCOMBAT_SOUND_PLAYING) {
+        if (ActiveVoice_IsPresent(task->sound_handle) == EGCOMBAT_SOUND_PLAYING) {
             return;
         }
     }
@@ -217,11 +217,11 @@ void EgCombat_UpdatePromptChannel6B(EgCombatPromptTask *task) {
     gate_flag = g_egcombat_sound_gate_flag;
     if (gate_flag == 0U) {
         task->sound_handle = 0x6B;
-        EgCombat_PlaySoundEffect(0x6B);
-        task->update_fn = EgCombat_UpdatePromptChannel6BNext;
+        atof(0x6B);
+        task->update_fn = EgMenu_ConfirmTargetConsume;
     } else if (gate_flag == 1U) {
         context->confirm_state = (s32)gate_flag;
-        task->update_fn = EgCombat_UpdatePromptChannel6BAlt;
+        task->update_fn = EgMenu_DismissTargetPreviewArrows;
     }
 }
 
@@ -229,35 +229,35 @@ void EgCombat_UpdatePromptChannel88Done(EgCombatPromptTask *task) {
     s32 cue_id;
 
     if (task->sound_handle != EGCOMBAT_SOUND_NONE) {
-        if (EgCombat_IsSoundPlaying(task->sound_handle) == EGCOMBAT_SOUND_PLAYING) {
+        if (ActiveVoice_IsPresent(task->sound_handle) == EGCOMBAT_SOUND_PLAYING) {
             return;
         }
     }
     task->sound_handle = EGCOMBAT_SOUND_NONE;
 
-    if ((g_egcombat_story_flags & 1U) == 0U) {
-        if (EgCombat_QueryInventoryFlag(0xBE, 0, 2) > 0) {
-            EgCombat_QueryInventoryFlag(0x1F90, 1, 1);
+    if ((g_egcore_party_status & 1U) == 0U) {
+        if (EgAi_UpdateSlotEntryCount(0xBE, 0, 2) > 0) {
+            EgAi_UpdateSlotEntryCount(0x1F90, 1, 1);
             cue_id = 0x98;
         } else {
-            EgCombat_QueryInventoryFlag(0xBE, 1, 0);
+            EgAi_UpdateSlotEntryCount(0xBE, 1, 0);
             cue_id = 0x96;
         }
-        EgCombat_SetFlag(0x23, 8, 1);
+        FlagTable_SetBit(0x23, 8, 1);
     } else {
-        if (EgCombat_QueryInventoryFlag(0xFF1, 0, 2) > 0) {
-            EgCombat_QueryInventoryFlag(0x1F91, 1, 1);
+        if (EgAi_UpdateSlotEntryCount(0xFF1, 0, 2) > 0) {
+            EgAi_UpdateSlotEntryCount(0x1F91, 1, 1);
             cue_id = 0x98;
         } else {
-            EgCombat_QueryInventoryFlag(0xFF1, 1, 0);
+            EgAi_UpdateSlotEntryCount(0xFF1, 1, 0);
             cue_id = 0x97;
         }
-        EgCombat_SetFlag(0x23, 9, 1);
+        FlagTable_SetBit(0x23, 9, 1);
     }
 
     task->sound_handle = cue_id;
-    EgCombat_PlaySoundEffect(cue_id);
-    task->update_fn = EgCombat_UpdatePromptRewardDone;
+    atof(cue_id);
+    task->update_fn = EgMenu_CloseTargetPreviewArrows;
 }
 
 void EgCombat_InitDialogMenu(EgCombatDialogTask *task) {
@@ -277,10 +277,10 @@ void EgCombat_InitDialogMenu(EgCombatDialogTask *task) {
         s32 line_x = (s32)(center_x - half_width);
         s32 line_y = owner->base_y + (i * EGCOMBAT_DIALOG_LINE_STEP) + 4;
 
-        task->item_handles[i] = EgCombat_DrawTextLine(line_x, line_y, label, 0x7F, owner->base_depth + 1, 0x80);
+        task->item_handles[i] = EgMenu_CreateTextNode(line_x, line_y, label, 0x7F, owner->base_depth + 1, 0x80);
     }
 
-    task->box_handle = EgCombat_CreateMenuBox(
+    task->box_handle = EgMenu_CreateSlideTask(
         g_egcombat_dialog_title,
         g_egcombat_dialog_subtitle,
         owner->base_x + 8,
@@ -291,5 +291,5 @@ void EgCombat_InitDialogMenu(EgCombatDialogTask *task) {
         0x60,
         EGCOMBAT_DIALOG_TINT_RGB,
         owner->base_depth + 1);
-    task->update_fn = EgCombat_UpdateDialogMenu;
+    task->update_fn = EgCombat_UpdateFadeGridTask;
 }

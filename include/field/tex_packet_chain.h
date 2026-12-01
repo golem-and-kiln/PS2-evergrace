@@ -251,7 +251,7 @@ extern s32 EgCore_CheckEntityMeshBounds(const EgFieldW10Actor *target, const EgF
 extern EgFieldW10TexPacket *EgField_SetTexPacketVram(EgFieldW10TexPacket *packet, u32 tbp0, u32 cbp);
 extern void *EgField_UploadTexClut(EgFieldW10GsTexHeader *tex_header);
 extern void EgField_ProcessActorCollision(EgFieldW10Actor *actor);
-extern s32 func_0014EEE8(s32 slot_idx, u32 bank_slot, s32 op);
+extern s32 EgScript_GetOrSetSlotBrokenFlag(s32 slot_idx, u32 bank_slot, s32 op);
 
 /* Lifted functions */
 void EgField_UpdatePlayerActionState(s32 mode);

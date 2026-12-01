@@ -751,7 +751,7 @@ static s32 eg_equip_w8_trace_ray_prim(
         }
     } else {
         f32 hit_yaw = atan2f(hit_local.x - local_start->x, hit_local.z - local_start->z);
-        f32 yaw_diff = func_001B03C0(ray_start->w, actor->angle + hit_yaw);
+        f32 yaw_diff = EgUtil_AngleAbsDiff(ray_start->w, actor->angle + hit_yaw);
         if (yaw_diff >= fov_limit) {
             return 0;
         }

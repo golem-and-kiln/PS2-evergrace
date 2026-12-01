@@ -28,7 +28,7 @@ typedef struct EgWorldSlotSubPanel {
 } EgWorldSlotSubPanel;
 
 typedef struct EgWorldSlotFocusTask EgWorldSlotFocusTask;
-typedef void (*EgWorldSlotFocusCallback)(EgWorldSlotFocusTask *task);
+typedef void (*EgWorldSlotFocusCallback)(EgWorldLayoutTask *task);
 
 struct EgWorldSlotFocusTask {
     EgWorldSlotFocusCallback callback;
@@ -128,27 +128,6 @@ typedef struct EgWorldPartyState {
     u16 equip_d[2];
 } EgWorldPartyState;
 
-typedef struct EgWorldPlayerStatus {
-    u32 flags;
-    u8 reserved_04[0x78];
-    u8 byte_7c;
-    u8 byte_7d;
-    u8 byte_7e;
-    u8 byte_7f;
-    u8 byte_80;
-    u8 byte_81;
-    u8 reserved_82;
-    u8 byte_83;
-    u8 byte_84;
-    u8 byte_85;
-    u8 byte_86;
-    u8 byte_87;
-    u8 byte_88;
-    u8 byte_89;
-    u8 reserved_8a;
-    u8 byte_8b;
-} EgWorldPlayerStatus;
-
 typedef struct EgWorldSaveBuffer {
     u8 reserved_0000[0x0240];
     u8 chunk_a[0x1000];
@@ -160,35 +139,30 @@ typedef struct EgWorldSaveBuffer {
 extern EgWorldMenuUvRect g_egworld_slot_focus_uv;
 extern EgWorldMenuSpritePreset g_egworld_slot_cursor_presets[2];
 extern s32 g_egworld_mc_wait_counter;
-extern s32 g_egworld_item_availability[][100][2];
+extern s32 g_egscript_inventory_blocks[][100][2];
 extern EgWorldMenuBoxPreset g_egworld_item_preview_box_presets[2];
 extern EgWorldMenuSpritePreset g_egworld_shop_menu_presets[14];
 extern EgWorldMenuSpritePreset g_egworld_shop_tab_presets[2];
 extern void *g_egworld_save_chunk_a_target;
-extern EgWorldPartyState g_egworld_party_state;
-extern EgWorldPlayerStatus g_egworld_player_status;
 extern u8 g_egworld_save_chunk_b[0x140];
-extern u16 g_egworld_active_equip_d;
-extern s32 g_egworld_saved_word_32b460;
-extern s32 g_egworld_active_equip_a;
-extern s32 g_egworld_active_equip_b;
-extern s32 g_egworld_active_equip_c;
+extern u16 g_egcore_overlay_timer;
+extern s32 g_egutil_counter;
+extern s32 g_egequip_reward_table;
+extern s32 g_eganim_default_area;
+extern s32 g_egequip_locked_target_id;
 
-extern void EgWorld_UpdateSlotFocusTask(EgWorldSlotFocusTask *task);
-extern s32 EgWorld_McGetBusy(void);
-extern s32 EgWorld_McStartPortCheck(s32 slot_index, s32 mode);
-extern s32 EgWorld_McGetResult(void);
-extern void EgWorld_SetMenuMessage(s32 category, s32 text_id, s32 flags);
-extern void *EgWorld_CreateItemIconPanel(void);
-extern void *EgWorld_CreateMenuBox(
+extern s32 AsyncRequest_Submit(s32 slot_index, s32 mode);
+extern void EgStage_ConfigureRenderBuffer(s32 category, s32 text_id, s32 flags);
+extern void *EgWorld_CreateListWindowTask(void);
+extern void *EgWorld_CreateWindowRectTask(
     const EgWorldMenuBoxPreset *preset,
     s32 rect_x,
     s32 rect_y,
     s32 rect_w,
     s32 rect_h);
-extern void EgWorld_InitMenuBoxDisplay(void *box);
-extern void EgWorld_UpdateItemPreviewTask(EgWorldItemPreviewTask *task);
-extern void *EgWorld_CreateShopHeaderTask(
+extern void TaskNode_ResetTransform(void *box);
+extern void EgWorld_InitItemDetailPreview(EgWorldItemPreviewTask *task);
+extern void *EgWorld_CreateWindowMoveTask(
     s32 param_0,
     s32 param_1,
     s32 param_2,
@@ -198,7 +172,7 @@ extern void *EgWorld_CreateShopHeaderTask(
     s32 param_6,
     s32 param_7,
     u32 param_8);
-extern EgWorldMenuSpriteTask *EgWorld_CreateShopRowTask(
+extern EgWorldMenuSpriteTask *EgWorld_CreateSliderBarTask(
     const u64 *header_desc,
     const s32 *uv_params,
     s32 pos_y,
@@ -208,7 +182,7 @@ extern EgWorldMenuSpriteTask *EgWorld_CreateShopRowTask(
     s32 param_b,
     u32 layer_flags,
     s32 param_c);
-extern EgWorldMenuSpriteTask *EgWorld_CreateShopTabTask(
+extern EgWorldMenuSpriteTask *EgWorld_CreateBobbingArrowTask(
     const u64 *header_desc,
     const s32 *uv_params,
     s32 pos_x,
@@ -219,15 +193,14 @@ extern EgWorldMenuSpriteTask *EgWorld_CreateShopTabTask(
     s32 alpha,
     u32 tint_rgb,
     u32 layer_flags);
-extern void EgWorld_UpdateShopMenuTask(EgWorldShopMenuTask *task);
-extern void EgWorld_CopyMemBlock(void *src, void *dst, s32 size);
-extern void EgWorld_RefreshEquipStats(s32 flag);
-extern s32 EgWorld_HasKeyItem(s32 item_id, s32 mode);
+extern void EgWorld_StartSortConfirmDialog(EgWorldShopMenuTask *task);
+extern void Memory_CopyWords(void *dst, void *src, s32 size);
+extern s32 FlagTable_GetBit(s32 item_id, s32 mode);
 
 void EgWorld_InitSlotFocusTask(EgWorldSlotFocusTask *task);
 void EgWorld_StepMcPollState(EgWorldMcPollTask *task);
 EgWorldItemPreviewTask *EgWorld_CreateItemPreviewTask(s32 item_sub_id, s32 item_category, s32 item_index);
 EgWorldShopMenuTask *EgWorld_CreateShopMenuTask(void);
-void EgWorld_ApplyLoadedSaveState(EgWorldSaveBuffer *save_buffer);
+void EgWorld_ApplyLoadedSaveState(void *save_buffer_raw);
 
 #endif /* EG_WORLD_TASK_STATE_CREATE_H */

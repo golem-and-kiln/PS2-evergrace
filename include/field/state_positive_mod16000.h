@@ -1,11 +1,10 @@
 #ifndef EG_FIELD_STATE_POSITIVE_MOD16000_H
 #define EG_FIELD_STATE_POSITIVE_MOD16000_H
 
+#include "field/state_dialog_turn.h"
+
 #define EGFIELD_DMAC_D2_CHCR (*(volatile u32 *)0x1000A000)
 #define EGFIELD_GIF_STAT     (*(volatile u32 *)0x10003020)
-
-struct EgFieldActor;
-struct EgFieldActorRig;
 
 typedef struct EgFieldVec4 {
     f32 x;
@@ -264,10 +263,8 @@ typedef struct EgFieldCombatOverlay {
     f32 climb_speed;
 } EgFieldCombatOverlay;
 
-extern EgFieldPlayerClimbOverlay g_egfield_player_climb_overlay;
-extern EgFieldCombatOverlay g_egfield_combat_overlay;
-extern EgFieldCameraAim g_egfield_camera_aim;
-extern EgFieldCollisionState g_egfield_collision_state;
+extern EgFieldCameraAim g_egfield_env_matrices;
+extern EgFieldCollisionState g_egfield_push_impulses;
 extern EgFieldCameraRig *g_egfield_camera_ptr;
 extern s32 g_egfield_upper_bone_indices[2];
 extern s32 g_egfield_guard_effect_id;
@@ -295,11 +292,11 @@ extern f32 g_egfield_combat_turn_max_step;
 extern f32 g_egfield_combat_turn_min_step;
 extern f32 g_egfield_climb_decel_factor;
 
-extern u32 g_egfield_frame_counter;
-extern u8 *g_egfield_model_stream_cursor;
-extern EgFieldDynActor *g_egfield_dyn_actor_pool;
-extern s32 g_egfield_dyn_actor_count;
-extern s32 g_egfield_look_at_active;
+extern u32 g_egequip_default_state_id;
+extern u8 *g_egcore_draw_pool_cursor;
+extern EgFieldDynActor *g_egboot_entity_b_list;
+extern s32 g_egboot_entity_b_count;
+extern s32 g_egworld_slot_value_12;
 extern f32 g_egfield_push_radius_x;
 extern f32 g_egfield_push_radius_z;
 extern f32 g_egfield_push_radius_sq;
@@ -312,20 +309,20 @@ void sceGsExecLoadImage(EgFieldGsLoadImage *lp, u32 *src_addr);
 f32 sqrtf(f32 value);
 void *memset(void *dst, s32 value, size_t size);
 
-void EgField_InitDefaultAnimPose(struct EgFieldActor *actor, s32 mode);
-void EgField_RefreshSkeletonMatrices(struct EgFieldActor *actor);
-s32 EgField_GetUpperAnimById(struct EgFieldActor *actor, s32 anim_id);
-void EgField_ComputeBoneWorldAngles(struct EgFieldActor *actor, EgFieldAnimBone *bone, s32 mode, EgFieldVec4 *out_angles);
-s32 EgField_CanCounterHit(EgFieldCombatActor *attacker);
-void EgField_TriggerGuardBurstEffect(void);
-void EgField_ResolveSingleActorPush(struct EgFieldActor *actor, void *other_actor, EgFieldVec4 *delta);
-void EgField_FinalizePushState(struct EgFieldActor *actor, EgFieldPushWork *push_work, f32 step_height);
-void EgField_SpawnGuardSpark(u8 *pos_data, s32 effect_id, s32 count, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8);
-void EgField_ApplyGuardKnockback(s32 force_a, s32 force_b);
-void EgField_BlendVec3Target(EgFieldVec4 *target_vec, EgFieldVec4 *cur_vec, f32 factor, f32 max_step);
-f32 EgField_WrapAngleDelta(f32 target, f32 current);
-void EgField_CopyWords(void *dst, const void *src, s32 word_count);
-void *EgField_AllocAlignedWords(void *cursor, s32 alignment);
+void EgCore_UpdateModelMatrixAndQuad(struct EgFieldActor *actor, s32 mode);
+void EgField_TagNodeChains(struct EgFieldActor *actor);
+s32 ActorModel_HasPartTag(struct EgFieldActor *actor, s32 anim_id);
+void EgField_ComputeBoneWorldTransform(struct EgFieldActor *actor, EgFieldAnimBone *bone, s32 mode, EgFieldVec4 *out_angles);
+s32 EgEquip_CheckSpecialActionCondition(EgFieldCombatActor *attacker);
+void EgMenu_CancelDefaultTask(void);
+void EgEquip_CollectSurfaceContacts(struct EgFieldActor *actor, void *other_actor, EgFieldVec4 *delta);
+void EgEquip_ResolveGroundAndCeilingHits(struct EgFieldActor *actor, EgFieldPushWork *push_work, f32 step_height);
+void EgWorld_PlaySoundEffectAtPos(u8 *pos_data, s32 effect_id, s32 count, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8);
+void EgWorld_EnqueuePendingEntry(s32 force_a, s32 force_b);
+void EgUtil_StepAngleVec3Linear(EgFieldVec4 *target_vec, EgFieldVec4 *cur_vec, f32 factor, f32 max_step);
+f32 EgUtil_AngleSignedDiff(f32 target, f32 current);
+void Memory_CopyWords(void *dst, const void *src, s32 word_count);
+void *Memory_AlignUp(void *cursor, s32 alignment);
 
 void EgField_InitActorSkeleton(struct EgFieldActor *actor);
 void EgField_InitClothWork(EgFieldClothHolder *holder, EgFieldClothMeta *meta, s32 is_compact);

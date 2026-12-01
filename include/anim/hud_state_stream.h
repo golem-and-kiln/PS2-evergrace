@@ -111,9 +111,9 @@ extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 slot, s32 volume, s32 
 extern void Memory_CopyBytes(u8 *dst, const u8 *src, u32 byte_count);
 extern const u8 *EgAnim_DecodeNextGlyph(const u8 *text, u16 *out_glyph);
 extern const u8 *Font_DecodeNextGlyph(const u8 *text, u16 *out_glyph);
-extern void func_0019DF50(s32 mode);
-extern u32 func_0019DF80(void);
-extern s32 func_001A8CC8(void);
+extern void EgAnim_StartBgTexStreamLoad(s32 mode);
+extern u32 EgAnim_PollBgTexStream(void);
+extern s32 EgWorld_StopBgmStream(void);
 
 /* Wave 11 lifted functions */
 extern s32 EgAnim_UpdateHudMenuState(void);

@@ -237,12 +237,12 @@ extern f32 sinf(f32 angle);
 extern f32 CRT__cosf(f32 angle);
 extern void EgField_HandleGuardHit(void);
 extern void EgEquip_HandleAttackHitReaction(void);
-extern void func_00179BD8(void);
+extern void EgActor_TriggerGuardSparkEffect(void);
 extern void Entity_ResetSlot(u32 slot_index);
 extern s32 EgRender_DispatchEffectSlot(s32 mode, s32 param_a, s32 param_b, void *arg_a, void *arg_b);
 extern s32 EgField_CancelActiveEntityAction(EgRenderW8Entity *entity, s32 mode);
-extern u32 func_0010A8B0(EgRenderW8Entity *entity, u32 anim_frame);
-extern EgRenderW8HitEntry *func_001702B0(
+extern u32 EgBoot_SelectNodeMaterialFrame(EgRenderW8Entity *entity, u32 anim_frame);
+extern EgRenderW8HitEntry *EgActor_AllocDrawPacket(
     EgRenderW8Entity *entity,
     u32 param_1,
     u16 param_2,

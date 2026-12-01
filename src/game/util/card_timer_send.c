@@ -5,7 +5,7 @@ static s32 egutil_w14_send_slot_byte_cmd(s32 slot_idx, s32 cmd, s32 value) {
     s32 slot_id = (s32)g_egutil_slot_table->slots[slot_idx].slot_id;
     s32 byte_val = (s32)((u32)value & 0xFFU);
 
-    return func_001B6698(1, cmd, slot_id, byte_val);
+    return EgUtil_SendSoundRpcCmd(1, cmd, slot_id, byte_val);
 }
 
 void EgUtil_InitTimerStub(void) {

@@ -21,7 +21,7 @@ void EgWorld_ApplyRemappedTables(s32 mode) {
             g_egworld_mapped_table_c[remap_idx] = local_c[i].low_word;
         }
         if (mode == 1) {
-            u8 remap_idx = g_egworld_config_data.remap_indices_b[i];
+            u8 remap_idx = g_egcore_hud_overlay.remap_indices_b[i];
             g_egworld_mapped_table_a[remap_idx] = local_a[i];
             g_egworld_mapped_table_b[remap_idx] = local_b[i];
             g_egworld_mapped_table_c[remap_idx] = local_c[i].low_word;
@@ -206,7 +206,7 @@ s32 EgWorld_StepMemCardLoad(EgWorldMemCardTask *task, u8 slot_index, u8 port_ind
 
     switch (task->state) {
         case 0:
-            if (EgWorld_McStatusCheck() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
             task->state = 1;
@@ -221,7 +221,7 @@ s32 EgWorld_StepMemCardLoad(EgWorldMemCardTask *task, u8 slot_index, u8 port_ind
             return 0;
 
         case 2:
-            if (EgWorld_McReadFile((s32)slot_index, 0, g_egworld_mc_path_buf, g_egworld_save_buffer, 0x2448) != 0) {
+            if (EgUtil_McQueueCmd6((s32)slot_index, 0, g_egworld_mc_path_buf, g_egworld_save_buffer, 0x2448) != 0) {
                 task->retry_count++;
                 if (task->retry_count == 5) {
                     return 100;
@@ -233,15 +233,15 @@ s32 EgWorld_StepMemCardLoad(EgWorldMemCardTask *task, u8 slot_index, u8 port_ind
             return 0;
 
         case 3:
-            status = EgWorld_McStatusCheck();
+            status = EgUtil_StepMemoryCard();
             if (status > 0) {
                 return 0;
             }
-            sync_result = EgWorld_McWaitSync();
+            sync_result = EgUtil_GetCardErrorCode();
             if (status < 0) {
                 return 0;
             }
-            EgWorld_McApplyLoadedData(g_egworld_save_buffer);
+            EgWorld_ApplyLoadedSaveState(g_egworld_save_buffer);
             task->loaded_flag = 1;
             return sync_result;
 
@@ -277,7 +277,7 @@ void EgWorld_FlushFadeOutChannels(void) {
                     slot->flags = 0U;
                     slot->reserved_28[7] = 0;
                 }
-                EgWorld_SetChannelVolume(0, i, (s8)slot->reserved_28[6]);
+                EgUtil_SendVoiceCmd(0, i, (s8)slot->reserved_28[6]);
             } else {
                 s16 timer = (s16)((u16)slot->reserved_28[2] | ((u16)slot->reserved_28[3] << 8));
 
@@ -290,8 +290,8 @@ void EgWorld_FlushFadeOutChannels(void) {
                 }
             }
         }
-        EgWorld_CommitChannelState();
-        EgWorld_WaitVSync();
+        EgUtil_FlushSoundCmdBuffer();
+        SCE__VSync();
     } while (busy != 0);
 }
 
@@ -305,7 +305,7 @@ s32 EgWorld_ReleaseSoundBank(s32 slot_index) {
             EgWorldSoundBank *bank = &g_egworld_sound_banks[i];
 
             if (bank->bank_id_b >= 0) {
-                EgWorld_FreeSoundHandleA(bank->bank_id_b);
+                EgUtil_FreeAuxSoundSlot(bank->bank_id_b);
                 for (j = i + 1; j < 16; j++) {
                     if (g_egworld_sound_banks[j].bank_id_b == bank->bank_id_b) {
                         g_egworld_sound_banks[j].bank_id_b = -1;
@@ -314,13 +314,13 @@ s32 EgWorld_ReleaseSoundBank(s32 slot_index) {
             }
 
             if (bank->bank_id_a >= 0) {
-                EgWorld_FreeSoundHandleB(1, 0x1030, i);
-                EgWorld_FreeSoundHandleC(bank->bank_id_a);
+                EgUtil_SendSoundRpcCmd(1, 0x1030, i);
+                EgUtil_FreeSoundSlot(bank->bank_id_a);
                 for (j = i + 1; j < 16; j++) {
                     EgWorldSoundBank *other = &g_egworld_sound_banks[j];
 
                     if (other->bank_id_a == bank->bank_id_a) {
-                        EgWorld_FreeSoundHandleB(1, 0x1030, j);
+                        EgUtil_SendSoundRpcCmd(1, 0x1030, j);
                         other->bank_id_a = -1;
                         other->entry_count = -1;
                         other->sub_entries = NULL;
@@ -331,9 +331,9 @@ s32 EgWorld_ReleaseSoundBank(s32 slot_index) {
                 }
 
                 for (k = 0; k < bank->entry_count; k++) {
-                    EgWorld_FreeMemChunk(bank->sub_entries[k].handle);
+                    SCE__internal_sub_001D9C50(bank->sub_entries[k].handle);
                 }
-                EgWorld_FreeMemChunk(bank->sub_entries);
+                SCE__internal_sub_001D9C50(bank->sub_entries);
             }
 
             bank->bank_id_a = -1;
@@ -356,7 +356,7 @@ s32 EgWorld_ReleaseSoundBank(s32 slot_index) {
         s32 found_shared = 0;
 
         if (bank->bank_id_b >= 0) {
-            EgWorld_FreeSoundHandleA(bank->bank_id_b);
+            EgUtil_FreeAuxSoundSlot(bank->bank_id_b);
         }
 
         for (i = 0; i < 16; i++) {
@@ -367,12 +367,12 @@ s32 EgWorld_ReleaseSoundBank(s32 slot_index) {
         }
 
         if (found_shared == 0) {
-            EgWorld_FreeSoundHandleB(1, 0x1030, 16);
-            EgWorld_FreeSoundHandleC(bank->bank_id_a);
+            EgUtil_SendSoundRpcCmd(1, 0x1030, 16);
+            EgUtil_FreeSoundSlot(bank->bank_id_a);
             for (k = 0; k < bank->entry_count; k++) {
-                EgWorld_FreeMemChunk(bank->sub_entries[k].handle);
+                SCE__internal_sub_001D9C50(bank->sub_entries[k].handle);
             }
-            EgWorld_FreeMemChunk(bank->sub_entries);
+            SCE__internal_sub_001D9C50(bank->sub_entries);
         }
 
         bank->field_0e = 0x7F;

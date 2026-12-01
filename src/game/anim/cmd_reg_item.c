@@ -227,7 +227,7 @@ s32 EgAnim_CmdWrapAngleReg(EgAnimW13ScriptCtx *ctx, EgAnimW13FloatUnaryOp *op) {
 }
 
 s32 EgAnim_CmdAngleDiffReg(EgAnimW13ScriptCtx *ctx, EgAnimW13FloatBinaryOp *op) {
-    ctx->float_regs[op->dst_reg] = func_001B0380(op->val_a, op->val_b);
+    ctx->float_regs[op->dst_reg] = EgUtil_AngleSignedDiff(op->val_a, op->val_b);
     op->active = 0;
     return 0;
 }

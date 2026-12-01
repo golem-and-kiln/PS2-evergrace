@@ -98,7 +98,7 @@ void EgCombat_DrawFormattedNumber(s32 value, s32 width, s32 show_plus, s32 x, s3
     f32 inv_128;
 
     tex0_data = 0x8007FCA5DD40BB00ULL;
-    func_00164518(buf, value, width, show_plus);
+    EgMenu_FormatSignedInt(buf, value, width, show_plus);
     cursor = buf;
     cur_x = x;
 
@@ -230,28 +230,28 @@ void EgCombat_DrawFramedBox(const EgCombatW7Rect *rect, s32 color_a, s32 color_b
     EgCore_EmitDmaAaLine(rect->x, rect->y, rect->w, rect->h, 0x60, color_line, z_val - 1);
 
     half_w = rect->w >> 1;
-    func_0011AC58(rect->x, rect->y, half_w, 2, 0x80, color_b, color_b, color_a, color_a, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x, rect->y, half_w, 2, 0x80, color_b, color_b, color_a, color_a, z_val);
 
     half_w = rect->w >> 1;
-    func_0011AC58(rect->x + half_w, rect->y, half_w, 2, 0x80, color_a, color_a, color_b, color_b, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x + half_w, rect->y, half_w, 2, 0x80, color_a, color_a, color_b, color_b, z_val);
 
     half_h = rect->h >> 1;
-    func_0011AC58(rect->x + rect->w - 2, rect->y, 2, half_h, 0x80, color_b, color_a, color_b, color_a, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x + rect->w - 2, rect->y, 2, half_h, 0x80, color_b, color_a, color_b, color_a, z_val);
 
     half_h = rect->h >> 1;
-    func_0011AC58(rect->x + rect->w - 2, rect->y + half_h, 2, half_h + 2, 0x80, color_a, color_b, color_a, color_b, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x + rect->w - 2, rect->y + half_h, 2, half_h + 2, 0x80, color_a, color_b, color_a, color_b, z_val);
 
     half_w = rect->w >> 1;
-    func_0011AC58(rect->x, rect->y + rect->h - 2, half_w, 2, 0x80, color_b, color_b, color_a, color_a, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x, rect->y + rect->h - 2, half_w, 2, 0x80, color_b, color_b, color_a, color_a, z_val);
 
     half_w = rect->w >> 1;
-    func_0011AC58(rect->x + half_w, rect->y + rect->h - 2, half_w + 2, 2, 0x80, color_a, color_a, color_b, color_b, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x + half_w, rect->y + rect->h - 2, half_w + 2, 2, 0x80, color_a, color_a, color_b, color_b, z_val);
 
     half_h = rect->h >> 1;
-    func_0011AC58(rect->x, rect->y, 2, half_h, 0x80, color_b, color_a, color_b, color_a, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x, rect->y, 2, half_h, 0x80, color_b, color_a, color_b, color_a, z_val);
 
     half_h = rect->h >> 1;
-    func_0011AC58(rect->x, rect->y + half_h, 2, half_h, 0x80, color_a, color_b, color_a, color_b, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x, rect->y + half_h, 2, half_h, 0x80, color_a, color_b, color_a, color_b, z_val);
 
     EgCore_FlushGifPacket(0x24);
 }
@@ -372,8 +372,8 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
         entry_b = g_egscript_inventory_blocks[item_b_id].entries[parity];
     }
 
-    slot_idx = func_0014EEE8(item_group, (s32)g_egcore_party_status.slots[parity].category_slots[item_group], 2);
-    acc_slot_idx = func_0014EEE8(4, (s32)g_egcore_party_status.slots[parity].category_slots[4], 2);
+    slot_idx = EgScript_GetOrSetSlotBrokenFlag(item_group, (s32)g_egcore_party_status.slots[parity].category_slots[item_group], 2);
+    acc_slot_idx = EgScript_GetOrSetSlotBrokenFlag(4, (s32)g_egcore_party_status.slots[parity].category_slots[4], 2);
 
     denom_slot = slot_idx * 3 + 1;
     for (i = 0; i < 5; i += 1) {
@@ -567,7 +567,7 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
 
     y_off = 10;
     for (i = 0; i < 5; i += 1) {
-        ctrl->slot_nodes_14[i] = func_001661C0(
+        ctrl->slot_nodes_14[i] = EgMenu_CreateSpriteNode(
             &tex0_a,
             &glyphs[i],
             (layout->base_x + 0x10) << 4,
@@ -575,7 +575,7 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
             layout->priority + 1,
             0x00808080U,
             0x7F);
-        ctrl->slot_nodes_4c[i] = func_00166D20(
+        ctrl->slot_nodes_4c[i] = EgMenu_CreateStatBarNode(
             layout->base_x + 0x3C,
             layout->base_y + y_off + 6,
             0xA0,
@@ -588,7 +588,7 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
         y_off += 0x10;
     }
 
-    ctrl->node_28 = func_001661C0(
+    ctrl->node_28 = EgMenu_CreateSpriteNode(
         &tex0_a,
         &glyphs[5],
         (layout->base_x + 8) << 4,
@@ -596,7 +596,7 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
         layout->priority + 1,
         0x00808080U,
         0x7F);
-    ctrl->node_2c = func_001661C0(
+    ctrl->node_2c = EgMenu_CreateSpriteNode(
         &tex0_a,
         &glyphs[6],
         (layout->base_x + 0xD4) << 4,
@@ -607,7 +607,7 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
 
     y_off = 0x72;
     for (i = 0; i < 7; i += 1) {
-        ctrl->slot_nodes_30[i] = func_001661C0(
+        ctrl->slot_nodes_30[i] = EgMenu_CreateSpriteNode(
             &tex0_b,
             &glyphs[7 + i],
             (layout->base_x + 0x78) << 4,
@@ -615,7 +615,7 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
             layout->priority + 1,
             0x00808080U,
             0x7F);
-        ctrl->slot_nodes_60[i] = func_00166D20(
+        ctrl->slot_nodes_60[i] = EgMenu_CreateStatBarNode(
             layout->base_x + 8,
             layout->base_y + y_off + 6,
             100,
@@ -625,7 +625,7 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
             0,
             2,
             layout->priority + 1);
-        ctrl->slot_nodes_7c[i] = func_00166D20(
+        ctrl->slot_nodes_7c[i] = EgMenu_CreateStatBarNode(
             layout->base_x + 0x96,
             layout->base_y + y_off + 6,
             100,
@@ -638,7 +638,7 @@ void EgCombat_InitEquipStatCompare(EgCombatW7EquipCompareCtrl *ctrl) {
         y_off += 0x10;
     }
 
-    ctrl->callback = func_00167FA8;
+    ctrl->callback = EgMenu_CloseAuxPanel;
 }
 
 void EgCombat_UpdateEquipPreviewFade(EgCombatW7PreviewFadeCtrl *ctrl) {
@@ -678,10 +678,10 @@ void EgCombat_UpdateEquipPreviewFade(EgCombatW7PreviewFadeCtrl *ctrl) {
         FadeSlot_Allocate((u32)group, (u32)sub_id, g_egcore_party_status.parity & 1U);
         parity = g_egcore_party_status.parity & 1U;
         g_egcore_party_status.slots[parity].category_slots[group] = (u8)sub_id;
-        ctrl->callback = func_00169C00;
+        ctrl->callback = EgMenu_StartEquipCloseFade;
         ctrl->active_flag = 1;
     } else {
-        ctrl->callback = func_00169B90;
+        ctrl->callback = EgMenu_StepEquipCloseFade;
     }
 }
 
@@ -698,8 +698,8 @@ void EgCombat_UpdateTargetPreviewInput(EgCombatW7TargetPreviewCtrl *ctrl) {
     if (g_egcombat_color_slots.btn_cross == 1U) {
         target_idx = list_ctrl->scroll_idx + list_ctrl->cursor_idx;
         if (target_idx < g_egcombat_render_targets.count && g_egcombat_render_targets.entries[target_idx].flags != 0U) {
-            func_00152930(3, (s32)*g_egcombat_render_targets.entries[target_idx].actor_id_ptr, 0);
-            ctrl->preview_node = func_00169AE8();
+            EgStage_ConfigureRenderBuffer(3, (s32)*g_egcombat_render_targets.entries[target_idx].actor_id_ptr, 0);
+            ctrl->preview_node = EgMenu_CreateEffectPreviewPanel();
             EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 1, 0x3C, 0, 0x40, 0x7F);
             ctrl->callback = EgCombat_BuildTransformedBoundsNode;
             return;
@@ -717,7 +717,7 @@ void EgCombat_UpdateTargetPreviewInput(EgCombatW7TargetPreviewCtrl *ctrl) {
         list_ctrl->close_requested = 1;
         detail_panel->close_flag = 1;
         EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 2, 0x3C, 0, 0x40, 0x7F);
-        ctrl->callback = func_0016BCE8;
+        ctrl->callback = EgMenu_WaitTargetPreviewClose;
         return;
     }
 
@@ -794,10 +794,10 @@ void EgCombat_StepEquipActionTimeline(EgCombatW7ActionActor *actor, s32 anim_id,
 
     for (count = (s32)hdr->fx_count - 1; count != -1; count -= 1) {
         fx_cmd = egcombat_w7_fx_cmd(cursor);
-        func_0011E5B8(actor, actor->mesh_ctx, fx_cmd->bone_id, &vec_pos, &vec_rot);
+        EgCore_EvalEntityPartTransformA(actor, actor->mesh_ctx, fx_cmd->bone_id, &vec_pos, &vec_rot);
         eq_param_a = egcombat_w7_read_u16_at(actor->mesh_ctx->equip_data, 0x90);
         eq_param_b = egcombat_w7_read_s16_at(actor->mesh_ctx->equip_data, 0x22);
-        func_001702B0(
+        EgActor_AllocDrawPacket(
             actor,
             (s32)fx_cmd->fx_type,
             (s32)eq_param_a,
@@ -830,7 +830,7 @@ void EgCombat_StepEquipActionTimeline(EgCombatW7ActionActor *actor, s32 anim_id,
         in_range = RangeRule_CheckValue(bank_val, (s32)snd_cmd->sfx_id, (s32)snd_cmd->param);
         voice_handle = -1;
         if ((actor->voice_active == 0 || in_range == 0) && g_egrender_command_pending == 0) {
-            voice_handle = func_001A8470(
+            voice_handle = EgWorld_PlaySoundEffectAtTarget(
                 actor,
                 bank_val,
                 (s32)snd_cmd->sfx_id,

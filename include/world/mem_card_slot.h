@@ -238,10 +238,10 @@ extern const EgWorldW12ArrowPreset g_egworld_w12_item_arrow_presets[2];
 extern const f32 g_egworld_w12_pi;
 extern const f32 g_egworld_w12_two_pi;
 
-extern s32 func_001BBD20(void);
+extern s32 EgUtil_StepMemoryCard(void);
 extern s32 AsyncRequest_Submit(u32 mode, u32 sub_mode);
-extern s32 func_001BC0C8(void);
-extern s32 func_001BC0B8(void);
+extern s32 EgUtil_GetCardErrorCode(void);
+extern s32 EgUtil_GetCardDirEntryCount(void);
 extern s32 EgUtil_ValidateCardIndex(s32 bank, s32 slot, u32 index);
 extern s32 EgUtil_McQueueGetDir(s32 port, s32 slot, const char *path, u32 dir_mode, s32 max_entries, EgWorldW12McDirEntry *dir_table);
 extern s32 EgWorld_AllocChannelSlot(void);
@@ -250,7 +250,7 @@ extern s32 EgUtil_InitSoundVoice(u32 voice_idx, u32 slot_idx, s8 param_a, s8 par
 extern void EgWorld_ResetSlotGlobals(void);
 extern void EgWorld_UpdateHeaderLayoutTask(void *task);
 extern EgWorldW12TaskHeader *EgWorld_CreateMenuArrowPairTask(s32 show_left, s32 show_right);
-extern EgWorldW12TaskHeader *func_001A3280(const u64 *a0, const s32 *a1, s32 a2, s32 a3, s32 t0, void *t1, s32 t2, s32 t3, u32 s0, u32 s1);
+extern EgWorldW12TaskHeader *EgWorld_CreateBobbingArrowTask(const u64 *a0, const s32 *a1, s32 a2, s32 a3, s32 t0, void *t1, s32 t2, s32 t3, u32 s0, u32 s1);
 extern void EgWorld_UpdateEquipSlotGridTask(void *task);
 extern void EgAnim_UpdateHudWidgetLayout(void *task);
 extern void EgWorld_UpdateItemSlotGridTask(void *task);
@@ -259,14 +259,14 @@ extern s32 EgWorld_StepVec3Towards(const EgWorldW12Vec3 *target, EgWorldW12Vec3 
 extern EgWorldW12TaskHeader *EgAnim_CreateListMenuWidget(void);
 extern void EgWorld_UpdateEquipGridScroll(void *task);
 extern void EgWorld_CheckMenuGroupDone(void *task);
-extern EgWorldW12TaskHeader *func_0019E6D8(s32 a0, s32 a1, u32 a2);
+extern EgWorldW12TaskHeader *EgAnim_CreateItemListGridWidget(s32 a0, s32 a1, u32 a2);
 extern void EgCore_EmitDmaAaLine(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 color, s32 z_val);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
 extern EgWorldW12ChannelSubBlock *EgUtil_GetChannelSubBlock(s32 group, s32 slot);
 extern void EgUtil_SetChannelMode(s32 group, s32 slot, u32 mode);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
-extern s32 func_001B8CE8(s32 mode, u32 addr, s32 size);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_StartSoundStreamEx(s32 mode, u32 addr, s32 size);
 
 static inline s32 eg_w12_read_mapped_byte(s32 table_index) {
     const u8 *ptr = (const u8 *)(uintptr_t)(u32)g_egworld_mapped_table_a[table_index];

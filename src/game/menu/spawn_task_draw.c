@@ -38,7 +38,7 @@ void EgMenu_UpdateAllTasks(void) {
 s32 EgMenu_SpawnDefaultTask(s32 unused_a, s32 unused_b, s32 param_c) {
     EgMenuTaskFull *task = NULL;
     EgMenuEntityFull *entity = NULL;
-    s32 limit = g_egmenu_slot_limit;
+    s32 limit = g_egequip_default_state_id;
     s32 i;
 
     (void)unused_a;
@@ -63,12 +63,12 @@ s32 EgMenu_SpawnDefaultTask(s32 unused_a, s32 unused_b, s32 param_c) {
         return -1;
     }
 
-    entity->active = g_egmenu_root_context.header.active;
+    entity->active = g_egfield_spawn_pos.header.active;
     entity->slot_id = task->slot_id;
     task->timer_b = 0.0f;
     task->callback = g_egmenu_default_task_cb;
     task->flag_active_ext = 1;
-    task->parent_entity = (EgMenuEntityFull *)&g_egmenu_root_context;
+    task->parent_entity = (EgMenuEntityFull *)&g_egfield_spawn_pos;
     task->last_index = limit;
     task->timer_a = 0;
     task->locked = 0;
@@ -80,7 +80,7 @@ s32 EgMenu_SpawnDefaultTask(s32 unused_a, s32 unused_b, s32 param_c) {
 s32 EgMenu_SpawnChildTask(s32 param_a, s32 unused_mode, s32 param_c, EgMenuEntityFull *parent_entity) {
     EgMenuTaskFull *task = NULL;
     EgMenuEntityFull *entity = NULL;
-    s32 limit = g_egmenu_slot_limit;
+    s32 limit = g_egequip_default_state_id;
     s32 i;
 
     (void)unused_mode;
@@ -115,9 +115,9 @@ s32 EgMenu_SpawnChildTask(s32 param_a, s32 unused_mode, s32 param_c, EgMenuEntit
         s32 target_active = parent_entity->active;
         s32 j;
 
-        task->parent_entity = (EgMenuEntityFull *)&g_egmenu_root_context;
+        task->parent_entity = (EgMenuEntityFull *)&g_egfield_spawn_pos;
         for (j = 0; j < EG_MENU_SUB_ENTITY_COUNT; j++) {
-            if (g_egmenu_sub_entities[j].active == target_active) {
+            if (g_egfield_equip_slots[j].active == target_active) {
                 task->sub_index = (s16)j;
                 break;
             }
@@ -132,7 +132,7 @@ s32 EgMenu_SpawnChildTask(s32 param_a, s32 unused_mode, s32 param_c, EgMenuEntit
 }
 
 s32 EgMenu_BuildRenderCommand(EgMenuDrawPacketFull *packet, EgMenuRootContext *root_ctx, EgMenuRenderCommand *dst_cmd) {
-    s32 result = EgMenu_ComputeDrawTransform(packet, root_ctx);
+    s32 result = EgActor_ComputeHitDamage(packet, root_ctx);
     u64 tag_val;
 
     dst_cmd->vec_primary = packet->vec_primary;
@@ -165,7 +165,7 @@ void EgMenu_ProcessDrawPackets(void) {
         if (packet->tag.parts.half_lo == 0) {
             continue;
         }
-        if (g_egmenu_suppress_draw != 0) {
+        if (g_egcore_overlay_locked != 0) {
             packet->tag.parts.half_lo = 0;
             continue;
         }
@@ -199,24 +199,24 @@ void EgMenu_ProcessDrawPacketStage1(EgMenuDrawPacketFull *packet) {
         return;
     }
 
-    if (EgMenu_CheckPacketVisibility(
+    if (EgEquip_TestCylinderSegment(
             &packet->vec_primary,
-            &g_egmenu_root_context,
+            &g_egfield_spawn_pos,
             &packet->vec_primary,
             &stack_vec,
             packet->depth,
-            g_egmenu_root_context.scale_b,
-            g_egmenu_root_context.scale_a) == 0) {
+            g_egfield_spawn_pos.scale_b,
+            g_egfield_spawn_pos.scale_a) == 0) {
         return;
     }
 
-    if (g_egmenu_root_context.cmd.last_limit < (u32)(g_egmenu_slot_limit - 1)) {
-        EgMenu_BuildRenderCommand(packet, &g_egmenu_root_context, &g_egmenu_root_context.cmd);
+    if (g_egfield_spawn_pos.cmd.last_limit < (u32)(g_egequip_default_state_id - 1)) {
+        EgMenu_BuildRenderCommand(packet, &g_egfield_spawn_pos, &g_egfield_spawn_pos.cmd);
         packet->tag.parts.mode_byte = 0;
         if (packet->callback != NULL) {
-            packet->callback(packet->entity, &g_egmenu_root_context, packet);
+            packet->callback(packet->entity, &g_egfield_spawn_pos, packet);
         }
-        EgMenu_SubmitDrawPacket(packet->entity, &g_egmenu_root_context, packet, &stack_vec);
+        EgActor_SpawnImpactEffect(packet->entity, &g_egfield_spawn_pos, packet, &stack_vec);
 
         render_mode = packet->entity->kind;
         if (render_mode == 5) {
@@ -224,9 +224,9 @@ void EgMenu_ProcessDrawPacketStage1(EgMenuDrawPacketFull *packet) {
             render_mode = task->render_mode;
         }
         if (render_mode == 3) {
-            EgMenu_FlushDrawPacket(packet);
+            EgAnim_EnqueueRenderPacket(packet);
         }
     }
 
-    g_egmenu_root_context.cmd.last_limit = (u32)g_egmenu_slot_limit;
+    g_egfield_spawn_pos.cmd.last_limit = (u32)g_egequip_default_state_id;
 }

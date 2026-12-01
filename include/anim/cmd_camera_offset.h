@@ -56,16 +56,16 @@ struct EgAnimMotionTask {
 
 extern s32 g_eganim_frame_limit;
 extern EgAnimIdMapping *g_eganim_id_map_table;
-extern EgAnimOverlayStyle g_eganim_overlay_style;
+extern EgAnimOverlayStyle g_egcore_party_status;
 extern u8 g_eganim_script_paused;
 extern s32 g_eganim_play_mode;
-extern u8 g_eganim_command_byte;
+extern u8 g_egscript_gs_upload_state;
 extern u16 g_eganim_event_mask;
-extern EgAnimCameraOffset g_eganim_camera_offset;
+extern EgAnimCameraOffset g_egfield_stage_work_b;
 extern f32 g_eganim_shared_scalar;
 
-extern void EgAnim_StepCommandWait(EgAnimMotionTask *task);
-extern void EgAnim_ChildFinishedStep(EgAnimMotionTask *task);
+extern void EgAnim_UpdateCommandWaitFade(EgAnimMotionTask *task);
+extern void EgWorld_FinishWindowTaskB(EgAnimMotionTask *task);
 
 void EgAnim_SetFrameLimit(s32 frame_limit);
 u32 EgAnim_LookupMappingId(const u16 *target_key, s32 slot_index);

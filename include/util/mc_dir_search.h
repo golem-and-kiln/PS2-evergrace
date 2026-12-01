@@ -23,35 +23,11 @@ typedef struct EgUtilCdFileEntry {
     u8 info_bytes[0x18];
 } EgUtilCdFileEntry;
 
-typedef struct EgUtilMcDirEntry {
-    u8 raw_bytes[0x40];
-} EgUtilMcDirEntry;
-
-typedef struct EgUtilMcOpState {
-    u8 header_bytes[0x80];
-    s32 port;
-    s32 slot;
-    s32 active;
-    s32 step;
-    s32 reserved_90;
-    s32 dir_entry_count;
-    s32 status_code;
-    s32 retry_count;
-    const char *path;
-    char *cur_dir;
-    u32 dir_mode;
-    s32 dir_max_entries;
-    EgUtilMcDirEntry *dir_table;
-    u32 extra_b4;
-    void *data_ptr;
-} EgUtilMcOpState;
-
 _Static_assert(sizeof(EgUtilCdFileEntry) == 0x20, "EgUtilCdFileEntry size");
 _Static_assert(sizeof(EgUtilMcDirEntry) == 0x40, "EgUtilMcDirEntry size");
 
 extern const char g_egutil_cd_file_paths[EGUTIL_CD_FILE_COUNT][EGUTIL_CD_PATH_LEN];
 extern EgUtilCdFileEntry g_egutil_cd_files[EGUTIL_CD_FILE_COUNT];
-extern EgUtilMcOpState g_egutil_mc_op_state;
 extern EgUtilMcDirEntry g_egutil_mc_dir_entry;
 
 extern s32 SCE__sceCdSearchFile(EgUtilCdFileEntry *file_entry, const char *path);

@@ -83,7 +83,7 @@ void *EgWorld_CreateParticleQuadTask(
     slot->pos_a = *pos_a;
     slot->pos_b = *pos_b;
     slot->local_vec = local_vec;
-    slot->callback = (void *)EgWorld_UpdateParticleQuadTask;
+    slot->callback = (void *)EgWorld_WrapMoverPosition;
     return slot;
 }
 
@@ -92,7 +92,7 @@ void EgWorld_SetSoundModeFlag(s32 mode) {
 }
 
 void EgWorld_StartStageBgm(s32 bgm_id) {
-    EgWorld_AudioResetAux(bgm_id);
+    EgWorld_SetMainSoundBanksVolume(bgm_id);
     g_egworld_w6_active_bgm_id = bgm_id;
 }
 
@@ -100,27 +100,27 @@ void EgWorld_StopPendingVoice(void) {
     s32 voice_id = g_egworld_w6_pending_voice_id;
 
     if (voice_id >= 0) {
-        EgWorld_StopAllMcAudio(voice_id);
+        EgWorld_FreeSoundStreamSlot(voice_id);
         g_egworld_w6_pending_voice_id = -1;
     }
 }
 
 void EgWorld_ReleaseEntitySound(EgWorldW6SoundOwner *owner) {
     if (owner->has_sound != 0) {
-        EgWorld_FreeVoiceHandle(owner->sound_handle);
+        EgWorld_ReleaseChannelSlot(owner->sound_handle);
         owner->has_sound = 0;
     }
 }
 
 void EgWorld_ClearActiveBgmState(void) {
     if (g_egworld_w6_bgm_active_flag != 0) {
-        EgWorld_StopActiveBgm();
+        EgWorld_StopBgmStream();
         g_egworld_w6_bgm_active_flag = 0;
     }
 }
 
 void EgWorld_ResetAllSoundState(void) {
-    EgWorld_ClearSoundChannels();
+    EgWorld_ResetChannelSlots();
     g_egworld_w6_bgm_active_flag = 0;
     g_egworld_w6_sound_mode_flag = -1;
     g_egworld_w6_sound_slot_backup = -1;
@@ -129,11 +129,11 @@ void EgWorld_ResetAllSoundState(void) {
 }
 
 void EgWorld_TriggerDefaultUiSfx(void) {
-    EgWorld_PlaySfx(1, 0x3090, 1);
+    EgUtil_SendSoundRpcCmd(1, 0x3090, 1);
 }
 
 void EgWorld_PlayUiSfxId(u32 sfx_id) {
-    EgWorld_PlaySfx(1, 0x30, (s32)(sfx_id & 0xFFFFU));
+    EgUtil_SendSoundRpcCmd(1, 0x30, (s32)(sfx_id & 0xFFFFU));
 }
 
 void EgWorld_ResetChannelZero(void) {
@@ -156,7 +156,7 @@ void EgWorld_StepMcSlotDelete(EgWorldW6McSlotTask *task, u8 slot_index) {
     }
 
     if (task->step_state == 0U) {
-        if (EgWorld_McGetCommandResult() <= 0) {
+        if (EgUtil_StepMemoryCard() <= 0) {
             task->step_state = 1U;
             task->retry_count = 0U;
         }
@@ -164,7 +164,7 @@ void EgWorld_StepMcSlotDelete(EgWorldW6McSlotTask *task, u8 slot_index) {
     }
 
     if (task->step_state == 2U) {
-        rc = EgWorld_McGetCommandResult();
+        rc = EgUtil_StepMemoryCard();
         if (rc > 0) {
             return;
         }
@@ -182,13 +182,13 @@ void EgWorld_SnapshotSaveState(EgWorldSaveBuffer *save_buffer) {
     EgWorldW6SaveChunkItem *items;
     s32 i;
 
-    EgWorld_RefreshEquipStats(0);
-    active_char = g_egworld_player_status.flags & 1U;
-    g_egworld_party_state.equip_a[active_char] = (s16)g_egworld_active_equip_a;
-    g_egworld_party_state.equip_b[active_char] = (s16)g_egworld_active_equip_b;
-    g_egworld_party_state.equip_c[active_char] = (s16)g_egworld_active_equip_c;
-    g_egworld_party_state.equip_d[active_char] = g_egworld_active_equip_d;
-    g_egworld_party_state.word_30 = g_egworld_saved_word_32b460;
+    EgEquip_UpdateLockedTarget(0);
+    active_char = g_egcore_party_status.flags & 1U;
+    g_egcore_hud_overlay.equip_a[active_char] = (s16)g_egequip_reward_table;
+    g_egcore_hud_overlay.equip_b[active_char] = (s16)g_eganim_default_area;
+    g_egcore_hud_overlay.equip_c[active_char] = (s16)g_egequip_locked_target_id;
+    g_egcore_hud_overlay.equip_d[active_char] = g_egcore_overlay_timer;
+    g_egcore_hud_overlay.word_30 = g_egutil_counter;
 
     items = (EgWorldW6SaveChunkItem *)g_egworld_save_chunk_a_target;
     for (i = 0; i < 512; i++) {
@@ -199,15 +199,15 @@ void EgWorld_SnapshotSaveState(EgWorldSaveBuffer *save_buffer) {
         }
     }
 
-    EgWorld_CopyMemBlock(save_buffer->chunk_a, g_egworld_save_chunk_a_target, 0x400);
-    EgWorld_CopyMemBlock(save_buffer->chunk_b, g_egworld_save_chunk_b, 0x140);
-    EgWorld_CopyMemBlock(save_buffer->party_state_raw, &g_egworld_party_state, 0x1C);
-    EgWorld_CopyMemBlock(save_buffer->player_status_raw, &g_egworld_player_status, 0x24);
+    Memory_CopyWords(save_buffer->chunk_a, g_egworld_save_chunk_a_target, 0x400);
+    Memory_CopyWords(save_buffer->chunk_b, g_egworld_save_chunk_b, 0x140);
+    Memory_CopyWords(save_buffer->party_state_raw, &g_egcore_hud_overlay, 0x1C);
+    Memory_CopyWords(save_buffer->player_status_raw, &g_egcore_party_status, 0x24);
 }
 
 void EgWorld_SpawnSavePromptSprites(s32 show_left, s32 show_right) {
     if (show_left != 0) {
-        EgWorld_SpawnTextStrip(
+        EgCore_EmitDmaTexSprite(
             &g_egworld_w6_prompt_desc_base,
             &g_egworld_w6_prompt_uv_left_a,
             0x13A,
@@ -215,7 +215,7 @@ void EgWorld_SpawnSavePromptSprites(s32 show_left, s32 show_right) {
             0x7F,
             0x80,
             6);
-        EgWorld_SpawnTextStrip(
+        EgCore_EmitDmaTexSprite(
             &g_egworld_w6_prompt_desc_sub,
             &g_egworld_w6_prompt_uv_left_b,
             0x156,
@@ -226,7 +226,7 @@ void EgWorld_SpawnSavePromptSprites(s32 show_left, s32 show_right) {
     }
 
     if (show_right != 0) {
-        EgWorld_SpawnTextStrip(
+        EgCore_EmitDmaTexSprite(
             &g_egworld_w6_prompt_desc_base,
             &g_egworld_w6_prompt_uv_right_a,
             0x19E,
@@ -234,7 +234,7 @@ void EgWorld_SpawnSavePromptSprites(s32 show_left, s32 show_right) {
             0x7F,
             0x80,
             6);
-        EgWorld_SpawnTextStrip(
+        EgCore_EmitDmaTexSprite(
             &g_egworld_w6_prompt_desc_sub,
             &g_egworld_w6_prompt_uv_right_b,
             0x1BA,
@@ -285,8 +285,8 @@ s32 EgWorld_LerpStepFloatClamped(f32 *value, f32 target, f32 ratio, f32 min_step
 }
 
 s32 EgWorld_LerpStepWrappedAngle(f32 *angle_out, f32 target_angle, f32 ratio, f32 min_step) {
-    f32 wrapped_target = EgWorld_WrapAngle(target_angle);
-    f32 wrapped_current = EgWorld_WrapAngle(*angle_out);
+    f32 wrapped_target = EgUtil_WrapAngle(target_angle);
+    f32 wrapped_current = EgUtil_WrapAngle(*angle_out);
     f32 delta = wrapped_target - wrapped_current;
     s32 needs_wrap = (delta > 0.0f) ? (g_egworld_w6_lerp_angle_half_pos < delta)
                                     : (g_egworld_w6_lerp_angle_half_neg < -delta);
@@ -304,8 +304,8 @@ s32 EgWorld_LerpStepWrappedAngle(f32 *angle_out, f32 target_angle, f32 ratio, f3
 }
 
 s32 EgWorld_LerpStepWrappedAngleClamped(f32 *angle_out, f32 target_angle, f32 ratio, f32 min_step, f32 max_step) {
-    f32 wrapped_target = EgWorld_WrapAngle(target_angle);
-    f32 wrapped_current = EgWorld_WrapAngle(*angle_out);
+    f32 wrapped_target = EgUtil_WrapAngle(target_angle);
+    f32 wrapped_current = EgUtil_WrapAngle(*angle_out);
     f32 delta = wrapped_target - wrapped_current;
     s32 needs_wrap = (delta > 0.0f) ? (g_egworld_w6_clamp_angle_half_pos < delta)
                                     : (g_egworld_w6_clamp_angle_half_neg < -delta);

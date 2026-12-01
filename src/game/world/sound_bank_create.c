@@ -192,7 +192,7 @@ void EgWorld_ResetChannelSlots(void) {
     }
 
     for (i = 2; i < 16; i++) {
-        func_001B6698(1, 0x1030, i);
+        EgUtil_SendSoundRpcCmd(1, 0x1030, i);
     }
 
     FlushCache(0);
@@ -206,7 +206,7 @@ void EgWorld_SetBgmMasterVolume(s32 volume) {
     for (i = 2; i < 16; i++) {
         s16 bank_id = g_egworld_sound_banks[i].bank_id_a;
         if (bank_id >= 0) {
-            func_001B7C90((s32)bank_id, scaled_vol);
+            EgUtil_SetSoundSlotVolume((s32)bank_id, scaled_vol);
         }
     }
 }
@@ -223,7 +223,7 @@ void EgWorld_StopSoundBankChannels(s32 bank_idx) {
     for (i = 0; i < 64; i++) {
         EgWorldW13ChannelSlot *slot = &g_egworld_channel_slots[i];
         if (slot->bank_ptr == target_bank) {
-            func_001B8768(i);
+            EgUtil_ReleaseSoundVoice(i);
             slot->bank_ptr = NULL;
             slot->pos_ptr = NULL;
             slot->pos.w = -1.0f;
@@ -233,7 +233,7 @@ void EgWorld_StopSoundBankChannels(s32 bank_idx) {
         }
     }
 
-    func_001B8A98();
+    EgUtil_FlushSoundCmdBuffer();
 }
 
 s32 EgWorld_StopBgmStream(void) {
@@ -244,17 +244,17 @@ s32 EgWorld_StopBgmStream(void) {
     }
 
     if (state == 1) {
-        func_001B6698(1, 0x3050, 1);
+        EgUtil_SendSoundRpcCmd(1, 0x3050, 1);
         g_egworld_w7_rpc_state = 2;
         return 0;
     }
 
     if (state == 2) {
-        while (func_001B6698(1, 0x3090, 1) == 0) {
+        while (EgUtil_SendSoundRpcCmd(1, 0x3090, 1) == 0) {
         }
     }
 
-    func_001B6698(1, 0x3030, 1);
+    EgUtil_SendSoundRpcCmd(1, 0x3030, 1);
     g_egworld_w7_rpc_state = -1;
     return 0;
 }
@@ -263,7 +263,7 @@ void EgWorld_InitSoundSystem(void) {
     s32 i;
 
     EgUtil_InitSoundDriver();
-    func_001B6698(1, 0x100, 0xA, 0x800);
+    EgUtil_SendSoundRpcCmd(1, 0x100, 0xA, 0x800);
     g_egworld_w7_rpc_state = -1;
     g_egworld_w9_active_voice_slot = -1;
 
@@ -280,7 +280,7 @@ void EgWorld_InitSoundSystem(void) {
 
     EgWorld_ResetChannelSlots();
     g_egworld_w9_bgm_master_vol = 0x64;
-    func_001B69D8();
+    EgUtil_EnableSoundSystem();
     FlushCache(0);
 }
 
@@ -288,15 +288,15 @@ s32 EgWorld_PollAndReleaseActiveVoice(s32 wait_flag) {
     s32 slot;
 
     if (wait_flag == 1) {
-        while (func_001B7818(0) == 0) {
+        while (EgUtil_QuerySoundTransferStatus(0) == 0) {
         }
-    } else if (func_001B7818(0) != 1) {
+    } else if (EgUtil_QuerySoundTransferStatus(0) != 1) {
         return 0;
     }
 
     slot = g_egworld_w9_active_voice_slot;
     if (slot >= 0) {
-        func_001B7940(slot);
+        EgUtil_FreeSoundSlotBuffer(slot);
         g_egworld_w9_active_voice_slot = -1;
     }
     return 1;
@@ -313,7 +313,7 @@ void EgWorld_SetMainSoundBanksVolume(s32 volume) {
         EgWorldW13SoundBank *bank = &g_egworld_sound_banks[i];
         if (bank->field_0c != -1) {
             bank->field_0e = (u8)volume;
-            func_001B8510((s32)bank->bank_id_b, (s16)volume);
+            EgUtil_SetAuxSoundSlotVolume((s32)bank->bank_id_b, (s16)volume);
         }
     }
 }
@@ -325,10 +325,10 @@ void EgWorld_StepSoundBankFadeStates(void) {
         EgWorldW13SoundBank *bank = &g_egworld_sound_banks[i];
         s16 state = bank->field_0c;
         if (state == 1) {
-            func_001B8458((s32)bank->bank_id_b);
+            EgUtil_PauseAuxSoundSlot((s32)bank->bank_id_b);
             bank->field_0c = 2;
         } else if (state == 2) {
-            func_001B84B0((s32)bank->bank_id_b);
+            EgUtil_ResumeAuxSoundSlot((s32)bank->bank_id_b);
             bank->field_0c = 1;
         }
     }
@@ -341,7 +341,7 @@ void EgWorld_RestoreSoundBankFadeStates(void) {
         EgWorldW13SoundBank *bank = &g_egworld_sound_banks[i];
         s16 state = bank->field_0c;
         if (state > 0 && state < 3) {
-            func_001B8400((s32)bank->bank_id_b);
+            EgUtil_StopAuxSoundSlot((s32)bank->bank_id_b);
             bank->field_0c = 0;
         }
     }
@@ -350,8 +350,8 @@ void EgWorld_RestoreSoundBankFadeStates(void) {
 void EgWorld_InitPadPortsAndSync(void) {
     s32 i;
 
-    func_001B4B28();
-    func_001B4B90(0, 0);
+    EgUtil_InitPadSystem();
+    EgUtil_OpenPadPort(0, 0);
     EgWorld_ApplyRemappedTables(0);
 
     for (i = 0; i < 30; i++) {

@@ -4,11 +4,11 @@ void EgWorld_NoopStubA(void) {
 }
 
 void EgWorld_SetGsTestRgbOnly(void) {
-    func_001020E0(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
 }
 
 void EgWorld_SetGsTestAlphaEqual(void) {
-    func_001020E0(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
 }
 
 void EgWorld_ParentTaskNextStep(EgWorldW15ParentTask *task) {
@@ -68,7 +68,7 @@ void EgWorld_SetChannelSlotPitch(u32 channel_index, s32 pitch) {
 }
 
 s32 EgWorld_SendSdStreamCmd(s32 param_a, s32 param_b) {
-    return func_001B6698(
+    return EgUtil_SendSoundRpcCmd(
         1,
         0x3070,
         1,
@@ -90,20 +90,20 @@ void EgWorld_SetSoundBankAuxParam(s32 bank_index, s32 param) {
 
 s32 EgWorld_AllocSoundStreamSlot(
     s32 channel_flags,
-    s32 param_08,
-    s32 param_0a,
-    s32 param_0c,
-    s32 param_10,
-    s32 param_14,
-    s32 param_16) {
+    s32 vol_left,
+    s32 vol_right,
+    s32 rate_mode,
+    s32 loop_mode,
+    s32 bank_left,
+    s32 bank_right) {
     return EgUtil_AllocSoundStreamSlot(
         channel_flags,
-        (s16)param_08,
-        (s16)param_0a,
-        (s16)param_0c,
-        (s16)param_10,
-        (s16)param_14,
-        (s16)param_16);
+        (s16)vol_left,
+        (s16)vol_right,
+        (s16)rate_mode,
+        (s16)loop_mode,
+        (s16)bank_left,
+        (s16)bank_right);
 }
 
 s32 EgWorld_FreeSoundStreamSlot(s32 stream_idx) {
@@ -123,12 +123,8 @@ void EgWorld_PauseSoundSlots(void) {
 }
 
 void EgWorld_ApplyAutoLoadChunks(const u8 *save_buffer) {
-    Memory_CopyWords(
-        eg_w15_void_to_u32(g_egworld_save_chunk_a_target),
-        eg_w15_byte_offset_u32(save_buffer, 0x240U),
-        0x400U);
-    Memory_CopyWords(
-        g_egworld_w15_script_flag_block,
-        eg_w15_byte_offset_u32(save_buffer, 0x1320U),
-        0x8U);
+    const EgWorldSaveBuffer *save = (const EgWorldSaveBuffer *)(const void *)save_buffer;
+
+    Memory_CopyWords((u32 *)g_egworld_save_chunk_a_target, save->chunk_a, 0x400U);
+    Memory_CopyWords(g_egworld_w15_script_flag_block, save->script_flags, 0x8U);
 }

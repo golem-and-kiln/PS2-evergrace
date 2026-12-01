@@ -125,22 +125,22 @@ typedef struct EgAsyncRequestState {
 
 _Static_assert(sizeof(EgAsyncRequestState) == 0x90, "EgAsyncRequestState must be 144 bytes");
 
-extern EgEntitySlot D_001FD910[];
-extern EgEntityControl D_00237930[];
-extern EgEntitySubBuffer D_002AA2F0[];
-extern s32 D_0032B3D0;
-extern u32 D_001E04C0[];
-extern u32 D_001E0C40[];
-extern EgPoolSlotAlpha *D_0032BE98;
-extern EgPoolSlotBeta *D_0032BE48;
-extern u32 D_001F3FA8[][8];
-extern EgActiveVoiceEntry D_0030D9F0[];
-extern const EgPackedLookupBlob *D_0032B6A0;
-extern const char D_001F5FD0[];
-extern const char D_001F5FD1[];
-extern EgAsyncRequestState D_01CC6EC0;
+extern EgEntitySlot g_egmenu_task_entities[];
+extern EgEntityControl g_egmenu_tasks[];
+extern EgEntitySubBuffer g_egmenu_work_buffers[];
+extern s32 g_egequip_default_state_id;
+extern u32 g_egboot_gif_default_tag[];
+extern u32 g_egboot_gif_default_chain[];
+extern EgPoolSlotAlpha *g_egworld_record_pool;
+extern EgPoolSlotBeta *g_egcombat_slot_pool;
+extern u32 g_egworld_save_chunk_b[][8];
+extern EgActiveVoiceEntry g_egrender_command_slots[];
+extern const EgPackedLookupBlob *g_egactor_group_table;
+extern const char g_egutil_empty_string[];
+extern const char g_egutil_string_table[];
+extern EgAsyncRequestState g_egutil_card_state;
 
-extern void func_001A2050(void);
+extern void EgWorld_StepFadeIn(void);
 
 void Entity_ResetSlot(u32 slot_index);
 void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc);

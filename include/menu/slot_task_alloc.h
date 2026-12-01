@@ -42,12 +42,12 @@ extern EgMenuDrawPacket g_egmenu_draw_packets[EG_MENU_DRAW_PACKET_COUNT];
 extern EgMenuEntityEntry g_egmenu_entities[EG_MENU_ENTITY_COUNT];
 extern EgMenuRenderSlot g_egmenu_tasks[EG_MENU_TASK_COUNT];
 extern EgMenuRenderSlot g_egmenu_render_slots[EG_MENU_RENDER_SLOT_COUNT];
-extern s32 g_egmenu_slot_limit;
+extern s32 g_egequip_default_state_id;
 extern s32 g_egmenu_free_slot_count;
 
-extern void EgMenu_DefaultTaskUpdate(void);
-extern void EgMenu_DestroyTask(s32 task_index);
-extern s32 EgMenu_AllocRenderSlot(s32 target, s32 mode, s32 param_b, s32 *count_ptr, s32 param_d);
+extern void EgMenu_UpdateTrailEffect(void);
+extern void Entity_ResetSlot(s32 task_index);
+extern s32 EgRender_DispatchEffectSlot(s32 target, s32 mode, s32 param_b, ...);
 
 void EgMenu_ResetRenderSlot(u32 slot_index);
 void EgMenu_ClearDrawPackets(void);

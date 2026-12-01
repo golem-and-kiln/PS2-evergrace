@@ -118,13 +118,13 @@ void EgBoot_InitVif1MainChain(s32 setup_first_tag) {
     g_egboot_vif_main_tags[EGBOOT_SLOT_TABLE_LEN - 1].next = NULL;
     g_egboot_vif_main_packet_cursor = g_egboot_vif_packet_buffers[0];
     if (setup_first_tag != 0) {
-        g_egboot_vif_main_packet_cursor = func_00106FF0(&g_egboot_vif_main_tags[1]);
+        g_egboot_vif_main_packet_cursor = (u8 *)EgBoot_BuildVif1DefaultPacket(&g_egboot_vif_main_tags[1], (EgBootDmaTag *)g_egboot_vif_main_packet_cursor);
     }
 }
 
 void EgBoot_InitMemoryArenas(void) {
-    func_001B0418(g_egboot_main_heap_arena, 0x440000U);
-    func_001B0418(g_egboot_sub_heap_arena, 0x89800U);
+    Memory_ZeroWords(g_egboot_main_heap_arena, 0x440000U);
+    Memory_ZeroWords(g_egboot_sub_heap_arena, 0x89800U);
     g_egboot_main_heap_ptr = g_egboot_main_heap_arena;
     g_egboot_sub_heap_ptr = g_egboot_sub_heap_arena;
     g_egboot_scratch_bank_ptr_0 = g_egboot_scratch_bank_0;

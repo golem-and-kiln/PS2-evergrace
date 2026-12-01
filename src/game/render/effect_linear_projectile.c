@@ -178,7 +178,7 @@ static void eg_render_w8_step_anim(
             return;
         }
         if ((frame % step_u) == 0u) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, (u32)entity->anim_frame);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, (u32)entity->anim_frame);
         }
     } else {
         s32 step_s = (s32)param->anim_step_byte;
@@ -188,7 +188,7 @@ static void eg_render_w8_step_anim(
             return;
         }
         if ((frame_s % step_s) == 0) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, (u32)entity->anim_frame);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, (u32)entity->anim_frame);
         }
     }
 }
@@ -230,7 +230,7 @@ static EgRenderW8HitEntry *eg_render_w8_spawn_triggered_hit(
         cb = EgEquip_HandleAttackHitReaction;
     }
 
-    hit = func_001702B0(
+    hit = EgActor_AllocDrawPacket(
         entity,
         hit_param_a,
         (u16)(hit_param_b | (u32)param->hit_flag_byte),
@@ -500,7 +500,7 @@ void EgRender_UpdateLinearProjectileEffect(EgRenderW8Entity *entity, EgRenderW8T
         EgRenderW8HitEntry *hit;
 
         task->hit_flag = 1u;
-        hit = func_001702B0(
+        hit = EgActor_AllocDrawPacket(
             entity,
             inv->param_41,
             inv->param_44,
@@ -519,7 +519,7 @@ void EgRender_UpdateLinearProjectileEffect(EgRenderW8Entity *entity, EgRenderW8T
         EgRenderW8HitEntry *hit;
 
         task->hit_flag = 1u;
-        hit = func_001702B0(
+        hit = EgActor_AllocDrawPacket(
             entity,
             sub->hit_param_15,
             sub->hit_param_16,
@@ -631,14 +631,14 @@ void EgRender_UpdateDirectionalTrailEffect(EgRenderW8Entity *entity, EgRenderW8T
         EgRenderW8HitEntry *hit;
 
         task->hit_flag = 1u;
-        hit = func_001702B0(
+        hit = EgActor_AllocDrawPacket(
             entity,
             inv->param_41,
             inv->param_44,
             (u16)g_egcore_party_status.owner_slot_id,
             &entity->pos,
             &payload->angles,
-            func_00179BD8,
+            EgActor_TriggerGuardSparkEffect,
             (f32)param->hit_radius
         );
         payload->hit_handle = hit;

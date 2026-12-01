@@ -3,27 +3,27 @@
 
 s32 EgWorld_CloneVoiceBankSlot(s32 stream_param_a, s32 stream_param_b, s32 src_slot) {
     s32 slot_index;
-    const EgWorldVoiceBankSlot *src_entry;
-    EgWorldVoiceBankSlot *dst_entry;
+    const EgWorldSoundBank *src_entry;
+    EgWorldSoundBank *dst_entry;
     s32 stream_handle;
 
     if ((u32)src_slot >= 17U) {
         return -1;
     }
 
-    src_entry = &g_egworld_voice_bank_slots[src_slot];
+    src_entry = &g_egworld_sound_banks[src_slot];
     for (slot_index = 0; slot_index < 2; slot_index++) {
-        if (g_egworld_voice_bank_slots[slot_index].active == 0) {
+        if (g_egworld_sound_banks[slot_index].active == 0) {
             break;
         }
     }
 
-    dst_entry = &g_egworld_voice_bank_slots[slot_index];
+    dst_entry = &g_egworld_sound_banks[slot_index];
     dst_entry->bank_param_a = src_entry->bank_param_a;
     dst_entry->bank_table_addr = src_entry->bank_table_addr;
     dst_entry->bank_id = src_entry->bank_id;
 
-    stream_handle = EgWorld_StartVoiceStream(slot_index, src_entry->bank_id, stream_param_a, stream_param_b);
+    stream_handle = EgUtil_LoadSoundBankMem(slot_index, src_entry->bank_id, stream_param_a, stream_param_b);
     dst_entry->volume = 0x7F;
     dst_entry->voice_handle = (s16)stream_handle;
     dst_entry->active = 1;
@@ -33,8 +33,8 @@ s32 EgWorld_CloneVoiceBankSlot(s32 stream_param_a, s32 stream_param_b, s32 src_s
 }
 
 f32 EgWorld_StepWrappedAngle(f32 *angle_out, f32 target_angle, f32 step) {
-    f32 wrapped_target = EgWorld_WrapAngle(target_angle);
-    f32 wrapped_current = EgWorld_WrapAngle(*angle_out);
+    f32 wrapped_target = EgUtil_WrapAngle(target_angle);
+    f32 wrapped_current = EgUtil_WrapAngle(*angle_out);
     f32 delta = wrapped_target - wrapped_current;
     s32 needs_wrap = (delta > 0.0f) ? (g_egworld_angle_half_pos < delta)
                                     : (g_egworld_angle_half_neg < -delta);
@@ -48,11 +48,11 @@ f32 EgWorld_StepWrappedAngle(f32 *angle_out, f32 target_angle, f32 step) {
     }
 
     *angle_out = wrapped_current;
-    return EgWorld_StepAngleTowards(angle_out, wrapped_target, step);
+    return EgWorld_StepFloatTowards(angle_out, wrapped_target, step);
 }
 
 EgWorldMenuArrowTask *EgWorld_CreateMenuArrowPairTask(s32 show_left, s32 show_right) {
-    EgWorldMenuArrowTask *task = EgWorld_AllocMenuTask();
+    EgWorldMenuArrowTask *task = PoolAlpha_AllocSlot();
 
     if (task == NULL) {
         return NULL;
@@ -105,6 +105,6 @@ EgWorldMenuArrowTask *EgWorld_CreateMenuArrowPairTask(s32 show_left, s32 show_ri
     }
 
     task->cursor_active = 0;
-    task->callback = EgWorld_UpdateMenuArrowsTask;
+    task->callback = EgWorld_UpdateMenuArrowPairTask;
     return task;
 }

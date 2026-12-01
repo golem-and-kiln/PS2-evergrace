@@ -535,7 +535,7 @@ void EgRender_EmitAmbientSlotPool(EgRenderW11SlotPool *pool) {
             continue;
         }
 
-        if (g_egrender_w11_emit_fov_half_angle < func_001B03C0(atan2f(dx, dz), g_egfield_env_matrices.yaw_d4)) {
+        if (g_egrender_w11_emit_fov_half_angle < EgUtil_AngleAbsDiff(atan2f(dx, dz), g_egfield_env_matrices.yaw_d4)) {
             continue;
         }
 
@@ -561,7 +561,7 @@ static void eg_render_w11_send_init_gif_setup(void) {
     pkt[3].lo = 0ULL;
     pkt[3].hi = 0x8ULL;
 
-    GifDma_SendScratchpadChain(eg_render_w11_ptr_to_u32(pkt), 4u);
+    GifDma_SendScratchpadChain((u32)(uintptr_t)pkt, 4u);
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1u) ? 1u : 0u;
 }
 
@@ -767,7 +767,7 @@ void EgRender_RenderAmbientSlotPool(void) {
         if (tri_vert_count != 0) {
             u32 qwc = (u32)(cur - pkt);
             pkt[3].lo = (u64)((u32)tri_vert_count | 0x8000u) | (0x3029C000ULL << 32);
-            GifDma_SendScratchpadChain(eg_render_w11_ptr_to_u32(pkt), qwc);
+            GifDma_SendScratchpadChain((u32)(uintptr_t)pkt, qwc);
             g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1u) ? 1u : 0u;
         }
     }
@@ -783,7 +783,7 @@ static f32 eg_render_w11_update_heading_history(EgRenderW11SpecialEntity *entity
     );
 
     for (i = 15; i > 0; i--) {
-        sum += func_001B03C0(entity->heading_history[i], entity->heading_history[i - 1]);
+        sum += EgUtil_AngleAbsDiff(entity->heading_history[i], entity->heading_history[i - 1]);
         entity->heading_history[i] = entity->heading_history[i - 1];
     }
 
@@ -814,7 +814,7 @@ static void eg_render_w11_update_special_approach(EgRenderW11SpecialEntity *enti
 
         entity->state_1f0 = 3u;
         entity->bone_idx_1f1 = (u8)g_egfield_upper_bone_indices[1];
-        entity->angle_diff_1fc = func_001B0380(g_egfield_spawn_pos.rot.y, entity->base.rot.y);
+        entity->angle_diff_1fc = EgUtil_AngleSignedDiff(g_egfield_spawn_pos.rot.y, entity->base.rot.y);
         entity->base.pos = bone_pos;
         entity->heading_history[0] = atan2f(
             g_egfield_spawn_pos.pos.x - g_egfield_spawn_pos.prev_pos.x,
@@ -869,7 +869,7 @@ static void eg_render_w11_update_special_attached(EgRenderW11SpecialEntity *enti
         u32 pending_idx = ((u32)(rand() & 0xFFFF) * (u32)entity->entry_count_200) >> 16;
         EgWorld_EnqueuePendingEntry((u8)pending_idx, 4);
         if (((u32)(rand() & 0xFFFF) >> 13) == 0u) {
-            func_00195820(0x80u);
+            EgAnim_ApplyStatusTimerMask(0x80u);
         }
     }
 

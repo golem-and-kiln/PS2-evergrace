@@ -27,16 +27,16 @@ void EgWorld_RunSelectMenuLoop(s32 mode) {
 
     do {
         EgBoot_SyncAndSwapDisplayBuffers(0);
-        func_001A9D40();
+        EgWorld_PollPadInputsAndSyncSlots();
         EgWorld_AdjustFadeBanks();
         EgBoot_SubmitGifTriplet(0x14U, 8U, 1U);
         EgBoot_SetGsClamp(8, 1, 1, 0, 0, 0, 0);
-        func_001020E0(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
         if (mode == 0) {
             EgBoot_UploadGsTexture(g_egscript_vram_texture_handles[3], 0x1E40, 0, 0, 0x700, 0x20, 0);
         }
         EgWorld_UpdateSoundChannels();
-        func_001A2120();
+        EgWorld_ProcessRecordPoolTasks();
         g_egequip_default_state_id += 1U;
         sceGsSyncPath(0, 0);
         FlushCache(0);
@@ -129,7 +129,7 @@ void EgWorld_UpdateItemSlotGridTask(EgWorldW7ItemGridTask *task) {
             s32 cur_x = body->base_x;
             for (i = 0; i < 5; i++) {
                 body->slots[i] = eg_w7_as_grid_slot(
-                    func_0019E058(body->scroll_offset + i, cur_x, body->base_y, 0, 0, body->param_68));
+                    EgAnim_CreateDetailSpriteWidget(body->scroll_offset + i, cur_x, body->base_y, 0, 0, body->param_68));
                 cur_x += body->step_x;
             }
             GifDma_SendDefaultChain();
@@ -158,7 +158,7 @@ void EgWorld_UpdateItemSlotGridTask(EgWorldW7ItemGridTask *task) {
             for (i = 0; i < 5; i++) {
                 if (entry_idx < (s32)g_eganim_list_entry_count) {
                     body->slots[10 + i] = eg_w7_as_grid_slot(
-                        func_0019E058(entry_idx, cur_x, row_y, 0, 0, body->param_68));
+                        EgAnim_CreateDetailSpriteWidget(entry_idx, cur_x, row_y, 0, 0, body->param_68));
                 } else {
                     body->slots[10 + i] = NULL;
                 }
@@ -382,7 +382,7 @@ void EgWorld_UpdateEquipSlotGridTask(EgWorldW7EquipGridTask *task) {
             s32 old_sel = selected + 5;
             s32 cur_x = body->base_x;
             for (i = 0; i < 5; i++) {
-                body->slots[i] = eg_w7_as_grid_slot(func_001A3F80(
+                body->slots[i] = eg_w7_as_grid_slot(EgWorld_CreateGridSlotTask(
                     body->category_a, body->category_b, body->scroll_offset + i, cur_x, body->base_y, 0, 0, body->param_70));
                 cur_x += body->step_x;
             }
@@ -411,7 +411,7 @@ void EgWorld_UpdateEquipSlotGridTask(EgWorldW7EquipGridTask *task) {
             s32 rem;
             for (i = 0; i < 5; i++) {
                 if (entry_idx < cat_entry->item_count) {
-                    body->slots[10 + i] = eg_w7_as_grid_slot(func_001A3F80(
+                    body->slots[10 + i] = eg_w7_as_grid_slot(EgWorld_CreateGridSlotTask(
                         body->category_a, body->category_b, entry_idx, cur_x, row_y, 0, 0, body->param_70));
                 } else {
                     body->slots[10 + i] = NULL;
@@ -596,12 +596,12 @@ void EgWorld_InitItemDetailPreview(EgWorldW7DetailPreviewTask *task) {
     }
 
     inv = eg_w7_get_inventory_block(body->category_a, body->category_b, body->item_index);
-    if (func_00152998(0) != 1) {
+    if (EgStage_StepEquipPreviewLoad(0) != 1) {
         return;
     }
 
     if ((u32)(body->category_b - 1) < 3U) {
-        s32 render_slot = func_0014F030(body->category_a, body->category_b, body->item_index);
+        s32 render_slot = EgScript_GetGroupSlotByte04(body->category_a, body->category_b, body->item_index);
         EgScript_SelectRenderSlot((render_slot > -1) ? render_slot : 0);
     }
 
@@ -733,7 +733,7 @@ void EgWorld_InitItemDetailPreview(EgWorldW7DetailPreviewTask *task) {
             0x7F,
             0x00808080U,
             (u32)(parent_box->ready_flag + 1));
-        body->stat_values[i] = func_001A3638(
+        body->stat_values[i] = EgWorld_CreateStatBarTask(
             0,
             parent_box->pos_x + 0x3C,
             parent_box->pos_y + y_offset + 6,
@@ -776,7 +776,7 @@ void EgWorld_InitItemDetailPreview(EgWorldW7DetailPreviewTask *task) {
             0x7F,
             0x00808080U,
             (u32)(parent_box->ready_flag + 1));
-        body->attr_values_a[i] = func_001A3638(
+        body->attr_values_a[i] = EgWorld_CreateStatBarTask(
             0,
             parent_box->pos_x + 0x0A,
             parent_box->pos_y + row_y_b,
@@ -787,7 +787,7 @@ void EgWorld_InitItemDetailPreview(EgWorldW7DetailPreviewTask *task) {
             0,
             2,
             parent_box->ready_flag + 1);
-        body->attr_values_b[i] = func_001A3638(
+        body->attr_values_b[i] = EgWorld_CreateStatBarTask(
             0,
             parent_box->pos_x + 0x90,
             parent_box->pos_y + row_y_b,
@@ -801,7 +801,7 @@ void EgWorld_InitItemDetailPreview(EgWorldW7DetailPreviewTask *task) {
     }
 
     body->arrow_pair = EgWorld_CreateMenuArrowPairTask(1, 1);
-    eg_w7_set_task_callback(&task->header, func_001A5590);
+    eg_w7_set_task_callback(&task->header, EgWorld_UpdatePanelPairCleanup);
 }
 
 void EgWorld_UpdateConfirmDialogTask(EgWorldW7ConfirmTask *task) {
@@ -853,7 +853,7 @@ void EgWorld_UpdateConfirmDialogTask(EgWorldW7ConfirmTask *task) {
                 0x00F43400,
                 0x40,
                 0));
-            body->prompt_box = eg_w7_as_confirm_box(func_001A3280(
+            body->prompt_box = eg_w7_as_confirm_box(EgWorld_CreateBobbingArrowTask(
                 eg_w7_preset_u64_ptr(g_egworld_shop_tab_presets, 0),
                 eg_w7_preset_s32_ptr(g_egworld_shop_tab_presets, 8),
                 base_x + 0x17,
@@ -864,7 +864,7 @@ void EgWorld_UpdateConfirmDialogTask(EgWorldW7ConfirmTask *task) {
                 0x7F,
                 0x00808080U,
                 0x00F43400U));
-            body->yes_text = eg_w7_as_confirm_text(func_001A42B0(
+            body->yes_text = eg_w7_as_confirm_text(EgWorld_CreateSliderBarTask(
                 eg_w7_preset_u64_ptr(g_egworld_shop_tab_presets, 0x160),
                 eg_w7_preset_s32_ptr(g_egworld_shop_tab_presets, 0x168),
                 0x800,
@@ -874,7 +874,7 @@ void EgWorld_UpdateConfirmDialogTask(EgWorldW7ConfirmTask *task) {
                 0x7F,
                 0x00F433A0U,
                 1));
-            body->no_text = eg_w7_as_confirm_text(func_001A42B0(
+            body->no_text = eg_w7_as_confirm_text(EgWorld_CreateSliderBarTask(
                 eg_w7_preset_u64_ptr(g_egworld_shop_tab_presets, 0x180),
                 eg_w7_preset_s32_ptr(g_egworld_shop_tab_presets, 0x188),
                 0,
@@ -991,7 +991,7 @@ void EgWorld_UpdateSortDialogTask(EgWorldW7SortTask *task) {
     parent->body.arrow_widget->visible_flag = 1;
 
     if (g_egcombat_color_slots[5] == 1U) {
-        body->sub_grid = eg_w7_as_detail_panel(func_001A43A0(body->sort_category, body->cursor_index));
+        body->sub_grid = eg_w7_as_detail_panel(EgWorld_CreateEquipDetailPanel(body->sort_category, body->cursor_index));
         body->label_a->visible_flag = 0;
         body->label_b->visible_flag = 0;
         parent->body.arrow_widget->visible_flag = 0;
@@ -1188,7 +1188,7 @@ void EgWorld_UpdateSoundChannels(void) {
                         if (chan->max_dist > 0 && (chan->flags & 2U) != 0U) {
                             if (chan->max_dist < dist_i) {
                                 chan->flags = (chan->flags | 4U) & 0x7FU;
-                                func_001B8768(ch);
+                                EgUtil_ReleaseSoundVoice(ch);
                             } else if ((chan->flags & 4U) != 0U) {
                                 chan->flags = (chan->flags & 0xFFFFFFFBU) | 0x80U;
                                 if ((chan->flags & 0x20U) != 0U) {
@@ -1254,7 +1254,7 @@ void EgWorld_UpdateSoundChannels(void) {
                     }
 
                     if ((chan->flags & 0x80U) != 0U) {
-                        func_001B8548(
+                        EgUtil_InitSoundVoice(
                             ch,
                             eg_w7_get_bank_note_base(chan->bank_ptr),
                             ch & 0xF,
@@ -1265,9 +1265,9 @@ void EgWorld_UpdateSoundChannels(void) {
                             (s8)pan);
                         chan->flags &= 0x7FU;
                     } else {
-                        func_001B8858(1, ch, (s8)pan);
-                        func_001B8858(2, ch, pitch);
-                        func_001B8858(0, ch, vol);
+                        EgUtil_SendVoiceCmd(1, ch, (s8)pan);
+                        EgUtil_SendVoiceCmd(2, ch, pitch);
+                        EgUtil_SendVoiceCmd(0, ch, vol);
                     }
                 }
             }
@@ -1290,29 +1290,29 @@ void EgWorld_UpdateSoundChannels(void) {
         }
     }
 
-    func_001B8A98();
+    EgUtil_FlushSoundCmdBuffer();
 
     {
         s32 rpc_state = g_egworld_w7_rpc_state;
         if (rpc_state == 0) {
-            s32 res = func_001B6698(1, 0x30B0);
+            s32 res = EgUtil_SendSoundRpcCmd(1, 0x30B0);
             if (res == 1) {
-                func_001B6698(1, 0x3020, 1, 0);
+                EgUtil_SendSoundRpcCmd(1, 0x3020, 1, 0);
                 g_egworld_w7_rpc_state = res;
             }
         } else if (rpc_state == 1) {
-            if (func_001B6698(1, 0x3090, 1) == 0) {
-                func_001B6698(1, 0x3050, 1);
+            if (EgUtil_SendSoundRpcCmd(1, 0x3090, 1) == 0) {
+                EgUtil_SendSoundRpcCmd(1, 0x3050, 1);
                 g_egworld_w7_rpc_state = 3;
             }
         } else if (rpc_state == 2) {
-            if (func_001B6698(1, 0x3090, 1) == 0) {
+            if (EgUtil_SendSoundRpcCmd(1, 0x3090, 1) == 0) {
                 g_egworld_w7_rpc_state = 3;
-                func_001B6698(1, 0x3030, 1);
+                EgUtil_SendSoundRpcCmd(1, 0x3030, 1);
                 g_egworld_w7_rpc_state = -1;
             }
         } else if (rpc_state == 3) {
-            func_001B6698(1, 0x3030, 1);
+            EgUtil_SendSoundRpcCmd(1, 0x3030, 1);
             g_egworld_w7_rpc_state = -1;
         }
     }

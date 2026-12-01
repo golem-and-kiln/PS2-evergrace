@@ -179,8 +179,7 @@ extern f32 g_egfield_facing_offset_b;
 extern f32 g_egfield_step_up_max;
 extern f32 g_egfield_step_down_max;
 extern f32 g_egfield_fall_slope_scale;
-extern void *g_egfield_arena_cursor;
-extern EgFieldEquipSlot g_egfield_equip_slots[11];
+extern void *g_egcore_draw_slice_cursor;
 extern EgFieldRigPart g_egfield_player_rigs[11];
 
 void sceVu0RotMatrixX(EgFieldMatrix4 *dst, const EgFieldMatrix4 *src, f32 angle);
@@ -189,11 +188,11 @@ void sceVu0RotMatrixZ(EgFieldMatrix4 *dst, const EgFieldMatrix4 *src, f32 angle)
 f32 atan2f(f32 y, f32 x);
 f32 sqrtf(f32 value);
 size_t strlen(const char *text);
-f32 EgField_AngleDiff(f32 target, f32 current);
-const char *EgField_DecodeTextGlyph(const char *text, u16 *dst_glyph);
-void EgField_ApproachFloat(f32 *value_ptr, f32 target, f32 factor, f32 max_step);
-EgFieldTrackLink *EgField_AlignArenaPtr(void *cursor, s32 alignment);
-void EgField_DrawEquipPart(EgFieldMoveEntity *entity, u32 anim_id, u32 frame, void *slot_work);
+f32 EgUtil_AngleSignedDiff(f32 target, f32 current);
+const char *EgAnim_DecodeNextGlyph(const char *text, u16 *dst_glyph);
+void EgWorld_LerpStepFloatTowards(f32 *value_ptr, f32 target, f32 factor, f32 max_step);
+EgFieldTrackLink *Memory_AlignUp(void *cursor, s32 alignment);
+void EgCombat_DispatchUnitEvent(EgFieldMoveEntity *entity, u32 anim_id, u32 frame, void *slot_work);
 
 void EgField_UpdateSkyMatrices(void);
 void EgField_ApplyPushImpulses(EgFieldMoveEntity *entity, s32 skip_facing_update);

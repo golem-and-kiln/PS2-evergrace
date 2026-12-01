@@ -40,21 +40,21 @@ void EgBoot_InitDisplayBuffers(void) {
     g_egboot_screen_offset_x = 0.0f;
     g_egboot_screen_offset_y = 0.0f;
     g_egcore_display_env_flag = 0;
-    g_egcore_gif_buffer_index = 0;
+    g_egcore_gif_buffer_index = 0U;
 
     EgBoot_UpdateViewScreenMatrices(1);
 }
 
 void EgBoot_InitSubsystems(void) {
     EgAnim_ClearGsTextureMemory();
-    func_001B0690();
-    func_001B0608();
+    EgUtil_InitCdStream();
+    EgUtil_InitTimerStub();
     SCE__sceSifInitIopHeap();
-    func_001A8DA0();
+    EgWorld_InitSoundSystem();
     EgWorld_ResetDefaultWeights();
     EgBoot_InitMemoryArenas();
-    func_00129FD8();
-    func_0018D0E0();
+    EgField_InitAllSpawnSlots();
+    EgRender_NoopStub();
     EgActor_ResetSlotTables();
 }
 
@@ -62,7 +62,7 @@ void EgBoot_FlushRenderPasses(s32 param_a, s32 param_b, s32 param_c) {
     s32 pass_idx;
 
     for (pass_idx = 2; pass_idx > 0; pass_idx--) {
-        func_00103368(param_a, param_b, param_c);
+        EgBoot_DrawCenterFadeOverlay(param_a, param_b, param_c);
         sceGsSyncPath(0, 0);
         FlushCache(0);
         while ((*EGBOOT_GIF_D2_CHCR & EGBOOT_DMAC_CHCR_ACTIVE) != 0U) {
@@ -189,8 +189,8 @@ void EgBoot_InitGraphicsState(void) {
     s32 idx;
 
     EgBoot_SetGsPabe(0);
-    func_00102598(0x4C, 0, 0, 0, 0);
-    func_00102598(0x4D, 0, 0, 0, 0);
+    EgBoot_WriteGsRegPacked16(0x4C, 0, 0, 0, 0);
+    EgBoot_WriteGsRegPacked16(0x4D, 0, 0, 0, 0);
     EgBoot_SetGsClamp(8, 0, 0, 0, 0, 0, 0);
     EgBoot_SetGsClamp(9, 0, 0, 0, 0, 0, 0);
     EgBoot_WriteGsRegPacked15(0x3B, 0x80, 0, 0x80);
@@ -219,14 +219,14 @@ void EgBoot_SubmitParticleDrawTasks(void) {
         if (slot->active == 0) {
             continue;
         }
-        func_00109E90(slot);
+        EgBoot_UpdateParticleTransformScaled(slot);
         bucket = (s32)(slot->sort_depth / EGBOOT_PARTICLE_DEPTH_SCALE) + 2;
         slot->ot_bucket = bucket;
         if ((bucket < EGBOOT_OT_MIN_BUCKET) || (bucket >= EGBOOT_OT_MAX_BUCKET)) {
             slot->visible_flag = 0U;
             continue;
         }
-        table = (slot->ot_table_select == 0U) ? g_egboot_ot_table_a : g_egboot_ot_table_b;
+        table = (slot->ot_table_select == 0U) ? g_egboot_slot_id_table_a : g_egboot_slot_id_table_b;
         slot->ot_next = table[bucket];
         table[bucket] = slot;
     }

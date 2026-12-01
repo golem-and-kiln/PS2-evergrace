@@ -642,7 +642,7 @@ void EgCore_DrawAttachmentOverlays(s32 mode) {
         return;
     }
 
-    func_001020E0(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
     pitch = g_egfield_env_matrices.rot_x;
@@ -699,14 +699,14 @@ static void egcore_w10_assign_per_unit_scratch_banks(
 ) {
     EgCoreW10DrawUnit *unit = slice->pool_start;
     EgCoreW10DrawSliceEntry *entry = slice->unit_table;
-    u32 spr_limit = egcore_w10_ptr_to_u32(g_egcore_gif_buffers[0]);
+    u32 spr_limit = (u32)(uintptr_t)g_egcore_gif_buffers[0];
     u32 idx;
 
     for (idx = 0U; idx < unit_count; idx++) {
-        u32 bank0 = egcore_w10_ptr_to_u32(g_egboot_scratch_bank_ptr_0);
-        u32 bank2 = egcore_w10_ptr_to_u32(g_egboot_scratch_bank_ptr_2);
-        u32 bank1 = egcore_w10_ptr_to_u32(g_egboot_scratch_bank_ptr_1);
-        u32 bank3 = egcore_w10_ptr_to_u32(g_egboot_scratch_bank_ptr_3);
+        u32 bank0 = (u32)(uintptr_t)g_egboot_scratch_bank_ptr_0;
+        u32 bank2 = (u32)(uintptr_t)g_egboot_scratch_bank_ptr_2;
+        u32 bank1 = (u32)(uintptr_t)g_egboot_scratch_bank_ptr_1;
+        u32 bank3 = (u32)(uintptr_t)g_egboot_scratch_bank_ptr_3;
         u32 sz38 = (u32)unit->vert_count_38 << 4;
         u32 sz40 = (u32)unit->vert_count_40 << 4;
         u32 spr_cur = EGCORE_W10_SPR_BASE;
@@ -743,16 +743,16 @@ static void egcore_w10_assign_packed_scratch_banks(
 ) {
     EgCoreW10DrawUnit *unit = slice->pool_start;
     EgCoreW10DrawSliceEntry *entry;
-    u32 spr_limit = egcore_w10_ptr_to_u32(g_egcore_gif_buffers[0]);
+    u32 spr_limit = (u32)(uintptr_t)g_egcore_gif_buffers[0];
     u32 total_38 = 0U;
     u32 total_40 = 0U;
     u32 total_38_bytes;
     u32 total_40_bytes;
     u32 spr_cur = EGCORE_W10_SPR_BASE;
-    u32 base0 = egcore_w10_ptr_to_u32(g_egboot_scratch_bank_ptr_0);
-    u32 base1 = egcore_w10_ptr_to_u32(g_egboot_scratch_bank_ptr_2);
-    u32 base2 = egcore_w10_ptr_to_u32(g_egboot_scratch_bank_ptr_1);
-    u32 base3 = egcore_w10_ptr_to_u32(g_egboot_scratch_bank_ptr_3);
+    u32 base0 = (u32)(uintptr_t)g_egboot_scratch_bank_ptr_0;
+    u32 base1 = (u32)(uintptr_t)g_egboot_scratch_bank_ptr_2;
+    u32 base2 = (u32)(uintptr_t)g_egboot_scratch_bank_ptr_1;
+    u32 base3 = (u32)(uintptr_t)g_egboot_scratch_bank_ptr_3;
     u32 idx;
 
     for (idx = 0U; idx < unit_count; idx++) {
@@ -853,10 +853,10 @@ void EgCore_AllocDrawSliceWithScratchBanks(
             sub_cursor += 0x30U;
             if (extra_quads != NULL && extra_idx < 4) {
                 EgCoreW10QuadwordWords *dst = &extra_quads[extra_idx];
-                dst->w0 = egcore_w10_ptr_to_u32(sub_entry + 0x30U);
-                dst->w1 = egcore_w10_ptr_to_u32(sub_entry + 0x50U);
-                dst->w2 = egcore_w10_ptr_to_u32(sub_entry + 0x70U);
-                dst->w3 = egcore_w10_ptr_to_u32(sub_entry);
+                dst->w0 = (u32)(uintptr_t)(sub_entry + 0x30U);
+                dst->w1 = (u32)(uintptr_t)(sub_entry + 0x50U);
+                dst->w2 = (u32)(uintptr_t)(sub_entry + 0x70U);
+                dst->w3 = (u32)(uintptr_t)sub_entry;
                 if (extra_idx == 0) {
                     egcore_w10_copy_quad_words(&extra_quads[1], extra_quads);
                     egcore_w10_copy_quad_words(&extra_quads[2], extra_quads);

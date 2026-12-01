@@ -2,8 +2,8 @@
 #include "util/sound_slot_stream.h"
 
 void EgUtil_ShutdownMoviePlayer(void) {
-    func_001B1578(g_egutil_movie_mem.ctx_buf);
-    func_001B36B8(&g_egutil_movie_ring_state);
+    MovieReadBuf_Delete(g_egutil_movie_mem.ctx_buf);
+    MovieOut_Delete(&g_egutil_movie_ring_state);
     TerminateThread(g_egutil_movie_video_thread_id);
     DeleteThread(g_egutil_movie_video_thread_id);
     TerminateThread(g_egutil_movie_io_thread_id);
@@ -13,7 +13,7 @@ void EgUtil_ShutdownMoviePlayer(void) {
     SCE__internal_sub_001BEE80(2);
     RemoveIntcHandler(2, g_egutil_movie_video_state.vblank_handler_id);
     MovieVideo_Delete(&g_egutil_movie_video_state);
-    func_001B1808(&g_egutil_movie_audio_state);
+    MovieAudio_Delete(&g_egutil_movie_audio_state);
     SCE__sceClose(g_egutil_movie_file_fd);
 }
 
@@ -32,7 +32,7 @@ s32 Movie_AudioCallback(void *mpeg, EgUtilW11MpegCbData *cb_data, EgUtilW11RingB
     (void)mpeg;
     len_rem = cb_data->len - 4;
     src_addr = cb_data->data + 4U;
-    ring_end = egutil_w11_ptr_to_u32(read_buf) + (u32)read_buf->capacity;
+    ring_end = (u32)(uintptr_t)(read_buf->buffer + (u32)read_buf->capacity);
     if (src_addr >= ring_end) {
         src_addr -= (u32)read_buf->capacity;
     }
@@ -68,7 +68,7 @@ void MovieAudio_BeginPut(
         u32 header_pos = audio_state->header_pos;
 
         *out_size0 = 0x28 - (s32)header_pos;
-        *out_addr0 = egutil_w11_ptr_to_u32(audio_state) + header_pos + 4U;
+        *out_addr0 = (u32)(uintptr_t)(&audio_state->header_bytes[header_pos]);
         *out_size1 = audio_state->ring_size;
         *out_addr1 = audio_state->ring_base;
     } else {
@@ -205,7 +205,7 @@ s32 MovieVideo_Flush(EgUtilW11MovieVideoState *video_state) {
     s32 size1;
     s32 copied;
 
-    func_001B30D0(video_state, &addr0, &size0, &addr1, &size1);
+    MovieVideo_BeginPut(video_state, &addr0, &size0, &addr1, &size1);
     if (size0 + size1 < 4) {
         return 0;
     }
@@ -220,7 +220,7 @@ s32 MovieVideo_Flush(EgUtilW11MovieVideoState *video_state) {
         NULL,
         0
     );
-    func_001B30D8(&g_egutil_movie_video_state, copied);
+    MovieVideo_EndPut(&g_egutil_movie_video_state, copied);
     MovieStream_Flush(&video_state->stream);
     if (video_state->field_a8 == 0) {
         video_state->field_a8 = 2;
@@ -234,23 +234,23 @@ s32 MovieVideo_DecodeAll(EgUtilW11MovieVideoState *video_state) {
     while (SCE__internal_sub_001CA160(video_state) == 0) {
         u32 dst;
 
-        if (func_001B3130(video_state) == 1) {
+        if (MovieVideo_GetStatus(video_state) == 1) {
             ret = -1;
             break;
         }
 
         dst = MovieOut_GetWriteSlot(&g_egutil_movie_ring_state);
         while (dst == 0U) {
-            func_001B0E48();
+            EgUtil_YieldThread();
             dst = MovieOut_GetWriteSlot(&g_egutil_movie_ring_state);
         }
 
         if (sceMpegGetPicture(video_state, dst, EGUTIL_W11_MPEG_PICTURE_PARAM) < 0) {
-            func_001B1228(g_egutil_w11_mpeg_decode_err_msg);
+            Movie_DebugPrint(g_egutil_w11_mpeg_decode_err_msg);
         }
 
-        func_001B36E8(&g_egutil_movie_ring_state);
-        func_001B0E48();
+        MovieOut_PushWriteSlot(&g_egutil_movie_ring_state);
+        EgUtil_YieldThread();
     }
 
     sceMpegReset(video_state);
@@ -311,14 +311,14 @@ void EgUtil_ShutdownSoundDriver(void) {
     s32 i;
     EgUtilW11SoundMgr *mgr;
 
-    func_001B6A18();
-    func_001B6698(1, 0x3030, 0);
-    func_001B6698(1, 0x3030, 1);
+    EgUtil_DisableSoundSystem();
+    EgUtil_SendSoundRpcCmd(1, 0x3030, 0);
+    EgUtil_SendSoundRpcCmd(1, 0x3030, 1);
 
     mgr = g_egutil_slot_table;
     for (i = 0; i < (s32)EGUTIL_W11_AUX_SLOT_COUNT; i++) {
         if (mgr->aux_slots[i].active != 0U) {
-            func_001B82F8(i);
+            EgUtil_FreeAuxSoundSlot(i);
         }
     }
 
@@ -329,7 +329,7 @@ void EgUtil_ShutdownSoundDriver(void) {
         }
     }
 
-    func_001B6698(1, 0x20);
+    EgUtil_SendSoundRpcCmd(1, 0x20);
     FlushCache(0);
 }
 
@@ -348,11 +348,11 @@ s32 EgUtil_CommitSoundBankToSpu(s32 slot_index, s32 mode, u32 spu_addr) {
     }
 
     slot->base_addr = spu_addr;
-    if (func_001B6698(1, 0x1010, (s32)slot->slot_id, spu_addr, slot->addr_00, (s32)slot->flag_1b) != 0) {
+    if (EgUtil_SendSoundRpcCmd(1, 0x1010, (s32)slot->slot_id, spu_addr, slot->addr_00, (s32)slot->flag_1b) != 0) {
         return -1;
     }
 
-    if ((u32)func_001B6698(1, 0x90, (s32)slot->reserved_1a, 0, slot->addr_08, slot->base_addr, slot->size_14) != slot->size_14) {
+    if ((u32)EgUtil_SendSoundRpcCmd(1, 0x90, (s32)slot->reserved_1a, 0, slot->addr_08, slot->base_addr, slot->size_14) != slot->size_14) {
         return -1;
     }
 
@@ -458,7 +458,7 @@ s32 EgUtil_FlushSoundCmdBuffer(void) {
     }
 
     cmd_buf[0] = 0U;
-    func_001B6698(1, 0x1080);
+    EgUtil_SendSoundRpcCmd(1, 0x1080);
     return 0;
 }
 
@@ -484,8 +484,8 @@ s32 EgUtil_OpenSoundStream(s32 channel, const char *path, s32 param2) {
         return -1;
     }
 
-    if (func_001B6698(1, 0x3040, ch, param2) != 0) {
-        func_001B6698(1, 0x3030, ch);
+    if (EgUtil_SendSoundRpcCmd(1, 0x3040, ch, param2) != 0) {
+        EgUtil_SendSoundRpcCmd(1, 0x3030, ch);
         return -1;
     }
 
@@ -493,8 +493,8 @@ s32 EgUtil_OpenSoundStream(s32 channel, const char *path, s32 param2) {
 }
 
 s32 EgUtil_OpenSoundBankStream(s32 channel, const char *path, s32 param2) {
-    if (func_001B6698(1, 0x3040, channel, param2) != 0) {
-        func_001B6698(1, 0x3030, channel);
+    if (EgUtil_SendSoundRpcCmd(1, 0x3040, channel, param2) != 0) {
+        EgUtil_SendSoundRpcCmd(1, 0x3030, channel);
         return -1;
     }
 
@@ -512,7 +512,7 @@ s32 EgUtil_OpenSoundBankStream(s32 channel, const char *path, s32 param2) {
     );
 
     if (g_egutil_w11_snd_rpc_recv_buf[0] != 0) {
-        func_001B6698(1, 0x3030, channel);
+        EgUtil_SendSoundRpcCmd(1, 0x3030, channel);
         return -1;
     }
 
@@ -521,12 +521,12 @@ s32 EgUtil_OpenSoundBankStream(s32 channel, const char *path, s32 param2) {
 
 s32 EgUtil_AllocSoundStreamSlot(
     s32 channel_flags,
-    s16 param_08,
-    s16 param_0a,
-    s16 param_0c,
-    s16 param_10,
-    s16 param_14,
-    s16 param_16) {
+    s16 vol_left,
+    s16 vol_right,
+    s16 rate_mode,
+    s16 loop_mode,
+    s16 bank_left,
+    s16 bank_right) {
     EgUtilW11SoundMgr *mgr = g_egutil_slot_table;
     s32 idx;
     EgUtilW11StreamSlot *slot;
@@ -544,12 +544,12 @@ s32 EgUtil_AllocSoundStreamSlot(
     slot = &mgr->stream_slots[idx];
     slot->state = 1;
     slot->field_04 = (u32)channel_flags | 0x100U;
-    slot->field_08 = param_08;
-    slot->field_0a = param_0a;
-    slot->field_0c = (s32)param_0c;
-    slot->field_10 = (s32)param_10;
-    slot->field_14 = param_14;
-    slot->field_16 = param_16;
+    slot->field_08 = vol_left;
+    slot->field_0a = vol_right;
+    slot->field_0c = (s32)rate_mode;
+    slot->field_10 = (s32)loop_mode;
+    slot->field_14 = bank_left;
+    slot->field_16 = bank_right;
     FlushCache(0);
     return idx;
 }

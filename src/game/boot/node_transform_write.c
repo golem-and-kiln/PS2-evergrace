@@ -201,7 +201,7 @@ void EgBoot_SubmitSpriteOverlayGif(const EgBootW12OverlayCmd *cmd) {
     pkt->words[3] = 0x0U;
     pkt++;
 
-    GifDma_SendScratchpadChain(egboot_w12_ptr_to_u32(pkt_base), egboot_w12_qwc_diff(pkt, pkt_base));
+    GifDma_SendScratchpadChain((u32)(uintptr_t)pkt_base, egboot_w12_qwc_diff(pkt, pkt_base));
 
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
     pkt = egboot_w12_gif_buf(g_egcore_gif_buffer_index);

@@ -300,10 +300,6 @@ static inline f32 eg_render_w11_bits_to_f32(u32 bits) {
     return out;
 }
 
-static inline u32 eg_render_w11_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
 static inline EgRenderW11GifQword *eg_render_w11_gif_qword_buf(u32 idx) {
     return (EgRenderW11GifQword *)(void *)g_egcore_gif_buffers[idx];
 }
@@ -492,8 +488,8 @@ extern void EgCore_EvalEntityPartTransformA(
 );
 extern void EgRender_UpdateEmitterEffect(EgRenderW11Entity *entity, EgRenderW11Task *task);
 extern void EgRender_UpdateAttachedHitEffect(EgRenderW11Entity *entity, EgRenderW11Task *task);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 extern void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc);
 extern void sceVu0RotMatrixZ(EgRenderW11Mat44 *dst, const EgRenderW11Mat44 *src, f32 angle);
 extern void sceVu0RotMatrixX(EgRenderW11Mat44 *dst, const EgRenderW11Mat44 *src, f32 angle);
@@ -502,7 +498,7 @@ extern s32 EgField_UpdateEntityAnimAlt(EgRenderW11Entity *entity, s32 anim_id, s
 extern s32 EgWorld_LerpStepWrappedAngle(f32 *angle_out, f32 target_angle, f32 ratio, f32 min_step);
 extern s32 EgUtil_StepAngleVec3Linear(EgRenderW11Vec3 *target, EgRenderW11Vec3 *current, f32 ratio, f32 min_step);
 extern void EgWorld_EnqueuePendingEntry(u8 kind, s16 param);
-extern void func_00195820(u32 flags);
+extern void EgAnim_ApplyStatusTimerMask(u32 flags);
 extern s32 EgRender_DispatchEffectSlot(s32 mode, s32 param_a, s32 param_b, void *arg_a, void *arg_b);
 
 s32 EgRender_SpawnEmitterEffect(

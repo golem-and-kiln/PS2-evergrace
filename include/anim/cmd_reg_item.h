@@ -249,7 +249,7 @@ extern void EgRender_SpawnEmitterTask(
     f32 base_angle,
     f32 jitter);
 extern f32 EgUtil_WrapAngle(f32 angle);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
 extern s32 rand(void);
 extern void EgWorld_StartFadeOut(void *task);
 extern void EgAnim_DismissLinkedWidgets(void *widget);

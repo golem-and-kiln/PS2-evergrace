@@ -73,7 +73,7 @@ void EgMenu_OpenBoxPanel(EgMenuW12PanelLayout *layout) {
     layout->cur_rect.w = layout->target_rect.w;
     layout->cur_rect.h = 0;
     layout->state = 1;
-    layout->callback = func_00165EE8;
+    layout->callback = EgMenu_StepOpenBoxPanel;
     EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 4, 0x3C, 0, 0x40, 0x7F);
 }
 
@@ -167,7 +167,7 @@ void EgMenu_StartItemGridAfterVoice(EgMenuW12EquipMenuState *menu) {
     menu->voice_id = -1;
     menu->preview_summary = EgCombat_AllocTargetHudNode(status_panel->slot_mode);
     menu->item_grid = EgCombat_AllocBatchPassNode();
-    menu->callback = func_0016B2A0;
+    menu->callback = EgMenu_WaitItemGridOpen;
 }
 
 EgMenuW12DetailPanel *EgMenu_CreateDetailPanel(s32 item_id) {
@@ -293,7 +293,7 @@ void EgMenu_StartEquipCloseFade(EgMenuW12EquipMenuState *menu) {
     }
 
     menu->field_54 = 0;
-    func_0016E820();
+    EgMenu_RebuildPlayer0FullEquipSlots();
     EgAnim_RecalcPartyEquipStats();
     EgScript_TriggerSideCompletion();
     menu->callback = EgMenu_StepEquipCloseFade;
@@ -329,7 +329,7 @@ void EgMenu_UpdateEffectPreviewPanel(EgMenuW12EffectPanel *panel) {
         panel->child_node->close_flag = 1U;
     }
     EgCombat_InitFadeTask(panel->layout);
-    panel->callback = func_00169A38;
+    panel->callback = EgMenu_CancelEffectPreviewPanel;
 }
 
 void EgMenu_DismissTargetPreviewArrows(EgMenuW12TargetPreviewCtrl *ctrl) {

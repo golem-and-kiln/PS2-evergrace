@@ -25,7 +25,7 @@ static void eg_equip_w12_step_timed_phase(EgEquipW12Actor *actor, EgEquipW12Acti
 }
 
 static void eg_equip_w12_check_turn_ready(const EgEquipW12Actor *actor, EgEquipW12ActionState *action) {
-    f32 angle_diff = func_001B03C0(action->angle_14, actor->angle);
+    f32 angle_diff = EgUtil_AngleAbsDiff(action->angle_14, actor->angle);
     u8 flag = eg_equip_w12_desc_action(actor->slot_link->descriptor, action->mode_08)->attach_id_01;
 
     if (flag != 0U) {

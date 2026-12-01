@@ -184,7 +184,7 @@ extern EgCoreW10Mat44 g_egcore_w10_attach_work_mat;
 extern u8 g_egcore_w10_hud_strip_palette_src[EGCORE_W10_HUD_PALETTE_SIZE];
 
 /* External callees */
-extern void func_001020E0(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern void EgBoot_SetGsTest(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern void EgBoot_SetGsAlpha(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 fix);
 extern f32 sinf(f32 x);
 extern f32 CRT__cosf(f32 x);
@@ -282,10 +282,6 @@ static inline void egcore_w10_format_s32(u8 *dst, const u8 *fmt, s32 value) {
 }
 
 /* Draw-slice & scratchpad helpers */
-static inline u32 egcore_w10_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
 static inline EgCoreW10DrawSlice *egcore_w10_alloc_slice_block(u32 unit_count, EgCoreW10DrawSliceEntry **out_entries) {
     EgCoreW10DrawSlice *slice = (EgCoreW10DrawSlice *)g_egcore_draw_slice_cursor;
     EgCoreW10DrawSliceEntry *entries = (EgCoreW10DrawSliceEntry *)(slice + 1);

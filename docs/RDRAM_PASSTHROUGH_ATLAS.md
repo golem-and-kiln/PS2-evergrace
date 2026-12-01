@@ -2,7 +2,7 @@
 
 - **Boot ELF:** `SLUS_200.16` | **`$gp` Base:** `0x00332470`
 - **Indexed `$gp` Scalar Globals:** `205` | **Indexed RDRAM Singletons:** `422` | **Curated Semantic Locations:** `35`
-- **C++20 Passthrough Header:** `rdram_passthrough.h` (local port bridge)
+- **C++20 Passthrough Header:** [`../include/kf4/kf4_rdram_passthrough.h`](../include/kf4/kf4_rdram_passthrough.h)
 - **Machine-Readable Index:** [`RDRAM_PASSTHROUGH_ATLAS.json`](RDRAM_PASSTHROUGH_ATLAS.json)
 
 ## 1. Curated & High-Traffic RDRAM Singletons (`0x00240000 .. 0x01FFFFFF`)

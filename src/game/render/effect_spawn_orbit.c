@@ -264,7 +264,7 @@ static s32 eg_render_w10_bind_render_slot(
         task->work_buf_index = work_idx;
     }
 
-    func_0011E458(entity, &g_egscript_render_slot_pool[pool_idx], 5, pos, rot, scale);
+    EgCore_InitEntitySlot(entity, &g_egscript_render_slot_pool[pool_idx], 5, pos, rot, scale);
 
     if ((g_egscript_render_slot_pool[pool_idx].flags_01 & 1u) != 0u) {
         EgCore_UpdateModelMatrixAndQuad(entity);
@@ -547,7 +547,7 @@ static EgRenderW10HitEntry *eg_render_w10_spawn_triggered_hit(
         cb = EgEquip_HandleAttackHitReaction;
     }
 
-    hit = func_001702B0(
+    hit = EgActor_AllocDrawPacket(
         entity,
         hit_param_a,
         (u16)(hit_param_b | (u32)param->hit_flag_byte),

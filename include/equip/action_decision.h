@@ -117,14 +117,14 @@ extern f32 g_egequip_w10_partner_range_sq;
 extern void EgEquip_ComputeTargetGeometry(EgEquipW10Actor *actor, const void *target_actor, EgEquipW10TargetGeometry *out_geom);
 extern s32 EgEquip_ComputeEvadePoint(EgEquipW10Actor *actor, const void *target_actor, EgEquipW10ActionState *action, EgEquipW10TargetGeometry *geom);
 extern s32 Equip_GetSlotAttribute(const EgEquipW10Actor *actor, const EgEquipW10ActionState *action, s32 slot_kind);
-extern s32 func_00139AC0(EgEquipW10Actor *actor, EgEquipW10ActionState *action, s32 mode);
-extern s32 func_0013B480(EgEquipW10Actor *actor, EgEquipW10ActionState *action, u8 aggro_flag);
+extern s32 EgEquip_SetupActionMoveProbe(EgEquipW10Actor *actor, EgEquipW10ActionState *action, s32 mode);
+extern s32 EgEquip_ProcessActorDamageReaction(EgEquipW10Actor *actor, EgEquipW10ActionState *action, u8 aggro_flag);
 extern f32 EgEquip_ComputeMaxAlertScore(const EgEquipW10Actor *actor);
 extern void EgEquip_UpdateEntityVisualScale(EgEquipW10Actor *actor, EgEquipW10ActionState *action);
 extern void EgEquip_SelectNextActionPhase(EgEquipW10Actor *actor, EgEquipW10ActionState *action);
 extern void EgCore_TriggerEntityAttachment(EgEquipW10Actor *actor, s32 attach_id);
 extern EgEquipW10RenderActor *EgRender_FindNthNearestActor(EgEquipW10Actor **actor_ref, s32 rank_index);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 extern s32 rand(void);
 
 s32 EgEquip_UpdateActionDecision(EgEquipW10Actor *actor, EgEquipW10ActionState *action);

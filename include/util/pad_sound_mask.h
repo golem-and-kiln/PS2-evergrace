@@ -247,7 +247,7 @@ extern void sceGsPutDispEnv(const EgUtilW13MovieDisplay *disp);
 extern s32 sceGsSyncV(s32 mode);
 extern s32 DeleteSema(s32 sema_id);
 extern s32 SCE__scePadPortOpen(s32 port, s32 slot, EgUtilW13PadSlot *pad_buf);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
 
 static inline EgUtilW13MovieRingFrame *egutil_w13_ring_frame_at(u32 dma_base, s32 index) {
     u32 addr = dma_base + ((u32)index * EGUTIL_W13_MOVIE_RING_STRIDE);

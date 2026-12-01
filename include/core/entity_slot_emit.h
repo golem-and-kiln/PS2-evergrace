@@ -62,17 +62,15 @@ extern void EgField_InitEntityShadowWork(EgCoreW12EntitySlot *entity);
 extern void EgCore_AllocDrawSlots(EgCoreW12DrawSlot *slot, const EgCoreW12DrawDesc *desc, s32 mode, s32 part_idx);
 extern void EgCore_AllocDrawSliceWithScratchBanks(EgCoreW12DrawSlot *slot, const EgCoreW12DrawDesc *desc, s32 mode, s32 part_idx);
 
-/* Pointer & slice helpers */
-static inline u32 egcore_w12_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
-static inline EgCoreW12ProbeVolume *egcore_w12_u32_to_probe(u32 addr) {
-    return (EgCoreW12ProbeVolume *)(uintptr_t)addr;
-}
-
-static inline void *egcore_w12_advance_ptr(void *ptr, u32 byte_count) {
-    return (void *)((u8 *)ptr + byte_count);
+/* Slice allocator helper */
+static inline EgCoreW12ProbeVolume *egcore_w12_alloc_probe_slice(u32 byte_count) {
+    u8 *cur = (u8 *)g_egcore_draw_slice_cursor;
+    size_t rem = ((uintptr_t)cur) & 0xFU;
+    if (rem != 0U) {
+        cur += (0x10U - rem);
+    }
+    g_egcore_draw_slice_cursor = cur + byte_count;
+    return (EgCoreW12ProbeVolume *)(void *)cur;
 }
 
 /* Lifted functions */

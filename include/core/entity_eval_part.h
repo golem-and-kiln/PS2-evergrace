@@ -199,7 +199,7 @@ extern f32 sinf(f32 x);
 extern f32 sqrtf(f32 x);
 extern f32 atan2f(f32 y, f32 x);
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
-extern void func_0011B030(const EgCoreTex0Reg *tex0, const EgCoreGlyphBox *box, s32 x, s32 y, s32 z, s32 rgb, s32 flags);
+extern void EgCore_EmitDmaTexSprite(const EgCoreTex0Reg *tex0, const EgCoreGlyphBox *box, s32 x, s32 y, s32 z, s32 rgb, s32 flags);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern const u8 *EgAnim_DecodeNextGlyph(const u8 *text, u16 *out_glyph);
 extern void *EgAnim_InitGridSpritesA(u16 packed_id, void *dst);
@@ -226,10 +226,6 @@ static inline u64 egcore_mmio_read64(u32 addr) {
 
 static inline void *egcore_spr_ptr(u32 offset) {
     return (void *)(uintptr_t)(EGCORE_SPR_BASE + offset);
-}
-
-static inline u32 egcore_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
 }
 
 static inline u32 *egcore_glyph_word_ptr(EgCoreGlyphScratch *scratch, u32 byte_offset) {

@@ -354,7 +354,7 @@ void EgCore_EmitStqMeshBatchSubdiv(
                 {
                     EgCoreW18Quadword *send_base = egcore_w18_gif_buf(g_egcore_gif_buffer_index);
                     u32 qwc = egcore_w18_qwc_diff(pkt_end, send_base);
-                    GifDma_SendScratchpadChain(egcore_w18_ptr_to_u32(send_base), qwc);
+                    GifDma_SendScratchpadChain((u32)(uintptr_t)send_base, qwc);
                     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
                 }
             }

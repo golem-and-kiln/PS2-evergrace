@@ -36,7 +36,7 @@ s32 EgActor_HasActiveTargetId(s32 target_id) {
     s32 i;
 
     for (i = 0; i < EG_ACTOR_ENTITY_COUNT; i += 1) {
-        const EgActorProfile *profile = g_egactor_entities[i].profile;
+        const EgActorProfile *profile = g_egboot_static_nodes_1b0[i].profile;
 
         if (profile != NULL && (s32)profile->actor_id == target_id) {
             return 1;
@@ -46,13 +46,13 @@ s32 EgActor_HasActiveTargetId(s32 target_id) {
 }
 
 EgActorWorldObject *EgActor_FindNearbyWorldObject(void) {
-    EgActorWorldObject *cursor = g_egactor_world_objects;
-    EgActorWorldObject *end_object = cursor + g_egactor_world_object_count;
+    EgActorWorldObject *cursor = g_egboot_entity_b_list;
+    EgActorWorldObject *end_object = cursor + g_egboot_entity_b_count;
 
     while (cursor < end_object) {
         if (cursor->kind < 0x9DU && cursor->inactive == 0U) {
-            f32 delta_x = cursor->pos_x - g_egactor_player_transform.pos_x;
-            f32 delta_z = cursor->pos_z - g_egactor_player_transform.pos_z;
+            f32 delta_x = cursor->pos_x - g_egfield_spawn_pos.pos_x;
+            f32 delta_z = cursor->pos_z - g_egfield_spawn_pos.pos_z;
             f32 dist_sq = (delta_x * delta_x) + (delta_z * delta_z);
 
             if (dist_sq < g_egactor_search_radius_sq) {
@@ -65,9 +65,9 @@ EgActorWorldObject *EgActor_FindNearbyWorldObject(void) {
 }
 
 s32 EgActor_MirrorTransformFromPlayer(EgActorTransform *dest_transform) {
-    dest_transform->pos_x = g_egactor_mirror_origin_x - g_egactor_player_transform.pos_x;
-    dest_transform->pos_z = g_egactor_player_transform.pos_z;
-    dest_transform->yaw = -g_egactor_player_transform.yaw;
+    dest_transform->pos_x = g_egactor_mirror_origin_x - g_egfield_spawn_pos.pos_x;
+    dest_transform->pos_z = g_egfield_spawn_pos.pos_z;
+    dest_transform->yaw = -g_egfield_spawn_pos.yaw;
     return 0;
 }
 
@@ -124,7 +124,7 @@ s32 EgActor_CountActiveSlots(s32 group_index, s32 slot_index) {
 }
 
 void EgActor_TriggerActionAndCooldown(EgActorEntity *entity, EgActorAiState *ai_state) {
-    func_00120920(entity, (u32)ai_state->action_id, 0);
+    EgField_UpdateEntityAnim(entity, (u32)ai_state->action_id, 0);
     if (ai_state->cooldown_timer == 0U) {
         u32 roll;
 
@@ -161,7 +161,7 @@ f32 EgActor_CalcIdleWeightC(EgActorEntity *entity, EgActorAiState *ai_state) {
 void EgActor_TryStartAttackPhase(EgActorEntity *entity, EgActorAiState *ai_state) {
     f32 action_interval = entity->profile->stats->action_rate * g_egactor_attack_speed_scale;
 
-    if (func_0013BF50(entity, ai_state, (f64)action_interval) != 0) {
+    if (EgEquip_ApplyDefaultMotionStep(entity, ai_state, (f64)action_interval) != 0) {
         ai_state->state_mode = 0xFEU;
         ai_state->cooldown_timer = entity->profile->stats->action_cooldown;
         ai_state->sub_state = 0U;
@@ -184,11 +184,11 @@ void EgActor_UpdateActionPhase(EgActorEntity *entity, EgActorAiState *ai_state) 
     if (ai_state->phase_active == 0U) {
         f32 move_interval = entity->profile->stats->action_rate * g_egactor_move_speed_scale;
 
-        if (func_0013BD40(entity, ai_state, (f64)move_interval) != 0) {
+        if (EgEquip_StepPrimaryMotion(entity, ai_state, (f64)move_interval) != 0) {
             ai_state->action_id = 4U;
             ai_state->phase_active = 1U;
         }
-    } else if (func_0013BE30(entity, ai_state, 1) != 0) {
+    } else if (EgEquip_UpdateTimedMotion(entity, ai_state, 1) != 0) {
         ai_state->sub_state = 0U;
         ai_state->state_mode = 0xFEU;
     }

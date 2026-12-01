@@ -133,8 +133,4 @@ void EgBoot_SetOverlayTransform(
     f32 step_a);
 
 /* Static inline helpers to keep .c free of raw pointer casts */
-static inline u32 egboot_w17_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
 #endif /* EG_BOOT_GS_TEST_WRITE_H */

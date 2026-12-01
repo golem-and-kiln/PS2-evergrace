@@ -118,10 +118,14 @@ extern EgCoreQuadword g_egcore_default_quad;
 extern s32 g_egcore_overlay_locked;
 extern s16 g_egcore_overlay_timer;
 
-extern void EgCore_SubmitGifDma(u32 *packet_base);
-extern void EgCore_UpdateModelTransforms(EgCoreModelUnit *model_unit);
-extern void EgCore_BuildModelSkinMatrices(EgCoreModelUnit *model_unit, s32 mode);
-extern s32 EgCore_CheckHudSlotAction(s32 side_index, s32 action_kind, s32 slot_id);
+extern void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc);
+
+static inline void EgCore_SendGifPacketWordsBase(const void *pkt, s32 qwc) {
+    GifDma_SendScratchpadChain((u32)(uintptr_t)pkt, (u32)qwc);
+}
+extern void EgCore_SelectModelAnimClip(EgCoreModelUnit *model_unit, s32 clip_id);
+extern s32 EgField_CancelActiveEntityAction(void *entity, s32 mode);
+extern s32 EgScript_ConsumeSlotActionCharge(s32 slot_group, s32 slot_number, s32 action_id);
 
 u32 *EgCore_BeginGifTexPacket(const u64 *tex0_data);
 void EgCore_ClearTransientTaskSlots(void);
@@ -131,7 +135,7 @@ s32 EgCore_HasMatchingSubEntry(const void *unused_ctx, const EgCoreMemberHolder 
 void EgCore_RegisterActorAttachment(EgCoreEntityBody *entity, s32 param_id);
 void EgCore_AddOverlayPoints(s32 tier);
 void EgCore_FlushGifPacket(s32 eop_back_words);
-void EgCore_UpdateModelMatrixAndQuad(EgCoreModelUnit *model_unit);
+void EgCore_UpdateModelMatrixAndQuad(void *model_unit);
 void EgCore_TriggerOverlaySlotCheck(void);
 
 #endif /* EG_CORE_OVERLAY_GIF_PACKET_H */

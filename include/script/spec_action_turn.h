@@ -124,7 +124,7 @@ extern s32 EgEquip_ApplyActionRootMotionAndAdvance(
 extern void EgEquip_UpdateSpawnMaterializeEffect(EgScriptW13Actor *actor, EgScriptW13State *state);
 extern s32 PackedLookup_FindValueIndex(s32 slot_group, s32 slot_number, s32 target_value);
 extern s32 EgWorld_StepWrappedAngle(f32 *angle_out, f32 target_angle, f32 step);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
 
 /* Inline helpers for Readability Gate */

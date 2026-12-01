@@ -2,23 +2,23 @@
 #include "util/card_info_poll.h"
 
 s32 EgUtil_CheckCardInfo(s32 bank, s32 slot) {
-    s32 card_type = g_egutil_card_slot_info.card_types[bank][slot];
+    s32 card_type = g_egutil_card_state.slot_info.card_types[bank][slot];
     s32 raw_result;
     s32 negated_val;
 
     if (card_type == 1) {
-        g_egutil_card_slot_info.error_code = 1;
+        g_egutil_card_state.slot_info.error_code = 1;
         return -1;
     }
 
-    raw_result = g_egutil_card_slot_info.card_results[bank][slot];
+    raw_result = g_egutil_card_state.slot_info.card_results[bank][slot];
     if (raw_result < -2) {
-        g_egutil_card_slot_info.error_code = 1;
+        g_egutil_card_state.slot_info.error_code = 1;
         return -2;
     }
 
     if (card_type != 2 && card_type != 3) {
-        g_egutil_card_slot_info.error_code = 1;
+        g_egutil_card_state.slot_info.error_code = 1;
         return -5;
     }
 
@@ -26,36 +26,36 @@ s32 EgUtil_CheckCardInfo(s32 bank, s32 slot) {
     if (card_type == 3) {
         switch (negated_val) {
             case 3:
-                g_egutil_card_slot_info.error_code = 0x14;
+                g_egutil_card_state.slot_info.error_code = 0x14;
                 break;
             case 4:
-                g_egutil_card_slot_info.error_code = 0x16;
+                g_egutil_card_state.slot_info.error_code = 0x16;
                 break;
             case 5:
-                g_egutil_card_slot_info.error_code = 0x15;
+                g_egutil_card_state.slot_info.error_code = 0x15;
                 break;
             default:
-                g_egutil_card_slot_info.error_code = 1;
+                g_egutil_card_state.slot_info.error_code = 1;
                 break;
         }
     } else {
         switch (negated_val) {
             case 0:
-                g_egutil_card_slot_info.error_code = 0;
+                g_egutil_card_state.slot_info.error_code = 0;
                 break;
             case 1:
-                g_egutil_card_slot_info.error_code = 2;
+                g_egutil_card_state.slot_info.error_code = 2;
                 break;
             case 2:
-                g_egutil_card_slot_info.error_code = 3;
+                g_egutil_card_state.slot_info.error_code = 3;
                 break;
             default:
-                g_egutil_card_slot_info.error_code = 1;
+                g_egutil_card_state.slot_info.error_code = 1;
                 break;
         }
     }
 
-    if (g_egutil_card_slot_info.error_code == 1) {
+    if (g_egutil_card_state.slot_info.error_code == 1) {
         return -6;
     }
     return negated_val;
@@ -161,7 +161,7 @@ s32 EgUtil_StepIopTransfer(void) {
         return 0;
     }
 
-    EgUtil_CommitIopChunk(1, 0xB0, g_egutil_sif_xfer_ctrl.iop_dst, g_egutil_sif_xfer_ctrl.last_size);
+    EgUtil_SendSoundRpcCmd(1, 0xB0, g_egutil_sif_xfer_ctrl.iop_dst, g_egutil_sif_xfer_ctrl.last_size, 0U, 0U, 0U, 0U, 0U, 0U);
 
     remaining = g_egutil_sif_xfer_ctrl.remaining - (s32)g_egutil_sif_xfer_ctrl.last_size;
     g_egutil_sif_xfer_ctrl.remaining = remaining;
@@ -184,7 +184,7 @@ s32 EgUtil_StepIopTransfer(void) {
     }
 
     g_egutil_sif_dma_entry.data = g_egutil_sif_xfer_ctrl.ee_src;
-    g_egutil_sif_dma_entry.addr = g_egutil_iop_sound_mgr->iop_transfer_buf;
+    g_egutil_sif_dma_entry.addr = g_egutil_slot_table->iop_transfer_buf;
     g_egutil_sif_dma_entry.size = g_egutil_sif_xfer_ctrl.dma_size;
     g_egutil_sif_dma_entry.attr = 0U;
     FlushCache(0);
@@ -200,9 +200,9 @@ s32 EgUtil_FreeSoundSlot(u32 slot_index) {
         return -1;
     }
 
-    slot = &g_egutil_iop_sound_mgr->slots[slot_index];
-    if (g_egutil_iop_sound_mgr->iop_heap_top == slot->base_addr + slot->size) {
-        g_egutil_iop_sound_mgr->iop_heap_top = slot->base_addr;
+    slot = &g_egutil_slot_table->slots[slot_index];
+    if (g_egutil_slot_table->iop_heap_top == slot->base_addr + slot->size) {
+        g_egutil_slot_table->iop_heap_top = slot->base_addr;
     }
     slot->base_addr = 0U;
 
@@ -225,12 +225,12 @@ s32 EgUtil_FreeSoundSlot(u32 slot_index) {
         slot->addr_04 = 0U;
     }
 
-    g_egutil_iop_sound_mgr->iop_heap_top = EGUTIL_IOP_HEAP_BASE;
+    g_egutil_slot_table->iop_heap_top = EGUTIL_IOP_HEAP_BASE;
     for (i = 0U; i < EGUTIL_IOP_SLOT_COUNT; i++) {
-        EgUtilIopSlot *current = &g_egutil_iop_sound_mgr->slots[i];
+        EgUtilIopSlot *current = &g_egutil_slot_table->slots[i];
 
-        if (current->base_addr >= g_egutil_iop_sound_mgr->iop_heap_top) {
-            g_egutil_iop_sound_mgr->iop_heap_top = current->base_addr + current->size;
+        if (current->base_addr >= g_egutil_slot_table->iop_heap_top) {
+            g_egutil_slot_table->iop_heap_top = current->base_addr + current->size;
         }
     }
 

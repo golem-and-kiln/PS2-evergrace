@@ -35,7 +35,7 @@ s32 EgUtil_StartSifTransfer(u32 iop_dst, u32 ee_src, u32 transfer_size) {
     }
 
     g_egutil_sif_dma_entry.data = g_egutil_sif_xfer_ctrl.ee_src;
-    g_egutil_sif_dma_entry.addr = g_egutil_iop_sound_mgr->iop_transfer_buf;
+    g_egutil_sif_dma_entry.addr = g_egutil_slot_table->iop_transfer_buf;
     g_egutil_sif_dma_entry.size = g_egutil_sif_xfer_ctrl.dma_size;
     g_egutil_sif_dma_entry.attr = 0U;
 
@@ -69,33 +69,33 @@ s32 EgUtil_McGetDirStep(void) {
     s32 sync_ret;
     s32 mc_result;
 
-    mc_step = g_egutil_mc_op_state.step;
+    mc_step = g_egutil_card_state.op.step;
 
     switch (mc_step) {
     case 0:
-        g_egutil_mc_op_state.step = 1;
-        g_egutil_mc_op_state.retry_count = 0;
+        g_egutil_card_state.op.step = 1;
+        g_egutil_card_state.op.retry_count = 0;
         return 0;
 
     case 1:
         mc_ret = SCE__sceMcGetDir(
-            g_egutil_mc_op_state.port,
-            g_egutil_mc_op_state.slot,
-            g_egutil_mc_op_state.path,
-            g_egutil_mc_op_state.dir_mode,
-            g_egutil_mc_op_state.dir_max_entries,
-            g_egutil_mc_op_state.dir_table
+            g_egutil_card_state.op.port,
+            g_egutil_card_state.op.slot,
+            g_egutil_card_state.op.path,
+            g_egutil_card_state.op.dir_mode,
+            g_egutil_card_state.op.dir_max_entries,
+            g_egutil_card_state.op.dir_table
         );
         if (mc_ret == 0) {
-            g_egutil_mc_op_state.step += 1;
+            g_egutil_card_state.op.step += 1;
             return 0;
         }
-        if (g_egutil_mc_op_state.retry_count == 2) {
-            g_egutil_mc_op_state.active = 0;
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
+        if (g_egutil_card_state.op.retry_count == 2) {
+            g_egutil_card_state.op.active = 0;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
             return -1;
         }
-        g_egutil_mc_op_state.retry_count += 1;
+        g_egutil_card_state.op.retry_count += 1;
         return 0;
 
     case 2:
@@ -104,21 +104,21 @@ s32 EgUtil_McGetDirStep(void) {
             return 0;
         }
         if (mc_result >= 0) {
-            g_egutil_mc_op_state.dir_entry_count = mc_result;
-            g_egutil_mc_op_state.active = 0;
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_OK;
+            g_egutil_card_state.op.dir_entry_count = mc_result;
+            g_egutil_card_state.op.active = 0;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_OK;
             return 1;
         }
-        if (g_egutil_mc_op_state.retry_count == mc_step) {
+        if (g_egutil_card_state.op.retry_count == mc_step) {
             if (mc_result == -2) {
-                g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_NO_DIR;
+                g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_NO_DIR;
             } else {
-                g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
+                g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
             }
             return mc_result;
         }
-        g_egutil_mc_op_state.retry_count += 1;
-        g_egutil_mc_op_state.step -= 1;
+        g_egutil_card_state.op.retry_count += 1;
+        g_egutil_card_state.op.step -= 1;
         return 0;
 
     default:
@@ -126,8 +126,8 @@ s32 EgUtil_McGetDirStep(void) {
         if (sync_ret == 0) {
             return 0;
         }
-        g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
-        g_egutil_mc_op_state.active = 0;
+        g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
+        g_egutil_card_state.op.active = 0;
         return -1;
     }
 }
@@ -138,25 +138,25 @@ s32 EgUtil_McFormatStep(void) {
     s32 sync_ret;
     s32 mc_result;
 
-    mc_step = g_egutil_mc_op_state.step;
+    mc_step = g_egutil_card_state.op.step;
 
     switch (mc_step) {
     case 0:
-        g_egutil_mc_op_state.step = 1;
-        g_egutil_mc_op_state.retry_count = 0;
+        g_egutil_card_state.op.step = 1;
+        g_egutil_card_state.op.retry_count = 0;
         return 0;
 
     case 1:
-        mc_ret = SCE__sceMcFormat(g_egutil_mc_op_state.port, g_egutil_mc_op_state.slot);
+        mc_ret = SCE__sceMcFormat(g_egutil_card_state.op.port, g_egutil_card_state.op.slot);
         if (mc_ret == 0) {
-            g_egutil_mc_op_state.step += 1;
+            g_egutil_card_state.op.step += 1;
             return 0;
         }
-        if (g_egutil_mc_op_state.retry_count == 2) {
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_FMT_ERR;
+        if (g_egutil_card_state.op.retry_count == 2) {
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_FMT_ERR;
             return -10;
         }
-        g_egutil_mc_op_state.retry_count += 1;
+        g_egutil_card_state.op.retry_count += 1;
         return 0;
 
     case 2:
@@ -165,17 +165,17 @@ s32 EgUtil_McFormatStep(void) {
             return 0;
         }
         if (mc_result == 0) {
-            g_egutil_mc_op_state.active = 0;
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_FMT_OK;
+            g_egutil_card_state.op.active = 0;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_FMT_OK;
             return 1;
         }
-        if (g_egutil_mc_op_state.retry_count == mc_step) {
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_FMT_ERR;
-            g_egutil_mc_op_state.active = 0;
+        if (g_egutil_card_state.op.retry_count == mc_step) {
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_FMT_ERR;
+            g_egutil_card_state.op.active = 0;
             return mc_result;
         }
-        g_egutil_mc_op_state.retry_count += 1;
-        g_egutil_mc_op_state.step -= 1;
+        g_egutil_card_state.op.retry_count += 1;
+        g_egutil_card_state.op.step -= 1;
         return 0;
 
     default:
@@ -189,30 +189,30 @@ s32 EgUtil_McChdirStep(void) {
     s32 sync_ret;
     s32 mc_result;
 
-    mc_step = g_egutil_mc_op_state.step;
+    mc_step = g_egutil_card_state.op.step;
 
     switch (mc_step) {
     case 0:
-        g_egutil_mc_op_state.step = 1;
-        g_egutil_mc_op_state.retry_count = 0;
+        g_egutil_card_state.op.step = 1;
+        g_egutil_card_state.op.retry_count = 0;
         return 0;
 
     case 1:
         mc_ret = SCE__sceMcChdir(
-            g_egutil_mc_op_state.port,
-            g_egutil_mc_op_state.slot,
-            g_egutil_mc_op_state.path,
-            g_egutil_mc_op_state.cur_dir
+            g_egutil_card_state.op.port,
+            g_egutil_card_state.op.slot,
+            g_egutil_card_state.op.path,
+            g_egutil_card_state.op.cur_dir
         );
         if (mc_ret == 0) {
-            g_egutil_mc_op_state.step += 1;
+            g_egutil_card_state.op.step += 1;
             return 0;
         }
-        if (g_egutil_mc_op_state.retry_count == 2) {
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
+        if (g_egutil_card_state.op.retry_count == 2) {
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
             return -10;
         }
-        g_egutil_mc_op_state.retry_count += 1;
+        g_egutil_card_state.op.retry_count += 1;
         return 0;
 
     case 2:
@@ -221,21 +221,21 @@ s32 EgUtil_McChdirStep(void) {
             return 0;
         }
         if (mc_result == 0) {
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_OK;
-            g_egutil_mc_op_state.active = 0;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_OK;
+            g_egutil_card_state.op.active = 0;
             return 1;
         }
-        if (g_egutil_mc_op_state.retry_count == mc_step) {
-            g_egutil_mc_op_state.active = 0;
+        if (g_egutil_card_state.op.retry_count == mc_step) {
+            g_egutil_card_state.op.active = 0;
             if (mc_result == -2) {
-                g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_NO_DIR;
+                g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_NO_DIR;
             } else {
-                g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
+                g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
             }
             return mc_result;
         }
-        g_egutil_mc_op_state.retry_count += 1;
-        g_egutil_mc_op_state.step -= 1;
+        g_egutil_card_state.op.retry_count += 1;
+        g_egutil_card_state.op.step -= 1;
         return 0;
 
     default:
@@ -249,25 +249,25 @@ s32 EgUtil_McMkdirStep(void) {
     s32 sync_ret;
     s32 mc_result;
 
-    mc_step = g_egutil_mc_op_state.step;
+    mc_step = g_egutil_card_state.op.step;
 
     switch (mc_step) {
     case 0:
-        g_egutil_mc_op_state.step = 1;
-        g_egutil_mc_op_state.retry_count = 0;
+        g_egutil_card_state.op.step = 1;
+        g_egutil_card_state.op.retry_count = 0;
         return 0;
 
     case 1:
-        mc_ret = sceMcMkdir(g_egutil_mc_op_state.port, g_egutil_mc_op_state.slot, g_egutil_mc_op_state.path);
+        mc_ret = sceMcMkdir(g_egutil_card_state.op.port, g_egutil_card_state.op.slot, g_egutil_card_state.op.path);
         if (mc_ret == 0) {
-            g_egutil_mc_op_state.step += 1;
+            g_egutil_card_state.op.step += 1;
             return 0;
         }
-        if (g_egutil_mc_op_state.retry_count == 2) {
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
+        if (g_egutil_card_state.op.retry_count == 2) {
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
             return -10;
         }
-        g_egutil_mc_op_state.retry_count += 1;
+        g_egutil_card_state.op.retry_count += 1;
         return 0;
 
     case 2:
@@ -276,17 +276,17 @@ s32 EgUtil_McMkdirStep(void) {
             return 0;
         }
         if (mc_result == 0) {
-            g_egutil_mc_op_state.active = 0;
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_OK;
+            g_egutil_card_state.op.active = 0;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_OK;
             return 1;
         }
-        if (g_egutil_mc_op_state.retry_count == mc_step) {
-            g_egutil_mc_op_state.active = 0;
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
+        if (g_egutil_card_state.op.retry_count == mc_step) {
+            g_egutil_card_state.op.active = 0;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
             return mc_result;
         }
-        g_egutil_mc_op_state.retry_count += 1;
-        g_egutil_mc_op_state.step -= 1;
+        g_egutil_card_state.op.retry_count += 1;
+        g_egutil_card_state.op.step -= 1;
         return 0;
 
     default:
@@ -300,33 +300,33 @@ s32 EgUtil_McCheckDirStep(void) {
     s32 sync_ret;
     s32 mc_result;
 
-    mc_step = g_egutil_mc_op_state.step;
+    mc_step = g_egutil_card_state.op.step;
 
     switch (mc_step) {
     case 0:
-        g_egutil_mc_op_state.step = 1;
-        g_egutil_mc_op_state.retry_count = 0;
+        g_egutil_card_state.op.step = 1;
+        g_egutil_card_state.op.retry_count = 0;
         return 0;
 
     case 1:
         mc_ret = SCE__sceMcGetDir(
-            g_egutil_mc_op_state.port,
-            g_egutil_mc_op_state.slot,
-            g_egutil_mc_op_state.path,
+            g_egutil_card_state.op.port,
+            g_egutil_card_state.op.slot,
+            g_egutil_card_state.op.path,
             0U,
             1,
             &g_egutil_mc_dir_entry
         );
         if (mc_ret == 0) {
-            g_egutil_mc_op_state.step += 1;
+            g_egutil_card_state.op.step += 1;
             return 0;
         }
-        if (g_egutil_mc_op_state.retry_count == 2) {
-            g_egutil_mc_op_state.active = 0;
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
+        if (g_egutil_card_state.op.retry_count == 2) {
+            g_egutil_card_state.op.active = 0;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
             return -1;
         }
-        g_egutil_mc_op_state.retry_count += 1;
+        g_egutil_card_state.op.retry_count += 1;
         return 0;
 
     case 2:
@@ -335,24 +335,24 @@ s32 EgUtil_McCheckDirStep(void) {
             return 0;
         }
         if (mc_result < 0) {
-            if (g_egutil_mc_op_state.retry_count == mc_step) {
+            if (g_egutil_card_state.op.retry_count == mc_step) {
                 if (mc_result == -2) {
-                    g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_NO_DIR;
+                    g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_NO_DIR;
                 } else {
-                    g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_IO_ERR;
+                    g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_IO_ERR;
                 }
                 return mc_result;
             }
-            g_egutil_mc_op_state.retry_count += 1;
-            g_egutil_mc_op_state.step -= 1;
+            g_egutil_card_state.op.retry_count += 1;
+            g_egutil_card_state.op.step -= 1;
             return 0;
         }
         if (mc_result > 0) {
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_HAS_FILES;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_HAS_FILES;
         } else {
-            g_egutil_mc_op_state.status_code = EGUTIL_MC_STATUS_EMPTY_DIR;
+            g_egutil_card_state.op.status_code = EGUTIL_MC_STATUS_EMPTY_DIR;
         }
-        g_egutil_mc_op_state.active = 0;
+        g_egutil_card_state.op.active = 0;
         return 1;
 
     default:

@@ -6,7 +6,7 @@ void Entity_ResetSlot(u32 slot_index) {
         return;
     }
 
-    EgEntitySlot *entity_slot = &D_001FD910[slot_index];
+    EgEntitySlot *entity_slot = &g_egmenu_task_entities[slot_index];
     if (entity_slot->active_flag == 0U) {
         return;
     }
@@ -14,7 +14,7 @@ void Entity_ResetSlot(u32 slot_index) {
     entity_slot->status_flag = 0U;
     entity_slot->active_flag = 0U;
 
-    EgEntityControl *control = &D_00237930[slot_index];
+    EgEntityControl *control = &g_egmenu_tasks[slot_index];
     u32 sub_slot_index = control->sub_slot_index;
     control->flag_27 = 0U;
     control->flag_340 = 0U;
@@ -25,10 +25,10 @@ void Entity_ResetSlot(u32 slot_index) {
 
     if (sub_slot_index != EG_INVALID_SUB_SLOT) {
         control->sub_slot_index = EG_INVALID_SUB_SLOT;
-        D_002AA2F0[sub_slot_index].active_byte = 0U;
+        g_egmenu_work_buffers[sub_slot_index].active_byte = 0U;
     }
 
-    s32 timer_value = D_0032B3D0;
+    s32 timer_value = g_egequip_default_state_id;
     control->reset_pending = 1U;
     control->timer_current = timer_value;
     control->timer_previous = timer_value - 1;
@@ -40,12 +40,12 @@ void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc) {
 
     EG_EE_D2_QWC = qwc;
     EG_EE_D2_MADR = (scratchpad_addr & EG_EE_SPR_ADDR_MASK) | EG_EE_SPR_ADDR_BIT;
-    EG_EE_D2_TADR = (u32)(u64)D_001E04C0;
+    EG_EE_D2_TADR = (u32)(u64)g_egboot_gif_default_tag;
     EG_EE_D2_CHCR = EG_EE_GIF_CHCR_CHAIN_START;
 }
 
 EgPoolSlotAlpha *PoolAlpha_AllocSlot(void) {
-    EgPoolSlotAlpha *pool_slot = D_0032BE98;
+    EgPoolSlotAlpha *pool_slot = g_egworld_record_pool;
     for (u32 i = 0; i < EG_POOL_SLOT_COUNT; i++) {
         if (pool_slot[i].in_use == 0) {
             pool_slot[i].flag_07 = 1U;
@@ -61,13 +61,13 @@ EgPoolSlotAlpha *PoolAlpha_AllocSlot(void) {
 
 s32 FlagTable_GetBit(s32 group_index, s32 bit_index) {
     s32 word_index = bit_index / 32;
-    u32 word_value = D_001F3FA8[group_index][word_index];
+    u32 word_value = g_egworld_save_chunk_b[group_index][word_index];
     return (s32)((word_value >> ((u32)bit_index & 31U)) & 1U);
 }
 
 s32 ActiveVoice_IsPresent(s32 target_id) {
     for (u32 i = 0; i < EG_ACTIVE_VOICE_COUNT; i++) {
-        if (D_0030D9F0[i].is_active != 0U && (s32)D_0030D9F0[i].entry_id == target_id) {
+        if (g_egrender_command_slots[i].is_active != 0U && (s32)g_egrender_command_slots[i].entry_id == target_id) {
             return 1;
         }
     }
@@ -76,7 +76,7 @@ s32 ActiveVoice_IsPresent(s32 target_id) {
 }
 
 EgPoolSlotBeta *PoolBeta_AllocSlot(void) {
-    EgPoolSlotBeta *pool_slot = D_0032BE48;
+    EgPoolSlotBeta *pool_slot = g_egcombat_slot_pool;
     for (u32 i = 0; i < EG_POOL_SLOT_COUNT; i++) {
         if (pool_slot[i].in_use == 0) {
             pool_slot[i].flag_0b = 1U;
@@ -97,7 +97,7 @@ void GifDma_SendDefaultChain(void) {
 
     EG_EE_D2_QWC = 0U;
     EG_EE_D2_MADR = 0U;
-    EG_EE_D2_TADR = (u32)(u64)D_001E0C40;
+    EG_EE_D2_TADR = (u32)(u64)g_egboot_gif_default_chain;
     EG_EE_D2_CHCR = EG_EE_GIF_CHCR_CHAIN_START;
 
     while ((EG_EE_D2_CHCR & EG_EE_DMAC_STR_BIT) != 0U) {
@@ -105,14 +105,14 @@ void GifDma_SendDefaultChain(void) {
 }
 
 s32 PackedLookup_FindValueIndex(s32 slot_group, s32 slot_number, s32 target_value) {
-    u32 packed_entry = D_0032B6A0->groups[slot_group].entries[slot_number];
+    u32 packed_entry = g_egactor_group_table->groups[slot_group].entries[slot_number];
     if (packed_entry == 0U) {
         return -1;
     }
 
     u32 data_offset = packed_entry & 0xFFFFU;
     s32 base_value = (s16)(packed_entry >> 16);
-    const u8 *entries_cursor = &D_0032B6A0->bytes[data_offset];
+    const u8 *entries_cursor = &g_egactor_group_table->bytes[data_offset];
 
     for (u32 i = 0; entries_cursor[i] != 0xFFU; i++) {
         if ((s32)entries_cursor[i] == target_value) {
@@ -128,7 +128,7 @@ void TaskNode_ResetTransform(EgTaskNode *task) {
     u32 initial_y = task->initial_y;
     u32 initial_z = task->initial_z;
 
-    task->update_fn = func_001A2050;
+    task->update_fn = EgWorld_StepFadeIn;
     task->current_x = initial_x;
     task->current_y = initial_y;
     task->current_z = initial_z;
@@ -140,10 +140,10 @@ const char *StringTable_GetEntry(s32 category, s32 string_index) {
     (void)category;
 
     if ((u32)string_index >= EG_STRING_TABLE_COUNT) {
-        return D_001F5FD0;
+        return g_egutil_empty_string;
     }
 
-    const char *cursor = D_001F5FD1;
+    const char *cursor = g_egutil_string_table;
     for (s32 i = 0; i < string_index; i++) {
         while (*cursor++ != '\0') {
         }
@@ -157,14 +157,14 @@ void FlagTable_SetBit(s32 group_index, s32 bit_index, s32 enabled) {
     u32 bit_mask = 1U << ((u32)bit_index & 31U);
 
     if (enabled != 0) {
-        D_001F3FA8[group_index][word_index] |= bit_mask;
+        g_egworld_save_chunk_b[group_index][word_index] |= bit_mask;
     } else {
-        D_001F3FA8[group_index][word_index] &= ~bit_mask;
+        g_egworld_save_chunk_b[group_index][word_index] &= ~bit_mask;
     }
 }
 
 s32 AsyncRequest_Submit(u32 mode, u32 sub_mode) {
-    if (D_01CC6EC0.is_busy != 0U) {
+    if (g_egutil_card_state.is_busy != 0U) {
         return 1;
     }
 
@@ -172,9 +172,9 @@ s32 AsyncRequest_Submit(u32 mode, u32 sub_mode) {
         return -1;
     }
 
-    D_01CC6EC0.sub_mode = sub_mode;
-    D_01CC6EC0.is_busy = 3U;
-    D_01CC6EC0.mode = mode;
-    D_01CC6EC0.result_code = 0;
+    g_egutil_card_state.sub_mode = sub_mode;
+    g_egutil_card_state.is_busy = 3U;
+    g_egutil_card_state.mode = mode;
+    g_egutil_card_state.result_code = 0;
     return 0;
 }

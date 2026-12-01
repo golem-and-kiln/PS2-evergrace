@@ -26,7 +26,7 @@ s32 EgUtil_SendSoundRpcCmd(
     params[6] = p6;
     params[7] = p7;
 
-    g_egutil_w11_snd_rpc_recv_buf[0] = egutil_w17_ptr_to_s32(g_egutil_w11_snd_rpc_recv_buf);
+    g_egutil_w11_snd_rpc_recv_buf[0] = (s32)(uintptr_t)g_egutil_w11_snd_rpc_recv_buf;
     for (i = 0; i < 8; i++) {
         g_egutil_w11_snd_rpc_recv_buf[1 + i] = (s32)params[i];
     }
@@ -36,7 +36,7 @@ s32 EgUtil_SendSoundRpcCmd(
     cmd_bits = (u32)rpc_cmd;
 
     if ((cmd_bits & EGUTIL_W17_SND_RPC_EXT_BUF_FLAG) != 0U) {
-        void *recv_ptr = egutil_w17_u32_to_ptr((u32)g_egutil_w11_snd_rpc_recv_buf[1]);
+        void *recv_ptr = (void *)(uintptr_t)(u32)g_egutil_w11_snd_rpc_recv_buf[1];
 
         SCE__sceSifCallRpc(
             &g_egutil_w9_snd_rpc_client,
@@ -49,8 +49,8 @@ s32 EgUtil_SendSoundRpcCmd(
             NULL,
             recv_ptr);
     } else if ((cmd_bits & EGUTIL_W17_SND_RPC_PTR_SEND_FLAG) != 0U) {
-        void *send_ptr = egutil_w17_u32_to_ptr((u32)g_egutil_w11_snd_rpc_recv_buf[1]);
-        void *end_param = egutil_w17_u32_to_ptr((u32)g_egutil_w11_snd_rpc_recv_buf[0]);
+        void *send_ptr = (void *)(uintptr_t)(u32)g_egutil_w11_snd_rpc_recv_buf[1];
+        void *end_param = (void *)(uintptr_t)(u32)g_egutil_w11_snd_rpc_recv_buf[0];
 
         SCE__sceSifCallRpc(
             &g_egutil_w9_snd_rpc_client,

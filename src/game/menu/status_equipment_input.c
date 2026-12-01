@@ -68,7 +68,7 @@ static void egmenu_w7_draw_equip_slot_entry(
     timer = equip->slot_anim_timers[slot_idx];
     if (timer != 0U) {
         alpha = ((s32)timer * (s32)equip->alpha) >> 7;
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[9 + slot_idx],
             (s32)equip->slot_pos[slot_idx].x + 5,
@@ -79,7 +79,7 @@ static void egmenu_w7_draw_equip_slot_entry(
     }
 
     alpha = ((s32)equip->slot_anim_timers[slot_idx] * (s32)equip->alpha) >> 7;
-    func_0011B030(
+    EgCore_EmitDmaTexSprite(
         &g_egmenu_w7_hud_tex0_base,
         &g_egcombat_w6_hud_glyph_table[14],
         (s32)equip->slot_pos[slot_idx].x,
@@ -106,9 +106,9 @@ static void egmenu_w7_compute_equip_stat_comparison(
     EgMenuW7InventoryItem *eq_item;
     EgMenuW7InventoryItem *new_item;
 
-    eq_rank = func_0014EEE8((s32)cat, (s32)eq_item_id, 2);
-    new_rank = func_0014EEE8((s32)cat, (s32)equip->item_index, 2);
-    accessory_rank = func_0014EEE8(4, (s32)g_egcore_party_status.equip_slots_7c[side][4], 2);
+    eq_rank = EgScript_GetOrSetSlotBrokenFlag((s32)cat, (s32)eq_item_id, 2);
+    new_rank = EgScript_GetOrSetSlotBrokenFlag((s32)cat, (s32)equip->item_index, 2);
+    accessory_rank = EgScript_GetOrSetSlotBrokenFlag(4, (s32)g_egcore_party_status.equip_slots_7c[side][4], 2);
 
     eq_div = eq_rank * 3 + 1;
     new_div = new_rank * 3 + 1;
@@ -162,7 +162,7 @@ static void egmenu_w7_compute_equip_stat_comparison(
     }
 
     g_egcore_hud_overlay.category_15 = cat;
-    g_egcore_hud_overlay.rank_16 = (s16)func_0014EE00((s32)cat, (s32)equip->item_index, 0);
+    g_egcore_hud_overlay.rank_16 = (s16)EgScript_GetOrResetSlotDurability((s32)cat, (s32)equip->item_index, 0);
 
     if (cat == 0U) {
         s32 acc_div = accessory_rank * 3 + 1;
@@ -245,7 +245,7 @@ static void egmenu_w7_draw_equip_item_grid(const EgMenuW7EquipState *equip) {
     }
 
     if (equip->fade_wait == EGMENU_W7_EQUIP_LIST_MAX_WAIT) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[19],
             (s32)(equip->cursor_row % 3U) * 0x2E + 0x1E6,
@@ -253,7 +253,7 @@ static void egmenu_w7_draw_equip_item_grid(const EgMenuW7EquipState *equip) {
             (s32)equip->alpha,
             0x80U,
             3);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[20],
             (s32)(equip->cursor_row % 3U) * 0x2E + 0x1E6,
@@ -266,7 +266,7 @@ static void egmenu_w7_draw_equip_item_grid(const EgMenuW7EquipState *equip) {
     cur_item = first_active;
     skip_steps = ((s32)equip->scroll_offset - (s32)equip->scroll_dir) * 3;
     for (i = skip_steps - 1; i != -1; i--) {
-        cur_item = func_0014DDA8(
+        cur_item = EgScript_StepActiveSlotItemId(
             (s32)(g_egcore_party_status.flags_00 & 1U),
             (s32)equip->slot_category,
             cur_item,
@@ -302,7 +302,7 @@ static void egmenu_w7_draw_equip_item_grid(const EgMenuW7EquipState *equip) {
 
         tex_idx = g_egscript_inventory_blocks[equip->slot_category][cur_item][cur_side]->tex_idx_1b;
         g_egmenu_w7_hud_tex0_item = egmenu_w7_build_item_tex0(tex_idx);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_item,
             &g_egcombat_w6_hud_glyph_table[58],
             (i % 3) * 0x2E + 0x1E6,
@@ -312,7 +312,7 @@ static void egmenu_w7_draw_equip_item_grid(const EgMenuW7EquipState *equip) {
             3);
 
         if (i + 1 < 6) {
-            next_item = func_0014DDA8(
+            next_item = EgScript_StepActiveSlotItemId(
                 (s32)(g_egcore_party_status.flags_00 & 1U),
                 (s32)equip->slot_category,
                 cur_item,
@@ -361,7 +361,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
         g_egcore_hud_overlay.flags_2c |= 2U;
     }
 
-    func_001020E0(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
     egmenu_w7_reset_gif_cursor();
@@ -381,7 +381,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
     egmenu_w7_draw_equip_slot_entry(menu, equip, (s32)equip->slot_category, 7);
 
     if ((menu->menu_state == 1U) && (equip->step == 0U)) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[15],
             0x25C - (s32)menu->anim_x_393,
@@ -389,7 +389,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
             (s32)equip->alpha,
             0x80U,
             3);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[16],
             (s32)menu->anim_x_393 + 0x1B8,
@@ -401,7 +401,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
 
     if (equip->step != 1U) {
         u32 col = ((equip->step == 2U) && (equip->side_sel == 0U)) ? (u32)egmenu_w7_glow_alpha() : 0x80U;
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[0],
             &g_egcombat_w6_hud_glyph_table[4],
             0x1FA,
@@ -413,7 +413,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
 
     if ((equip->step != 1U) && (equip->slot_category == 0U)) {
         u32 col = ((equip->step == 2U) && (equip->side_sel == 1U)) ? (u32)egmenu_w7_glow_alpha() : 0x80U;
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcombat_w6_hud_slot_tex_pair[0],
             &g_egcombat_w6_hud_glyph_table[5],
             0x22C,
@@ -424,7 +424,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
     }
 
     if (equip->step == 2U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[15],
             (s32)equip->side_sel * 0x32 - ((s32)menu->anim_x_393 - 0x1E7),
@@ -452,7 +452,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
         if (item_id != 0xFFU) {
             u8 tex_idx = g_egscript_inventory_blocks[equip->slot_category][item_id][cur_side]->tex_idx_1b;
             g_egmenu_w7_hud_tex0_item = egmenu_w7_build_item_tex0(tex_idx);
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egmenu_w7_hud_tex0_item,
                 &g_egcombat_w6_hud_glyph_table[58],
                 0x1F4,
@@ -467,7 +467,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
             if (sec_item != 0xFFU) {
                 u8 tex_idx = g_egscript_inventory_blocks[0][sec_item][sec_side]->tex_idx_1b;
                 g_egmenu_w7_hud_tex0_item = egmenu_w7_build_item_tex0(tex_idx);
-                func_0011B030(
+                EgCore_EmitDmaTexSprite(
                     &g_egmenu_w7_hud_tex0_item,
                     &g_egcombat_w6_hud_glyph_table[58],
                     0x232,
@@ -510,7 +510,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
         g_egcombat_w6_hud_glyph_table[49].dx = w_base;
         g_egcombat_w6_hud_glyph_table[60].dx = w_diff;
 
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_bars,
             &g_egcombat_w6_hud_glyph_table[49],
             0x56,
@@ -518,7 +518,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
             (s32)equip->alpha,
             0x80U,
             3);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_bars,
             &g_egcombat_w6_hud_glyph_table[60],
             (s32)w_base - ((s32)w_diff - 0x56),
@@ -543,7 +543,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
         g_egcombat_w6_hud_glyph_table[50].dx = w_elem;
         g_egcombat_w6_hud_glyph_table[61].dx = w_ediff;
 
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_bars,
             &g_egcombat_w6_hud_glyph_table[50],
             0x6A - (s32)w_elem,
@@ -551,7 +551,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
             (s32)equip->alpha,
             0x80U,
             3);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_bars,
             &g_egcombat_w6_hud_glyph_table[61],
             0x6A - (s32)w_elem,
@@ -566,7 +566,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
         g_egcombat_w6_hud_glyph_table[50].dx = w_def;
         g_egcombat_w6_hud_glyph_table[61].dx = w_ddiff;
 
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_bars,
             &g_egcombat_w6_hud_glyph_table[50],
             0x8C,
@@ -574,7 +574,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
             (s32)equip->alpha,
             0x80U,
             3);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_bars,
             &g_egcombat_w6_hud_glyph_table[61],
             (s32)w_def - ((s32)w_ddiff - 0x8C),
@@ -626,7 +626,7 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
             }
         }
 
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[42 + i],
             0x72,
@@ -668,11 +668,11 @@ void EgMenu_RenderEquipmentMenu(EgMenuW7SubMenu *menu) {
     side = g_egcore_party_status.flags_00 & 1U;
     if (equip->step != 0U) {
         const char *name = g_egscript_inventory_blocks[equip->slot_category][equip->item_index][side]->name_58;
-        func_0011C738(name, 0x1DC, 0x66, (s32)equip->alpha, 4, 0x40, 1);
+        EgCore_DrawFormattedText(name, 0x1DC, 0x66, (s32)equip->alpha, 4, 0x40, 1);
     } else {
         u8 eq_id = g_egcore_party_status.equip_slots_7c[side][equip->slot_category];
         const char *name = g_egscript_inventory_blocks[equip->slot_category][eq_id][side]->name_58;
-        func_0011C738(name, 0x1DC, 0x66, (s32)equip->alpha, 4, 0x40, 0);
+        EgCore_DrawFormattedText(name, 0x1DC, 0x66, (s32)equip->alpha, 4, 0x40, 0);
     }
 }
 
@@ -715,12 +715,12 @@ static void egmenu_w7_update_status_popup_input(EgMenuW7SubMenu *menu, EgMenuW7S
     if ((menu->repeat_state == 3U) && (pad->btn_cross == 0U)) {
         menu->repeat_state = 0U;
         if (status->selected_slot == 5U) {
-            func_0014E490((s32)status->tab_1a, 5, 0);
+            EgScript_UpdateEquipDurability((s32)status->tab_1a, 5, 0);
             status->text_box.state = 3U;
-            if (func_0014F088((s32)(g_egcore_party_status.flags_00 & 1U), 8, 5) == 0) {
+            if (EgScript_ConsumeSlotActionCharge((s32)(g_egcore_party_status.flags_00 & 1U), 8, 5) == 0) {
                 status->count_1b = (u8)(status->count_1b - 1U);
                 if (status->count_1b != 0U) {
-                    s32 next = func_0014DDA8(
+                    s32 next = EgScript_StepActiveSlotItemId(
                         (s32)(g_egcore_party_status.flags_00 & 1U),
                         8,
                         (s32)status->selected_slot,
@@ -737,7 +737,7 @@ static void egmenu_w7_update_status_popup_input(EgMenuW7SubMenu *menu, EgMenuW7S
 
         if (status->selected_slot == 0x21U) {
             if (status->tab_1a == 0U) {
-                func_0014F088((s32)(g_egcore_party_status.flags_00 & 1U), 8, 0x21);
+                EgScript_ConsumeSlotActionCharge((s32)(g_egcore_party_status.flags_00 & 1U), 8, 0x21);
                 menu->equip_394 = 3U;
                 menu->menu_state = 0xEU;
                 Memory_ZeroWords(egmenu_w7_textbox_words(&status->text_box), 4U);
@@ -763,10 +763,10 @@ static void egmenu_w7_update_status_popup_input(EgMenuW7SubMenu *menu, EgMenuW7S
                     g_egcore_party_status.base_stats[i][side] = (u16)status->stats_1e[i];
                 }
                 EgAnim_RecalcPartyEquipStats();
-                if (func_0014F088((s32)(g_egcore_party_status.flags_00 & 1U), 8, (s32)status->selected_slot) == 0) {
+                if (EgScript_ConsumeSlotActionCharge((s32)(g_egcore_party_status.flags_00 & 1U), 8, (s32)status->selected_slot) == 0) {
                     status->count_1b = (u8)(status->count_1b - 1U);
                     if (status->count_1b != 0U) {
-                        s32 next = func_0014DDA8(
+                        s32 next = EgScript_StepActiveSlotItemId(
                             (s32)(g_egcore_party_status.flags_00 & 1U),
                             8,
                             (s32)status->selected_slot,
@@ -939,7 +939,7 @@ void EgMenu_UpdateStatusMenuInput(EgMenuW7SubMenu *menu) {
             } else {
                 g_egcore_hud_overlay.active_slot_11[side] = status->selected_slot;
                 EgMenu_UploadVramTextures(0x20U);
-                func_0014F2A0((u32)status->selected_slot);
+                EgScript_DrawSlotItemIcons((u32)status->selected_slot);
             }
             egmenu_w7_play_sfx(1);
         }
@@ -987,7 +987,7 @@ void EgMenu_UpdateStatusMenuInput(EgMenuW7SubMenu *menu) {
                 status->tab_1a = 5U;
                 status->diff_1d = 0U;
                 for (i = 4; i >= 0; i--) {
-                    s32 val = func_0014E490(i, 0, 0);
+                    s32 val = EgScript_UpdateEquipDurability(i, 0, 0);
                     status->stats_1e[i] = (s16)val;
                     if ((s16)val != 0) {
                         u32 side = g_egcore_party_status.flags_00 & 1U;
@@ -1024,7 +1024,7 @@ void EgMenu_UpdateStatusMenuInput(EgMenuW7SubMenu *menu) {
         }
 
         if (g_egscript_inventory_blocks[8][slot][0]->flag_25 == 0U) {
-            if (func_0014F088((s32)(g_egcore_party_status.flags_00 & 1U), 8, (s32)slot) != 0) {
+            if (EgScript_ConsumeSlotActionCharge((s32)(g_egcore_party_status.flags_00 & 1U), 8, (s32)slot) != 0) {
                 return;
             }
             status->count_1b = (u8)(status->count_1b - 1U);
@@ -1032,7 +1032,7 @@ void EgMenu_UpdateStatusMenuInput(EgMenuW7SubMenu *menu) {
                 return;
             }
             {
-                s32 next = func_0014DDA8(
+                s32 next = EgScript_StepActiveSlotItemId(
                     (s32)(g_egcore_party_status.flags_00 & 1U),
                     8,
                     (s32)status->selected_slot,
@@ -1042,7 +1042,7 @@ void EgMenu_UpdateStatusMenuInput(EgMenuW7SubMenu *menu) {
                         status->scroll_1c = (u8)(status->scroll_1c - 1U);
                     }
                 } else {
-                    next = func_0014DDA8(
+                    next = EgScript_StepActiveSlotItemId(
                         (s32)(g_egcore_party_status.flags_00 & 1U),
                         8,
                         (s32)status->selected_slot,
@@ -1064,7 +1064,7 @@ void EgMenu_UpdateStatusMenuInput(EgMenuW7SubMenu *menu) {
     }
 
     if (egmenu_w7_pad_repeat_pressed(pad->dir_up)) {
-        s32 next = func_0014DDA8(
+        s32 next = EgScript_StepActiveSlotItemId(
             (s32)(g_egcore_party_status.flags_00 & 1U),
             8,
             (s32)status->selected_slot,
@@ -1082,7 +1082,7 @@ void EgMenu_UpdateStatusMenuInput(EgMenuW7SubMenu *menu) {
     }
 
     if (egmenu_w7_pad_repeat_pressed(pad->dir_down)) {
-        s32 next = func_0014DDA8(
+        s32 next = EgScript_StepActiveSlotItemId(
             (s32)(g_egcore_party_status.flags_00 & 1U),
             8,
             (s32)status->selected_slot,
@@ -1145,7 +1145,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
         }
 
         if (status->text_box.state != 0U) {
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egmenu_w7_hud_tex0_base,
                 &g_egcombat_w6_hud_glyph_table[19],
                 0x66,
@@ -1153,7 +1153,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                 (s32)status->alpha,
                 0x7FU,
                 3);
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egmenu_w7_hud_tex0_base,
                 &g_egcombat_w6_hud_glyph_table[20],
                 0x66,
@@ -1162,7 +1162,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                 0x7FU,
                 3);
         } else {
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egmenu_w7_hud_tex0_base,
                 &g_egcombat_w6_hud_glyph_table[19],
                 0x66,
@@ -1170,7 +1170,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                 (s32)status->alpha,
                 0x7FU,
                 3);
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egmenu_w7_hud_tex0_base,
                 &g_egcombat_w6_hud_glyph_table[20],
                 0x66,
@@ -1180,7 +1180,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                 3);
         }
 
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_item,
             &g_egcombat_w6_hud_glyph_table[58],
             0x66,
@@ -1194,7 +1194,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
         EgCombat_DrawEquipHudSlots(-1, -1, -1, -1, egmenu_w7_status_as_u8(status));
     } else if ((menu->menu_state == 2U) && (status->count_1b != 0U)) {
         if (status->text_box.state == 0U) {
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egmenu_w7_hud_tex0_base,
                 &g_egcombat_w6_hud_glyph_table[15],
                 0x18 - (s32)menu->anim_x_393,
@@ -1244,8 +1244,8 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                 EgMenuW7InventoryItem *item;
                 s32 z_val;
 
-                cur_item = func_0014DDA8((s32)cur_side, 8, cur_item, 0);
-                qty = func_0014E1E0((cur_item * 10) + (s32)cur_side + 0x1F40, 0, 2);
+                cur_item = EgScript_StepActiveSlotItemId((s32)cur_side, 8, cur_item, 0);
+                qty = EgAi_UpdateSlotEntryCount((cur_item * 10) + (s32)cur_side + 0x1F40, 0, 2);
                 item = g_egscript_inventory_blocks[8][cur_item][cur_side];
                 z_val = (item->flag_25 != 0U) ? ((s32)status->alpha / 3U) : (s32)status->alpha;
                 EgCore_DrawDigitString(qty, 0, 0xA8, row * 0x18 + 0x92, z_val, 3);
@@ -1258,7 +1258,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
 
         side = g_egcore_party_status.flags_00 & 1U;
         {
-            s32 qty = func_0014E1E0(((s32)status->selected_slot * 10) + (s32)side + 0x1F40, 0, 2);
+            s32 qty = EgAi_UpdateSlotEntryCount(((s32)status->selected_slot * 10) + (s32)side + 0x1F40, 0, 2);
             EgCore_DrawDigitString(
                 qty,
                 0,
@@ -1272,7 +1272,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
             s32 fwd_item = (s32)status->selected_slot;
             for (row = (s32)status->scroll_1c + 1; row < 7; row++) {
                 u32 cur_side = g_egcore_party_status.flags_00 & 1U;
-                s32 next_item = func_0014DDA8((s32)cur_side, 8, fwd_item, 1);
+                s32 next_item = EgScript_StepActiveSlotItemId((s32)cur_side, 8, fwd_item, 1);
                 s32 qty;
                 EgMenuW7InventoryItem *item;
                 s32 z_val;
@@ -1281,7 +1281,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                     break;
                 }
                 fwd_item = next_item;
-                qty = func_0014E1E0((fwd_item * 10) + (s32)cur_side + 0x1F40, 0, 2);
+                qty = EgAi_UpdateSlotEntryCount((fwd_item * 10) + (s32)cur_side + 0x1F40, 0, 2);
                 item = g_egscript_inventory_blocks[8][fwd_item][cur_side];
                 z_val = (item->flag_25 != 0U) ? ((s32)status->alpha / 3U) : (s32)status->alpha;
                 EgCore_DrawDigitString(qty, 0, 0xA8, row * 0x18 + 0x92, z_val, 3);
@@ -1301,10 +1301,10 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                 EgMenuW7InventoryItem *item;
                 s32 z_val;
 
-                cur_item = func_0014DDA8((s32)cur_side, 8, cur_item, 0);
+                cur_item = EgScript_StepActiveSlotItemId((s32)cur_side, 8, cur_item, 0);
                 item = g_egscript_inventory_blocks[8][cur_item][cur_side];
                 z_val = (item->flag_25 != 0U) ? ((s32)status->alpha / 3U) : (s32)status->alpha;
-                func_0011C738(item->name_58, 0x32, row * 0x18 + 0x90, z_val, 3, 0x40, 0);
+                EgCore_DrawFormattedText(item->name_58, 0x32, row * 0x18 + 0x90, z_val, 3, 0x40, 0);
             }
         }
 
@@ -1315,7 +1315,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
         {
             EgMenuW7InventoryItem *sel_item = g_egscript_inventory_blocks[8][status->selected_slot][0];
             s32 glow = (menu->menu_state == 2U) ? 1 : 0;
-            func_0011C738(
+            EgCore_DrawFormattedText(
                 sel_item->name_58,
                 0x32,
                 (s32)status->scroll_1c * 0x18 + 0x90,
@@ -1330,7 +1330,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
             for (row = (s32)status->scroll_1c + 1; row < 7; row++) {
                 EgMenuW7InventoryItem *item;
                 s32 z_val;
-                s32 next_item = func_0014DDA8(
+                s32 next_item = EgScript_StepActiveSlotItemId(
                     (s32)(g_egcore_party_status.flags_00 & 1U),
                     8,
                     fwd_item,
@@ -1341,7 +1341,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                 fwd_item = next_item;
                 item = g_egscript_inventory_blocks[8][fwd_item][0];
                 z_val = (item->flag_25 != 0U) ? ((s32)status->alpha / 3U) : (s32)status->alpha;
-                func_0011C738(item->name_58, 0x32, row * 0x18 + 0x90, z_val, 3, 0x40, 0);
+                EgCore_DrawFormattedText(item->name_58, 0x32, row * 0x18 + 0x90, z_val, 3, 0x40, 0);
             }
         }
     }
@@ -1359,7 +1359,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
         char fmt_buf[64];
         s32 y_pos = 0xFC;
 
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[15],
             0xA5 - (s32)menu->anim_x_393,
@@ -1375,16 +1375,16 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
                 u8 eq_id = g_egcore_party_status.equip_slots_7c[cur_side][i];
                 const char *name = g_egscript_inventory_blocks[i][eq_id][cur_side]->name_58;
                 s32 glow = ((u32)i == (u32)status->tab_1a) ? 1 : 0;
-                func_0011C738(name, 0xB9, y_pos, 0x7F, 0x1D4C0, 0x40, glow);
+                EgCore_DrawFormattedText(name, 0xB9, y_pos, 0x7F, 0x1D4C0, 0x40, glow);
             } else {
                 u32 cur_side = g_egcore_party_status.flags_00 & 1U;
                 u8 eq_id = g_egcore_party_status.equip_slots_7c[cur_side][i];
-                if (func_0014EEE8(i, (s32)eq_id, 2) != 0 || func_0014E490(i, 0, 0) != 0) {
+                if (EgScript_GetOrSetSlotBrokenFlag(i, (s32)eq_id, 2) != 0 || EgScript_UpdateEquipDurability(i, 0, 0) != 0) {
                     u32 side_now = g_egcore_party_status.flags_00 & 1U;
                     u8 eq_now = g_egcore_party_status.equip_slots_7c[side_now][i];
                     const char *name = g_egscript_inventory_blocks[i][eq_now][side_now]->name_58;
                     sprintf(fmt_buf, g_egmenu_w7_str_fmt_equip_val, name);
-                    func_0011C738(fmt_buf, 0xB9, y_pos, 0x7F, 0x1D4C0, 0x40, 0);
+                    EgCore_DrawFormattedText(fmt_buf, 0xB9, y_pos, 0x7F, 0x1D4C0, 0x40, 0);
                 }
             }
             y_pos -= 0x1B;
@@ -1393,7 +1393,7 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
     }
 
     if (status->selected_slot == 0x21U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[15],
             (s32)status->tab_1a * 0x7E - ((s32)menu->anim_x_393 - 0xD2),
@@ -1403,18 +1403,18 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
             0x1D4C0);
         EgCore_FlushGifPacket(0x1C);
 
-        func_0011C738(g_egmenu_w7_str_status_title, 0x87, 0x90, 0x7F, 0x1D4C0, 0x80, 0);
+        EgCore_DrawFormattedText(g_egmenu_w7_str_status_title, 0x87, 0x90, 0x7F, 0x1D4C0, 0x80, 0);
         if (status->tab_1a != 0U) {
-            func_0011C738(g_egmenu_w7_str_yes_active, 0xE7, 0x10E, 0x7F, 0x1D4C0, 0x80, 0);
-            func_0011C738(g_egmenu_w7_str_no_inactive, 0x165, 0x10E, 0x7F, 0x1D4C0, 0x80, 1);
+            EgCore_DrawFormattedText(g_egmenu_w7_str_yes_active, 0xE7, 0x10E, 0x7F, 0x1D4C0, 0x80, 0);
+            EgCore_DrawFormattedText(g_egmenu_w7_str_no_inactive, 0x165, 0x10E, 0x7F, 0x1D4C0, 0x80, 1);
         } else {
-            func_0011C738(g_egmenu_w7_str_yes_inactive, 0xE7, 0x10E, 0x7F, 0x1D4C0, 0x80, 1);
-            func_0011C738(g_egmenu_w7_str_no_active, 0x165, 0x10E, 0x7F, 0x1D4C0, 0x80, 0);
+            EgCore_DrawFormattedText(g_egmenu_w7_str_yes_inactive, 0xE7, 0x10E, 0x7F, 0x1D4C0, 0x80, 1);
+            EgCore_DrawFormattedText(g_egmenu_w7_str_no_active, 0x165, 0x10E, 0x7F, 0x1D4C0, 0x80, 0);
         }
         return;
     }
 
-    func_0011B030(
+    EgCore_EmitDmaTexSprite(
         &g_egmenu_w7_hud_tex0_base,
         &g_egcombat_w6_hud_glyph_table[15],
         0xA5 - (s32)menu->anim_x_393,
@@ -1426,28 +1426,28 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
     if (status->stats_1e[0] != 0) {
         s32 v = (s32)status->stats_1e[0];
         s32 col = (((v * 0xC5) / 200) << 16) | ((v * 0x3D) / 200);
-        func_0011AC58(0xE6, 0x9A, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
+        EgCore_EmitDmaShadedColorRect(0xE6, 0x9A, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
     }
     if (status->stats_1e[1] != 0) {
         s32 v = (s32)status->stats_1e[1];
         s32 col = (((v * 0xFD) / 200) << 16) | (((v * 0xED) / 200) << 8);
-        func_0011AC58(0xE6, 0xB5, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
+        EgCore_EmitDmaShadedColorRect(0xE6, 0xB5, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
     }
     if (status->stats_1e[2] != 0) {
         s32 v = (s32)status->stats_1e[2];
         s32 col = (((v * 0x93) / 200) << 8) | (v / 5);
-        func_0011AC58(0xE6, 0xD0, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
+        EgCore_EmitDmaShadedColorRect(0xE6, 0xD0, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
     }
     if (status->stats_1e[3] != 0) {
         s32 v = (s32)status->stats_1e[3];
         s32 col = (((v * 0xA2) / 200) << 8) | ((v * 0xCA) / 200);
-        func_0011AC58(0xE6, 0xEB, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
+        EgCore_EmitDmaShadedColorRect(0xE6, 0xEB, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
     }
     if (status->stats_1e[4] != 0) {
         s32 v4 = (s32)status->stats_1e[4];
         s32 v3 = (s32)status->stats_1e[3];
         s32 col = (((v4 * 0x66) / 200) << 16) | (((v3 * 0x49) / 200) << 8) | ((v3 * 0x8A) / 200);
-        func_0011AC58(0xE6, 0x106, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
+        EgCore_EmitDmaShadedColorRect(0xE6, 0x106, 0xC8, 2, 0x60, 0x80, 0x80, col, col, 0x1D4C0);
     }
 
     EgCore_FlushGifPacket(0x24);
@@ -1463,10 +1463,10 @@ void EgMenu_RenderStatusMenu(EgMenuW7SubMenu *menu) {
     EgCore_DrawDigitString((s32)status->diff_1d, 4, 0x195, 0x11A, 0x7F, 0x1D4C0);
     EgCore_FlushGifPacket(0x10);
 
-    func_0011C738(g_egmenu_w7_str_stat_0, 0xB9, 0x90, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 0U) ? 1 : 0);
-    func_0011C738(g_egmenu_w7_str_stat_1, 0xB9, 0xAB, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 1U) ? 1 : 0);
-    func_0011C738(g_egmenu_w7_str_stat_2, 0xB9, 0xC6, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 2U) ? 1 : 0);
-    func_0011C738(g_egmenu_w7_str_stat_3, 0xB9, 0xE1, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 3U) ? 1 : 0);
-    func_0011C738(g_egmenu_w7_str_stat_4, 0xB9, 0xFC, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 4U) ? 1 : 0);
-    func_0011C738(g_egmenu_w7_str_stat_confirm, 0x177, 0x119, 0x7F, 0x1D4C0, 0x80, 0);
+    EgCore_DrawFormattedText(g_egmenu_w7_str_stat_0, 0xB9, 0x90, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 0U) ? 1 : 0);
+    EgCore_DrawFormattedText(g_egmenu_w7_str_stat_1, 0xB9, 0xAB, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 1U) ? 1 : 0);
+    EgCore_DrawFormattedText(g_egmenu_w7_str_stat_2, 0xB9, 0xC6, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 2U) ? 1 : 0);
+    EgCore_DrawFormattedText(g_egmenu_w7_str_stat_3, 0xB9, 0xE1, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 3U) ? 1 : 0);
+    EgCore_DrawFormattedText(g_egmenu_w7_str_stat_4, 0xB9, 0xFC, 0x7F, 0x1D4C0, 0x80, (status->tab_1a == 4U) ? 1 : 0);
+    EgCore_DrawFormattedText(g_egmenu_w7_str_stat_confirm, 0x177, 0x119, 0x7F, 0x1D4C0, 0x80, 0);
 }

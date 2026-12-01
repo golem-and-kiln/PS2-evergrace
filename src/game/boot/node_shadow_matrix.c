@@ -18,24 +18,24 @@ static void EgBoot_MulMatrix4x4(EgBootMatrix4x4 *dst, const EgBootMatrix4x4 *lhs
 }
 
 static void EgBoot_ApplyDrawHalfOffset(s16 half_offset) {
-    EgBootGsDrawEnv *draw_a = (g_egboot_dbuff_index != 0) ? &g_egboot_gs_dbuff.draw11 : &g_egboot_gs_dbuff.draw01;
+    EgBootGsDrawEnv *draw_a = (g_egcore_display_env_flag != 0) ? &g_egcore_display_env.draw11 : &g_egcore_display_env.draw01;
     EgBootGsDrawEnv *draw_b;
 
     SCE__internal_sub_001BD4F8(draw_a, EGBOOT_GS_HALF_OFFSET_CENTER, EGBOOT_GS_HALF_OFFSET_CENTER, half_offset);
-    draw_b = (g_egboot_dbuff_index != 0) ? &g_egboot_gs_dbuff.draw12 : &g_egboot_gs_dbuff.draw02;
+    draw_b = (g_egcore_display_env_flag != 0) ? &g_egcore_display_env.draw12 : &g_egcore_display_env.draw02;
     SCE__internal_sub_001BD580(draw_b, EGBOOT_GS_HALF_OFFSET_CENTER, EGBOOT_GS_HALF_OFFSET_CENTER, half_offset);
 }
 
 static s32 EgBoot_CommitAndSwapDBuff(s32 flush_cache) {
     s32 swap_status;
 
-    g_egboot_gs_offset_target_b->xyoffset = g_egboot_gs_dbuff.draw12.xyoffset;
-    g_egboot_gs_offset_target_a->xyoffset = g_egboot_gs_dbuff.draw02.xyoffset;
+    g_egboot_gs_offset_target_b->xyoffset = g_egcore_display_env.draw12.xyoffset;
+    g_egboot_gs_offset_target_a->xyoffset = g_egcore_display_env.draw02.xyoffset;
     if (flush_cache != 0) {
         FlushCache(0);
     }
-    swap_status = sceGsSwapDBuffDc(&g_egboot_gs_dbuff, g_egboot_dbuff_index);
-    g_egboot_dbuff_index = (g_egboot_dbuff_index == 0) ? 1 : 0;
+    swap_status = sceGsSwapDBuffDc(&g_egcore_display_env, g_egcore_display_env_flag);
+    g_egcore_display_env_flag = (g_egcore_display_env_flag == 0) ? 1 : 0;
     return swap_status;
 }
 
@@ -44,10 +44,10 @@ static void EgBoot_BuildNodeModelView(EgBootTransformNode *node, f32 base_yaw, s
     EgBootMatrix4x4 scaled_mat;
     s32 col;
 
-    sceVu0RotMatrixY(local_mat, &g_egboot_unit_matrix, base_yaw);
-    sceVu0RotMatrixZ(local_mat, local_mat, func_001B02F8(node->rot.z));
-    sceVu0RotMatrixX(local_mat, local_mat, func_001B02F8(node->rot.x));
-    sceVu0RotMatrixY(local_mat, local_mat, func_001B02F8(node->rot.y));
+    sceVu0RotMatrixY(local_mat, &g_egfield_identity_matrix, base_yaw);
+    sceVu0RotMatrixZ(local_mat, local_mat, EgUtil_WrapAngle(node->rot.z));
+    sceVu0RotMatrixX(local_mat, local_mat, EgUtil_WrapAngle(node->rot.x));
+    sceVu0RotMatrixY(local_mat, local_mat, EgUtil_WrapAngle(node->rot.y));
 
     if ((allow_flip != 0) && (node->flip_x_flag != 0)) {
         local_mat->cols[0].x = -local_mat->cols[0].x;
@@ -70,7 +70,7 @@ static void EgBoot_BuildNodeModelView(EgBootTransformNode *node, f32 base_yaw, s
     EgBoot_MulMatrix4x4(&node->model_view_matrix, &g_egboot_camera_view.view_matrix, &scaled_mat);
 
     if ((node->child_list->child_flags & EGBOOT_CHILD_FLAG_UPDATE) != 0U) {
-        func_0010A150(node);
+        EgBoot_UpdateNodeSkeleton(node);
     }
 }
 
@@ -84,7 +84,7 @@ static void EgBoot_BuildShadowMatrixCommon(
     EgBootMatrix4x4 work_mat;
     s32 col;
 
-    sceVu0RotMatrixY(&work_mat, &g_egboot_unit_matrix, node->rot.y);
+    sceVu0RotMatrixY(&work_mat, &g_egfield_identity_matrix, node->rot.y);
     sceVu0TransMatrix(&work_mat, &work_mat, diff_vec);
     sceVu0RotMatrixX(&work_mat, &work_mat, pitch_angle);
 
@@ -134,9 +134,9 @@ void EgBoot_SendVif1Packet(s32 packet_index) {
 
 s32 EgBoot_SyncAndSwapDisplayBuffers(s32 frame_cycles) {
     if (frame_cycles <= EGBOOT_VSYNC_CYCLE_THRESHOLD) {
-        g_egboot_vsync_odd_field = (sceGsSyncV(0) == 0) ? 1 : 0;
+        g_eganim_active_buffer = (sceGsSyncV(0) == 0) ? 1 : 0;
         if (g_egboot_field_skip_count == 0) {
-            EgBoot_ApplyDrawHalfOffset((s16)g_egboot_vsync_odd_field);
+            EgBoot_ApplyDrawHalfOffset((s16)g_eganim_active_buffer);
         } else {
             if (g_egboot_field_skip_count > 0) {
                 g_egboot_field_skip_count--;
@@ -153,8 +153,8 @@ s32 EgBoot_SyncAndSwapDisplayBuffers(s32 frame_cycles) {
 
 s32 EgBoot_SyncAndSwapDisplayBuffersNoFlush(s32 frame_cycles) {
     if (frame_cycles <= EGBOOT_VSYNC_CYCLE_THRESHOLD) {
-        g_egboot_vsync_odd_field = (sceGsSyncV(0) == 0) ? 1 : 0;
-        EgBoot_ApplyDrawHalfOffset((s16)g_egboot_vsync_odd_field);
+        g_eganim_active_buffer = (sceGsSyncV(0) == 0) ? 1 : 0;
+        EgBoot_ApplyDrawHalfOffset((s16)g_eganim_active_buffer);
     } else {
         EgBoot_ApplyDrawHalfOffset(0);
     }
@@ -175,7 +175,7 @@ void EgBoot_UpdateNodeTransformModeC(EgBootTransformNode *node) {
 }
 
 void EgBoot_UpdateNodeTransformYawOffset(EgBootTransformNode *node) {
-    f32 adjusted_yaw = func_001B02F8(node->extra_yaw + g_egboot_rot_yaw_offset_d);
+    f32 adjusted_yaw = EgUtil_WrapAngle(node->extra_yaw + g_egboot_rot_yaw_offset_d);
 
     EgBoot_BuildNodeModelView(node, adjusted_yaw, 0);
 }

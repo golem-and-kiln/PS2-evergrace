@@ -267,13 +267,13 @@ extern f32 atan2f(f32 y, f32 x);
 extern void Entity_ResetSlot(u32 slot_index);
 extern void EgField_HandleGuardHit(void);
 extern void EgEquip_HandleAttackHitReaction(void);
-extern u32 func_0010A8B0(EgActorW10Entity *entity, u32 anim_frame);
-extern void func_0011E458(EgActorW10Entity *entity, EgActorW10EffectEntry *entry, s32 mode, EgActorW10Vec4 *pos, EgActorW10Vec4 *rot, EgActorW10Vec4 *scale);
+extern u32 EgBoot_SelectNodeMaterialFrame(EgActorW10Entity *entity, u32 anim_frame);
+extern void EgCore_InitEntitySlot(EgActorW10Entity *entity, EgActorW10EffectEntry *entry, s32 mode, EgActorW10Vec4 *pos, EgActorW10Vec4 *rot, EgActorW10Vec4 *scale);
 extern void EgCore_EvalEntityPartTransformA(EgActorW10Entity *entity, EgActorW10EntityData *data_ptr, s32 part_id, EgActorW10Vec4 *out_pos, EgActorW10Vec4 *out_rot);
 extern void EgCore_UpdateModelMatrixAndQuad(EgActorW10Entity *entity);
 extern s32 EgField_CancelActiveEntityAction(EgActorW10Entity *entity, s32 mode);
 extern void EgField_ComputeBoneWorldTransform(EgActorW10Entity *entity, u8 *bone_ptr, EgActorW10Vec4 *out_pos, EgActorW10Vec4 *out_rot);
-extern EgActorW10HitEntry *func_001702B0(EgActorW10Entity *entity, u32 param_1, u16 param_2, u16 param_3, EgActorW10Vec4 *pos_a, EgActorW10Vec4 *pos_b, EgActorW10HitCallback hit_cb, f32 radius);
+extern EgActorW10HitEntry *EgActor_AllocDrawPacket(EgActorW10Entity *entity, u32 param_1, u16 param_2, u16 param_3, EgActorW10Vec4 *pos_a, EgActorW10Vec4 *pos_b, EgActorW10HitCallback hit_cb, f32 radius);
 extern s32 EgRender_FindNthNearestStaticHost(EgActorW10Vec4 *origin, s32 rank_index);
 extern void EgActor_UpdateChainedBeamEffect(EgActorW10Entity *entity, EgActorW10Task *task);
 

@@ -55,8 +55,8 @@ s32 EgEquip_CheckPrimaryMotionBounds(EgEquipEntity *entity, EgEquipMotionState *
 void EgEquip_SetEntityRecordFlags(EgEquipEntity *entity, u8 primary_flag, u8 secondary_flag) {
     s16 record_index = entity->record_index;
 
-    g_egequip_entity_records[record_index].primary_flag = primary_flag;
-    g_egequip_entity_records[record_index].secondary_flag = secondary_flag;
+    g_egcore_model_specs[record_index].primary_flag = primary_flag;
+    g_egcore_model_specs[record_index].secondary_flag = secondary_flag;
 }
 
 void EgEquip_IncrementActiveCount(EgEquipEntity *entity) {
@@ -69,9 +69,9 @@ void EgEquip_SetPrimaryCrestFlag(s32 flag_index) {
     s32 word_index = flag_index / 32;
     u32 bit_mask = 1U << (flag_index & 31);
 
-    g_egequip_flag_state.primary_flags[word_index] |= bit_mask;
+    g_egcore_hud_overlay.primary_flags[word_index] |= bit_mask;
     if (flag_index == 60) {
-        g_egequip_flag_state.primary_flags[2] |= 0x8000U;
+        g_egcore_hud_overlay.primary_flags[2] |= 0x8000U;
     }
 }
 
@@ -79,14 +79,14 @@ u32 EgEquip_TestPrimaryCrestFlag(s32 flag_index) {
     s32 word_index = flag_index / 32;
     u32 bit_mask = 1U << (flag_index & 31);
 
-    return g_egequip_flag_state.primary_flags[word_index] & bit_mask;
+    return g_egcore_hud_overlay.primary_flags[word_index] & bit_mask;
 }
 
 void EgEquip_SetSecondaryCrestFlag(s32 flag_index) {
     s32 word_index = flag_index / 32;
     u32 bit_mask = 1U << (flag_index & 31);
 
-    g_egequip_flag_state.secondary_flags[word_index] |= bit_mask;
+    g_egcore_hud_overlay.secondary_flags[word_index] |= bit_mask;
 }
 
 void EgEquip_AllocEffectSlot(EgEquipEntity *entity, const EgEquipVec4 *position) {
@@ -145,7 +145,7 @@ s32 EgEquip_UpdateTimedMotion(EgEquipEntity *entity, EgEquipMotionState *motion,
     f32 timer;
 
     if (apply_transform != 0) {
-        func_001AF4D0(
+        EgWorld_StepWrappedAngle(
             &entity->transform,
             motion->step_amount,
             entity->slot_link->descriptor->speed_scale * g_egequip_speed_multiplier
@@ -153,7 +153,7 @@ s32 EgEquip_UpdateTimedMotion(EgEquipEntity *entity, EgEquipMotionState *motion,
     }
     timer = motion->phase.timer;
     if (0.0f < timer) {
-        func_0013BAD0(entity, motion, 1);
+        EgEquip_ApplyActionRootMotionAndAdvance(entity, motion, 1);
         timer = motion->phase.timer - motion->decay_rate;
         motion->phase.timer = timer;
     }
@@ -167,12 +167,12 @@ void EgEquip_StepPrimaryMotion(EgEquipEntity *entity, EgEquipMotionState *motion
     if (motion->status == 2 || motion->status == 3) {
         motion->status = (u8)EgEquip_ResolveMotionDirection(entity, motion, motion->step_amount);
     }
-    func_0013BAD0(entity, motion, 1);
-    func_001AF4D0(&entity->transform, motion->step_amount, rate);
+    EgEquip_ApplyActionRootMotionAndAdvance(entity, motion, 1);
+    EgWorld_StepWrappedAngle(&entity->transform, motion->step_amount, rate);
 }
 
 void EgEquip_ApplyDefaultMotionStep(EgEquipEntity *entity, EgEquipMotionState *motion) {
-    func_0013BAD0(entity, motion, 1);
+    EgEquip_ApplyActionRootMotionAndAdvance(entity, motion, 1);
 }
 
 s32 EgEquip_ResolveMotionDirection(EgEquipEntity *entity, const EgEquipMotionState *motion, f32 target_angle) {
@@ -184,7 +184,7 @@ s32 EgEquip_ResolveMotionDirection(EgEquipEntity *entity, const EgEquipMotionSta
     if (motion_mode == 8U) {
         return 3;
     }
-    if (0.0f < func_001B02F8(target_angle - entity->transform.angle)) {
+    if (0.0f < EgUtil_WrapAngle(target_angle - entity->transform.angle)) {
         return 2;
     }
     return 3;
@@ -194,6 +194,6 @@ void EgEquip_StepPhaseMotion(EgEquipEntity *entity, EgEquipMotionState *motion, 
     if (motion->status == 2 || motion->status == 3) {
         motion->status = (u8)EgEquip_ResolveMotionDirection(entity, motion, motion->step_amount);
     }
-    func_0013BAD0(entity, motion, 1);
-    func_001AF4D0(&entity->transform, motion->phase.target_angle, rate);
+    EgEquip_ApplyActionRootMotionAndAdvance(entity, motion, 1);
+    EgWorld_StepWrappedAngle(&entity->transform, motion->phase.target_angle, rate);
 }

@@ -147,7 +147,7 @@ void EgMenu_StepArmorActionTimeline(
             }
 
             if (g_egrender_command_pending == 0) {
-                voice_handle = func_001A8470(
+                voice_handle = EgWorld_PlaySoundEffectAtTarget(
                     actor,
                     bank_val,
                     sfx_id,

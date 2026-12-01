@@ -310,7 +310,7 @@ s32 EgScript_UpdateFadeChargeActorController(
         EgEquip_ComputeTargetGeometry(actor, &g_egfield_spawn_pos, &state->geom_0c);
         EgEquip_ComputeEvadePoint(actor, &g_egfield_spawn_pos, state, &state->geom_0c);
         if (state->phase_08 != 0U) {
-            func_0013B480(actor, state, 2U);
+            EgEquip_ProcessActorDamageReaction(actor, state, 2U);
         }
     }
 

@@ -215,8 +215,8 @@ extern s32 EgWorld_LerpStepWrappedAngleClamped(
     f32 max_step
 );
 extern f32 EgUtil_WrapAngle(f32 angle);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 
 /* Inline helpers for Readability Gate */
 static inline u8 egscript_w9_low_u8_from_s16(s16 value) {

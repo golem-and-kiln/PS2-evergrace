@@ -34,7 +34,7 @@ static s32 egutil_w9_mc_read_probe_step(s32 port, s32 slot) {
     s32 ret;
     s32 err;
 
-    ret = func_001B8FC0(
+    ret = EgUtil_McProbeInfoStep(
         port,
         slot,
         &g_egutil_card_state.card_type[port][slot],
@@ -276,7 +276,7 @@ s32 EgUtil_LoadSoundBankDirect(s32 slot_index, u32 addr_a, u32 size_a, u32 addr_
     while (EgUtil_StepIopTransfer() == 0) {
     }
 
-    func_001B6698(1, 0x1070, slot->addr_04, slot->addr_00, slot->size_10);
+    EgUtil_SendSoundRpcCmd(1, 0x1070, slot->addr_04, slot->addr_00, slot->size_10);
 
     if ((size_b & 0xF) != 0) {
         size_b = egutil_w9_align16_s32(size_b);
@@ -320,7 +320,7 @@ s32 EgUtil_LoadSoundBankDirect(s32 slot_index, u32 addr_a, u32 size_a, u32 addr_
             g_egutil_sif_dma_entry.addr = iop_tmp;
             g_egutil_sif_dma_entry.attr = 0U;
 
-            func_001B6698(1, 0x80, (s32)slot->reserved_1a, 1);
+            EgUtil_SendSoundRpcCmd(1, 0x80, (s32)slot->reserved_1a, 1);
             dma_id = sceSifSetDma(&g_egutil_sif_dma_entry, 1);
             if (dma_id == 0) {
                 sceSifFreeIopHeap(iop_tmp);
@@ -330,7 +330,7 @@ s32 EgUtil_LoadSoundBankDirect(s32 slot_index, u32 addr_a, u32 size_a, u32 addr_
             while (sceSifDmaStat(dma_id) >= 0) {
             }
 
-            sent = func_001B6698(1, 0x90, (s32)slot->reserved_1a, 0, iop_tmp, spu_cursor, g_egutil_sif_dma_entry.size);
+            sent = EgUtil_SendSoundRpcCmd(1, 0x90, (s32)slot->reserved_1a, 0, iop_tmp, spu_cursor, g_egutil_sif_dma_entry.size);
             rem_b -= sent;
             if (sent != (s32)g_egutil_sif_dma_entry.size) {
                 sceSifFreeIopHeap(iop_tmp);
@@ -342,11 +342,11 @@ s32 EgUtil_LoadSoundBankDirect(s32 slot_index, u32 addr_a, u32 size_a, u32 addr_
         }
     }
 
-    func_001B6698(1, 0x80, (s32)slot->reserved_1a, 1);
+    EgUtil_SendSoundRpcCmd(1, 0x80, (s32)slot->reserved_1a, 1);
     sceSifFreeIopHeap(iop_tmp);
 
     bank_addr = (slot->flag_1c != 0U) ? slot->addr_00 : slot->addr_04;
-    if (func_001B6698(1, 0x1010, (s32)slot->slot_id, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
+    if (EgUtil_SendSoundRpcCmd(1, 0x1010, (s32)slot->slot_id, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
         EgUtil_FreeSoundSlot((u32)found_slot);
         return -1;
     }
@@ -491,15 +491,15 @@ s32 EgUtil_CompactSoundHeap(void) {
                 u32 bank_addr;
 
                 slot->base_addr = spu_cursor;
-                func_001B6698(1, 0x80, (s32)slot->reserved_1a, 1);
-                sent = func_001B6698(1, 0x90, (s32)slot->reserved_1a, 0, slot->addr_08, slot->base_addr, slot->size_14);
+                EgUtil_SendSoundRpcCmd(1, 0x80, (s32)slot->reserved_1a, 1);
+                sent = EgUtil_SendSoundRpcCmd(1, 0x90, (s32)slot->reserved_1a, 0, slot->addr_08, slot->base_addr, slot->size_14);
                 if (sent != (s32)slot->size_14) {
                     return -1;
                 }
                 spu_cursor += (u32)sent;
-                func_001B6698(1, 0x80, (s32)slot->reserved_1a, 1);
+                EgUtil_SendSoundRpcCmd(1, 0x80, (s32)slot->reserved_1a, 1);
                 bank_addr = (slot->flag_1c != 0U) ? slot->addr_00 : slot->addr_04;
-                if (func_001B6698(1, 0x1010, (s32)slot->slot_id, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
+                if (EgUtil_SendSoundRpcCmd(1, 0x1010, (s32)slot->slot_id, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
                     return -1;
                 }
             } else {
@@ -517,7 +517,7 @@ s32 EgUtil_CompactSoundHeap(void) {
             EgUtilW9SoundSlot *slot = &g_egutil_slot_table->slots[aux->slot_idx];
             u32 bank_addr = (slot->flag_1c != 0U) ? slot->addr_00 : slot->addr_04;
 
-            if (func_001B6698(1, 0x1010, aux->param_c, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
+            if (EgUtil_SendSoundRpcCmd(1, 0x1010, aux->param_c, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
                 return -1;
             }
         }
@@ -560,11 +560,11 @@ s32 EgUtil_LoadSoundBankFromFile(s32 slot_index, const char *path_a, const char 
         return -1;
     }
 
-    if (func_001B8F68(path_a, slot->addr_00) != 0) {
+    if (EgUtil_LoadFileToIopHeap(path_a, slot->addr_00) != 0) {
         return -1;
     }
 
-    func_001B6698(1, 0x1070, slot->addr_04, slot->addr_00, (u32)size_a);
+    EgUtil_SendSoundRpcCmd(1, 0x1070, slot->addr_04, slot->addr_00, (u32)size_a);
 
     if (path_b == NULL) {
         return found_slot;
@@ -587,14 +587,14 @@ s32 EgUtil_LoadSoundBankFromFile(s32 slot_index, const char *path_a, const char 
     slot->addr_08 = sceSifAllocIopHeap((u32)size_b);
     if (slot->addr_08 == 0U ||
         EGUTIL_W9_IOP_MEM_LIMIT < slot->addr_08 + slot->size_14 ||
-        func_001B8F68(path_b, slot->addr_08) != 0 ||
+        EgUtil_LoadFileToIopHeap(path_b, slot->addr_08) != 0 ||
         (s32)(EGUTIL_W9_IOP_SPU_LIMIT - slot->base_addr) < (s32)slot->size_14) {
         EgUtil_FreeSoundSlot((u32)found_slot);
         return -1;
     }
 
     bank_addr = (slot->flag_1c != 0U) ? slot->addr_00 : slot->addr_04;
-    if (func_001B6698(1, 0x1010, (s32)slot->slot_id, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
+    if (EgUtil_SendSoundRpcCmd(1, 0x1010, (s32)slot->slot_id, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
         EgUtil_FreeSoundSlot((u32)found_slot);
         return -1;
     }
@@ -620,16 +620,16 @@ s32 EgUtil_InitSoundDriver(void) {
     FlushCache(0);
     g_egutil_slot_table = &g_egutil_w9_sound_mgr_buf;
 
-    rpc_res = func_001B6698(1, 0x10);
+    rpc_res = EgUtil_SendSoundRpcCmd(1, 0x10);
     g_egutil_slot_table->reserved_4d0 = 0x3FFFU;
     g_egutil_slot_table->reserved_4c4 = (u32)rpc_res;
 
-    func_001B6698(1, 0x30, 0x3FFF, 0x3FFF);
+    EgUtil_SendSoundRpcCmd(1, 0x30, 0x3FFF, 0x3FFF);
     g_egutil_slot_table->iop_heap_attr = 0U;
 
-    rpc_res = func_001B6698(1, 0xA0);
+    rpc_res = EgUtil_SendSoundRpcCmd(1, 0xA0);
     g_egutil_slot_table->iop_transfer_buf = (u32)rpc_res;
-    g_egutil_slot_table->cmd_buf_addr = egutil_w9_ptr_to_u32(g_egutil_w9_iop_xfer_work_buf);
+    g_egutil_slot_table->cmd_buf_addr = (u32)(uintptr_t)g_egutil_w9_iop_xfer_work_buf;
     g_egutil_w9_iop_xfer_work_buf[0] = 0U;
     g_egutil_slot_table->spu_heap_base = EGUTIL_W9_IOP_HEAP_BASE;
     g_egutil_slot_table->flag_4d4 = 1U;
@@ -700,7 +700,7 @@ s32 MovieStream_AddDma(EgUtilW9MovieStream *stream) {
     WaitSema(stream->sema_id);
 
     if (stream->dma_active == 0) {
-        func_001B1228(g_egutil_w9_dma_add_inactive_msg);
+        Movie_DebugPrint(g_egutil_w9_dma_add_inactive_msg);
         return 0;
     }
 
@@ -841,7 +841,7 @@ s32 EgUtil_RegisterSoundBank(s32 slot_index, u32 iop_addr_a, u32 size_a, u32 iop
         return -1;
     }
 
-    func_001B6698(1, 0x1070, slot->addr_04, slot->addr_00, slot->size_10);
+    EgUtil_SendSoundRpcCmd(1, 0x1070, slot->addr_04, slot->addr_00, slot->size_10);
 
     slot->size_14 = size_b;
     slot->addr_08 = iop_addr_b;
@@ -860,7 +860,7 @@ s32 EgUtil_RegisterSoundBank(s32 slot_index, u32 iop_addr_a, u32 size_a, u32 iop
     }
 
     bank_addr = (slot->flag_1c != 0U) ? slot->addr_00 : slot->addr_04;
-    if (func_001B6698(1, 0x1010, (s32)slot->slot_id, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
+    if (EgUtil_SendSoundRpcCmd(1, 0x1010, (s32)slot->slot_id, slot->base_addr, bank_addr, (s32)slot->flag_1b) != 0) {
         return -1;
     }
 
@@ -897,7 +897,7 @@ s32 EgUtil_StepMovieAudio(EgUtilW9MovieAudioState *audio_state) {
         u32 sd_ret = (u32)SCE__sceSdRemote(1, 0x8100, 0, 0) & EGUTIL_W9_SD_ADDR_MASK;
         s32 iop_offset = (s32)(sd_ret - audio_state->spu_buf_base);
 
-        func_001B1C58(&area0_addr, &area0_size, &area1_addr, &area1_size, audio_state, iop_offset);
+        EgUtil_CalcAudioSpuWriteAreas(&area0_addr, &area0_size, &area1_addr, &area1_size, audio_state, iop_offset);
     }
 
     buffered = audio_state->buffered_bytes;

@@ -106,7 +106,7 @@ static void eg_w12_spawn_grid_arrows(
 
     *out_arrow_pair = EgWorld_CreateMenuArrowPairTask(1, 1);
 
-    up_arrow = func_001A3280(
+    up_arrow = EgWorld_CreateBobbingArrowTask(
         &presets[0].tex0,
         presets[0].uv,
         300,
@@ -120,7 +120,7 @@ static void eg_w12_spawn_grid_arrows(
     *out_up_arrow = up_arrow;
     up_arrow->visible_flag = 0U;
 
-    down_arrow = func_001A3280(
+    down_arrow = EgWorld_CreateBobbingArrowTask(
         &presets[1].tex0,
         presets[1].uv,
         300,
@@ -138,7 +138,7 @@ static void eg_w12_spawn_grid_arrows(
 s32 EgWorld_StepMemCardSaveSub(EgWorldW12McTask *task) {
     switch (task->step_state) {
     case 0U:
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
         task->mc_result = 0U;
@@ -158,11 +158,11 @@ s32 EgWorld_StepMemCardSaveSub(EgWorldW12McTask *task) {
         s32 card_res;
         s32 valid;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
         g_egworld_w12_mc_retry += 1;
-        card_res = func_001BC0C8();
+        card_res = EgUtil_GetCardErrorCode();
         if (card_res == 0 || card_res == 2) {
             valid = EgUtil_ValidateCardIndex(0, 0, 100U);
             if (valid < 0) {
@@ -205,10 +205,10 @@ s32 EgWorld_StepMemCardSaveSub(EgWorldW12McTask *task) {
     case 4U: {
         u8 count;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
-        count = (u8)func_001BC0B8();
+        count = (u8)EgUtil_GetCardDirEntryCount();
         task->item_count = count;
         if (count != 0U) {
             return 1;
@@ -231,11 +231,11 @@ s32 EgWorld_StepMemCardSaveSub(EgWorldW12McTask *task) {
         s32 card_res;
         s32 valid;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
         g_egworld_w12_mc_retry += 1;
-        card_res = func_001BC0C8();
+        card_res = EgUtil_GetCardErrorCode();
         if (card_res == 0 || card_res == 2) {
             valid = EgUtil_ValidateCardIndex(1, 0, 100U);
             if (valid < 0) {
@@ -275,10 +275,10 @@ s32 EgWorld_StepMemCardSaveSub(EgWorldW12McTask *task) {
     case 8U: {
         u8 count;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
-        count = (u8)func_001BC0B8();
+        count = (u8)EgUtil_GetCardDirEntryCount();
         task->item_count = count;
         return (count != 0U) ? 1 : 2;
     }
@@ -291,7 +291,7 @@ s32 EgWorld_StepMemCardSaveSub(EgWorldW12McTask *task) {
 s32 EgWorld_ScanMemCardPresence(EgWorldW12McTask *task) {
     switch (task->step_state) {
     case 0U:
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
         task->card_flag = 0U;
@@ -315,10 +315,10 @@ s32 EgWorld_ScanMemCardPresence(EgWorldW12McTask *task) {
     case 2U: {
         s32 card_res;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
-        card_res = func_001BC0C8();
+        card_res = EgUtil_GetCardErrorCode();
         task->step_state = (card_res != 0) ? 5U : 3U;
         task->retry_count = 0U;
         return 0;
@@ -341,10 +341,10 @@ s32 EgWorld_ScanMemCardPresence(EgWorldW12McTask *task) {
     case 4U: {
         u8 count;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
-        count = (u8)func_001BC0B8();
+        count = (u8)EgUtil_GetCardDirEntryCount();
         task->item_count = count;
         if (count != 0U) {
             task->card_flag = (u8)(task->card_flag + 2U);
@@ -363,10 +363,10 @@ s32 EgWorld_ScanMemCardPresence(EgWorldW12McTask *task) {
         return 0;
 
     case 6U:
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
-        if (func_001BC0C8() != 0) {
+        if (EgUtil_GetCardErrorCode() != 0) {
             return 1;
         }
         task->step_state = 7U;
@@ -386,10 +386,10 @@ s32 EgWorld_ScanMemCardPresence(EgWorldW12McTask *task) {
     case 8U: {
         u8 count;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return 0;
         }
-        count = (u8)func_001BC0B8();
+        count = (u8)EgUtil_GetCardDirEntryCount();
         task->item_count = count;
         if (count != 0U) {
             task->card_flag = (u8)(task->card_flag + 1U);
@@ -426,7 +426,7 @@ s32 EgWorld_PlaySoundEffect(
 void EgWorld_StepMemCardPresenceCheck(EgWorldW12McTask *task) {
     switch (task->state) {
     case 1U:
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return;
         }
         task->retry_count = 0U;
@@ -448,10 +448,10 @@ void EgWorld_StepMemCardPresenceCheck(EgWorldW12McTask *task) {
     case 3U: {
         s32 card_res;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return;
         }
-        card_res = func_001BC0C8();
+        card_res = EgUtil_GetCardErrorCode();
         if (card_res == 0 || (card_res >= 2 && card_res <= 4)) {
             task->card_flag = 2U;
         } else {
@@ -478,10 +478,10 @@ void EgWorld_StepMemCardPresenceCheck(EgWorldW12McTask *task) {
     case 5U: {
         s32 card_res;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return;
         }
-        card_res = func_001BC0C8();
+        card_res = EgUtil_GetCardErrorCode();
         if (card_res == 0 || (card_res >= 2 && card_res <= 4)) {
             task->card_flag = (u8)(task->card_flag + 1U);
         }
@@ -497,7 +497,7 @@ void EgWorld_StepMemCardPresenceCheck(EgWorldW12McTask *task) {
 void EgWorld_RefreshMemCardSlotFlags(EgWorldW12McTask *task) {
     switch (task->sub_state) {
     case 0U:
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return;
         }
         task->retry_count = 0U;
@@ -519,10 +519,10 @@ void EgWorld_RefreshMemCardSlotFlags(EgWorldW12McTask *task) {
     case 2U: {
         s32 card_res;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return;
         }
-        card_res = func_001BC0C8();
+        card_res = EgUtil_GetCardErrorCode();
         if (card_res == 0 || (card_res >= 2 && card_res <= 4)) {
             task->card_flag |= 2U;
         } else {
@@ -548,10 +548,10 @@ void EgWorld_RefreshMemCardSlotFlags(EgWorldW12McTask *task) {
     case 4U: {
         s32 card_res;
 
-        if (func_001BBD20() > 0) {
+        if (EgUtil_StepMemoryCard() > 0) {
             return;
         }
-        card_res = func_001BC0C8();
+        card_res = EgUtil_GetCardErrorCode();
         if (card_res == 0 || (card_res >= 2 && card_res <= 4)) {
             task->card_flag |= 1U;
         } else {
@@ -767,7 +767,7 @@ void EgWorld_UpdateMenuGroupSubPanel(EgWorldW12MenuGroupTask *task) {
             if (task->body.sub_group->callback != NULL) {
                 return;
             }
-            task->body.node_1 = func_0019E6D8(0x30, 0x50, 0x00F42C00U);
+            task->body.node_1 = EgAnim_CreateItemListGridWidget(0x30, 0x50, 0x00F42C00U);
             EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 4, 0x3C, 0, 0x40, -1);
             return;
         }
@@ -852,15 +852,15 @@ s32 EgWorld_StartStreamPlayback(u32 stream_addr, u32 param_a, u32 param_b) {
     switch (state_idx) {
     case 1:
     case 2:
-        func_001B6698(1, 0x3050, 1);
+        EgUtil_SendSoundRpcCmd(1, 0x3050, 1);
         /* fall through */
     case 3:
     case 4:
-        func_001B6698(1, 0x3030, 1);
+        EgUtil_SendSoundRpcCmd(1, 0x3030, 1);
         /* fall through */
     case 0:
-        if (func_001B8CE8(1, stream_addr, 0x18000) != 1) {
-            func_001B6698(1, 0x3030, 1);
+        if (EgUtil_StartSoundStreamEx(1, stream_addr, 0x18000) != 1) {
+            EgUtil_SendSoundRpcCmd(1, 0x3030, 1);
             return -1;
         }
         g_egworld_w7_rpc_state = 0;
@@ -869,6 +869,6 @@ s32 EgWorld_StartStreamPlayback(u32 stream_addr, u32 param_a, u32 param_b) {
         break;
     }
 
-    func_001B6698(1, 0x3070, 1, (s32)(param_a & 0xFFFFU), (s32)(param_b & 0xFFFFU));
+    EgUtil_SendSoundRpcCmd(1, 0x3070, 1, (s32)(param_a & 0xFFFFU), (s32)(param_b & 0xFFFFU));
     return 0;
 }

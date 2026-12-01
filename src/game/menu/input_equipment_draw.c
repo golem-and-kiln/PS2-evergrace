@@ -60,7 +60,7 @@ void EgMenu_DrawTransitionScreen(s32 mode) {
     }
     (void)glyph_ids;
 
-    func_00103368(0, 0, 0);
+    EgBoot_DrawCenterFadeOverlay(0, 0, 0);
 
     pkt = egmenu_w6_gif_qword_buf(g_egcore_gif_buffer_index);
     zbuf_page = g_egcore_display_env.dispfb1 & 0x1FFULL;
@@ -305,16 +305,16 @@ void EgMenu_RenderEquipPreview(EgMenuW6SubMenu *submenu) {
 
         if (submenu->slot_active_3c6 != 0U) {
             u32 side = g_egcore_party_status.active_side & 1U;
-            submenu->slot_valid[i] = (u8)func_0014EEE8(
+            submenu->slot_valid[i] = (u8)EgScript_GetOrSetSlotBrokenFlag(
                 slot_order[i],
                 (s32)g_egcore_party_status.side_slots[side].category_slots[0],
                 2);
         }
 
         if (submenu->slot_valid[i] == 0U) {
-            slot->draw_cb = func_0010BC38;
+            slot->draw_cb = EgBoot_SubmitMeshGifTextured;
         } else {
-            slot->draw_cb = func_0010BEC8;
+            slot->draw_cb = EgBoot_SubmitMeshGifAlpha;
         }
 
         *g_egfield_spawn_pos.render_data = *slot_rd;
@@ -329,7 +329,7 @@ void EgMenu_RenderEquipPreview(EgMenuW6SubMenu *submenu) {
             slot->body.y = sinf(sub_angle) * 30.0f - 2800.0f;
         }
 
-        func_00106778(slot, 0, func_00109210);
+        EgBoot_DispatchNodeRender(slot, 0, EgBoot_UpdateNodeTransformPiZXY);
     }
 
     EgMenu_UploadVramTextures(0x18U);
@@ -435,7 +435,7 @@ static void egmenu_w6_equip_step_up_multi(EgMenuW6EquipState *equip, s32 steps) 
 
     for (i = last_step; i >= 0; i--) {
         u32 side = g_egcore_party_status.active_side & 1U;
-        s32 next_idx = func_0014DDA8((s32)side, (s32)equip->slot_category, (s32)equip->item_index, 0);
+        s32 next_idx = EgScript_StepActiveSlotItemId((s32)side, (s32)equip->slot_category, (s32)equip->item_index, 0);
 
         if (next_idx >= (s32)equip->item_index) {
             break;
@@ -460,7 +460,7 @@ static void egmenu_w6_equip_step_down_multi(EgMenuW6EquipState *equip, s32 steps
 
     for (i = last_step; i >= 0; i--) {
         u32 side = g_egcore_party_status.active_side & 1U;
-        s32 next_idx = func_0014DDA8((s32)side, (s32)equip->slot_category, (s32)equip->item_index, 1);
+        s32 next_idx = EgScript_StepActiveSlotItemId((s32)side, (s32)equip->slot_category, (s32)equip->item_index, 1);
 
         if (next_idx <= (s32)equip->item_index) {
             break;
@@ -526,7 +526,7 @@ void EgMenu_UpdateEquipmentInput(EgMenuW6SubMenu *submenu) {
         } else {
             item_id = g_egcore_party_status.side_slots[side].category_slots[slot_cat];
         }
-        func_00162830(
+        EgCombat_InitTextBox(
             &submenu->flag_398,
             0,
             0,
@@ -707,7 +707,7 @@ void EgMenu_StepEquipmentMenu(EgMenuW6SubMenu *submenu) {
         return;
     }
 
-    func_00163620();
+    EgMenu_ResetPlayerRigEffects();
     if (equip->slot_category == 6U) {
         u32 side_a = g_egcore_party_status.active_side & 1U;
         u32 side_b;
@@ -732,7 +732,7 @@ void EgMenu_StepEquipmentMenu(EgMenuW6SubMenu *submenu) {
 
     equip->dirty = 0U;
     equip->fade_wait = 1U;
-    func_00194458();
+    EgAnim_RecalcPartyEquipStats();
     EgScript_InitOverlayState(1);
 }
 
@@ -786,7 +786,7 @@ void EgMenu_UpdateItemMenuInput(EgMenuW6SubMenu *submenu) {
         u32 item_id = (item->selected_row != 0U) ? (u32)item->item_ids[item->selected_row - 1U] : 0x63U;
 
         submenu->repeat_state = 0U;
-        func_00162830(
+        EgCombat_InitTextBox(
             &submenu->flag_398,
             0,
             0,
@@ -817,7 +817,7 @@ void EgMenu_UpdateItemMenuInput(EgMenuW6SubMenu *submenu) {
             u8 slot_id = item->slot_ids[row - 1U];
             u8 item_id = item->item_ids[row - 1U];
 
-            if (func_0014EEE8((s32)slot_id, (s32)g_egcore_party_status.side_slots[side].category_slots[0], 2) != 0) {
+            if (EgScript_GetOrSetSlotBrokenFlag((s32)slot_id, (s32)g_egcore_party_status.side_slots[side].category_slots[0], 2) != 0) {
                 egmenu_w6_play_sfx(3);
                 return;
             }

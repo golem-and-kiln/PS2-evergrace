@@ -150,7 +150,7 @@ void EgMenu_ProcessDrawPacketStage2(EgMenuDrawPacketFull *packet) {
     s32 i;
 
     for (i = 0; i < EG_MENU_VIEWPORT_COUNT; i++) {
-        EgMenuViewportEntry *viewport = &g_egmenu_viewports[i];
+        EgMenuViewportEntry *viewport = &g_egboot_static_nodes_220[i];
         s32 pass;
 
         if (viewport->owner == NULL) {
@@ -178,7 +178,7 @@ void EgMenu_ProcessDrawPacketStage2(EgMenuDrawPacketFull *packet) {
                 }
             }
 
-            if (EgMenu_CheckPacketVisibility(
+            if (EgEquip_TestCylinderSegment(
                     &packet->vec_primary,
                     (EgMenuRootContext *)viewport,
                     &packet->vec_primary,
@@ -189,7 +189,7 @@ void EgMenu_ProcessDrawPacketStage2(EgMenuDrawPacketFull *packet) {
                 continue;
             }
 
-            if (viewport->cmd.last_limit < (u32)(g_egmenu_slot_limit - 1)) {
+            if (viewport->cmd.last_limit < (u32)(g_egequip_default_state_id - 1)) {
                 s8 best_attr = 0;
                 u16 mask = packet->tag.parts.half_lo;
 
@@ -207,20 +207,20 @@ void EgMenu_ProcessDrawPacketStage2(EgMenuDrawPacketFull *packet) {
 
                 if (best_attr != 2) {
                     EgMenu_BuildRenderCommand(packet, (EgMenuRootContext *)viewport, &viewport->cmd);
-                    viewport->flag_stage2 = g_egmenu_stage2_state.value;
+                    viewport->flag_stage2 = g_egfield_player_status.value;
                     packet->tag.parts.mode_byte = 1;
                     if (packet->callback != NULL) {
                         packet->callback(packet->entity, (EgMenuRootContext *)viewport, packet);
                     }
                     if ((s8)packet->tag.parts.attr_byte != 3) {
-                        EgMenu_SubmitDrawPacket(packet->entity, (EgMenuRootContext *)viewport, packet, &stack_vec);
+                        EgActor_SpawnImpactEffect(packet->entity, (EgMenuRootContext *)viewport, packet, &stack_vec);
                     }
                 }
 
-                EgMenu_NotifyViewport(viewport->owner->owner_id);
+                EgEquip_SetPrimaryCrestFlag(viewport->owner->owner_id);
             }
 
-            viewport->cmd.last_limit = (u32)g_egmenu_slot_limit;
+            viewport->cmd.last_limit = (u32)g_egequip_default_state_id;
         }
     }
 }
@@ -249,8 +249,8 @@ void EgMenu_CleanupTasksByActiveId(s32 target_active) {
         task = (EgMenuTaskExtended *)&g_egmenu_tasks[slot_id];
         parent = task->parent_entity;
         if (parent->kind == 0) {
-            EgMenuSubEntity *sub_list = (parent == (EgMenuEntityFull *)&g_egmenu_root_context)
-                ? g_egmenu_sub_entities
+            EgMenuSubEntity *sub_list = (parent == (EgMenuEntityFull *)&g_egfield_spawn_pos)
+                ? g_egfield_equip_slots
                 : g_egmenu_alt_sub_entities;
 
             if (sub_list[task->sub_index].active == target_active) {
@@ -264,8 +264,8 @@ void EgMenu_CleanupTasksByActiveId(s32 target_active) {
                 EgMenuEntityFull *grandparent = parent_task->parent_entity;
 
                 if (grandparent->kind == 0) {
-                    EgMenuSubEntity *sub_list = (grandparent == (EgMenuEntityFull *)&g_egmenu_root_context)
-                        ? g_egmenu_sub_entities
+                    EgMenuSubEntity *sub_list = (grandparent == (EgMenuEntityFull *)&g_egfield_spawn_pos)
+                        ? g_egfield_equip_slots
                         : g_egmenu_alt_sub_entities;
 
                     if (sub_list[parent_task->sub_index].active == target_active) {
@@ -284,7 +284,7 @@ void EgMenu_CleanupTasksByActiveId(s32 target_active) {
 
     for (i = 0; i < EG_MENU_TASK_COUNT; i++) {
         if (destroy_flags[i] == 1) {
-            EgMenu_DestroyTask(i);
+            Entity_ResetSlot(i);
         }
     }
 
@@ -293,7 +293,7 @@ void EgMenu_CleanupTasksByActiveId(s32 target_active) {
             EgMenuTaskExtended *task = (EgMenuTaskExtended *)&g_egmenu_tasks[i];
 
             if (g_egmenu_task_entities[i].active != 0 && task->parent_entity->active == 0) {
-                EgMenu_DestroyTask(i);
+                Entity_ResetSlot(i);
             }
         }
     }
@@ -319,8 +319,8 @@ void EgMenu_ProcessDrawPacketStage4(EgMenuDrawPacketFull *packet) {
     }
 
     base_pos = packet->vec_primary;
-    for (i = 0; i < g_egmenu_stage4_count; i++) {
-        EgMenuViewportEntry *entry = &g_egmenu_stage4_list[i];
+    for (i = 0; i < g_egboot_entity_a_count; i++) {
+        EgMenuViewportEntry *entry = &g_egboot_entity_a_list[i];
         f32 dx;
         f32 dz;
         f32 max_dist;
@@ -350,15 +350,15 @@ void EgMenu_ProcessDrawPacketStage4(EgMenuDrawPacketFull *packet) {
         delta_b.y = delta_a.y;
         delta_b.z = packet->entity->pos.z - entry->pos.z;
 
-        if (EgMenu_TestBoundingVolume(entry, &delta_a, &delta_b, &test_out, depth) != 0) {
-            if (entry->cmd.last_limit < (u32)(g_egmenu_slot_limit - 1)) {
+        if (EgEquip_TestSphereSegmentMeshB(entry, &delta_a, &delta_b, &test_out, depth) != 0) {
+            if (entry->cmd.last_limit < (u32)(g_egequip_default_state_id - 1)) {
                 if (packet->callback != NULL) {
                     packet->callback(packet->entity, (EgMenuRootContext *)entry, packet);
                 }
                 entry->cmd.vec_primary = packet->vec_primary;
-                EgMenu_SubmitDrawPacket(packet->entity, (EgMenuRootContext *)entry, packet, &packet->vec_primary);
+                EgActor_SpawnImpactEffect(packet->entity, (EgMenuRootContext *)entry, packet, &packet->vec_primary);
             }
-            entry->cmd.last_limit = (u32)g_egmenu_slot_limit;
+            entry->cmd.last_limit = (u32)g_egequip_default_state_id;
         }
     }
 }
@@ -377,8 +377,8 @@ void EgMenu_ProcessDrawPacketStage3(EgMenuDrawPacketFull *packet) {
     }
 
     base_pos = packet->vec_primary;
-    for (i = 0; i < g_egmenu_stage3_count; i++) {
-        EgMenuStage3Entry *entry = &g_egmenu_stage3_list[i];
+    for (i = 0; i < g_egboot_entity_b_count; i++) {
+        EgMenuStage3Entry *entry = &g_egboot_entity_b_list[i];
         f32 dx;
         f32 dz;
         f32 max_dist;
@@ -411,17 +411,17 @@ void EgMenu_ProcessDrawPacketStage3(EgMenuDrawPacketFull *packet) {
         delta_b.y = delta_a.y;
         delta_b.z = packet->entity->pos.z - entry->pos.z;
 
-        if (EgMenu_TestBoundingVolume(entry, &delta_a, &delta_b, &test_out, depth) != 0) {
-            if (entry->cmd.last_limit < (u32)(g_egmenu_slot_limit - 1)) {
-                if (EgMenu_CheckStage3Clip(packet, entry) == 0) {
+        if (EgEquip_TestSphereSegmentMeshB(entry, &delta_a, &delta_b, &test_out, depth) != 0) {
+            if (entry->cmd.last_limit < (u32)(g_egequip_default_state_id - 1)) {
+                if (EgEquip_EvaluateAttackHit(packet, entry) == 0) {
                     if (packet->callback != NULL) {
                         packet->callback(packet->entity, (EgMenuRootContext *)entry, packet);
                     }
-                    EgMenu_SubmitDrawPacket(packet->entity, (EgMenuRootContext *)entry, packet, &packet->vec_primary);
-                    entry->cmd.last_limit = (u32)g_egmenu_slot_limit;
+                    EgActor_SpawnImpactEffect(packet->entity, (EgMenuRootContext *)entry, packet, &packet->vec_primary);
+                    entry->cmd.last_limit = (u32)g_egequip_default_state_id;
                 }
             } else {
-                entry->cmd.last_limit = (u32)g_egmenu_slot_limit;
+                entry->cmd.last_limit = (u32)g_egequip_default_state_id;
             }
         }
     }
@@ -430,7 +430,7 @@ void EgMenu_ProcessDrawPacketStage3(EgMenuDrawPacketFull *packet) {
 s32 EgMenu_SpawnEffectTask(s32 unused_arg, s32 mode_param, s32 *id_ptr, EgMenuEntityFull *parent_entity) {
     EgMenuTaskExtended *task = NULL;
     EgMenuEntityFull *entity = NULL;
-    s32 limit = g_egmenu_slot_limit;
+    s32 limit = g_egequip_default_state_id;
     EgMenuTableSlot desc_slot;
     EgMenuEntityOwnerView *owner_view;
     s32 bit_idx;
@@ -460,13 +460,13 @@ s32 EgMenu_SpawnEffectTask(s32 unused_arg, s32 mode_param, s32 *id_ptr, EgMenuEn
     task->locked = 0;
     task->parent_entity = parent_entity;
     task->flag_cleared = 0;
-    task->last_index = g_egmenu_slot_limit;
+    task->last_index = g_egequip_default_state_id;
     task->callback = g_egmenu_effect_task_cb;
     task->active = 0;
 
     if (parent_entity->kind == 0) {
-        EgMenuSubEntity *sub_list = (parent_entity == (EgMenuEntityFull *)&g_egmenu_root_context)
-            ? g_egmenu_sub_entities
+        EgMenuSubEntity *sub_list = (parent_entity == (EgMenuEntityFull *)&g_egfield_spawn_pos)
+            ? g_egfield_equip_slots
             : g_egmenu_alt_sub_entities;
         s32 j;
 
@@ -485,7 +485,7 @@ s32 EgMenu_SpawnEffectTask(s32 unused_arg, s32 mode_param, s32 *id_ptr, EgMenuEn
     desc_slot = g_egmenu_effect_desc_table[*id_ptr];
     task->effect_desc = desc_slot.desc;
     if (desc_slot.sentinel == -1) {
-        EgMenu_DestroyTask(task->slot_id);
+        Entity_ResetSlot(task->slot_id);
         return -1;
     }
 

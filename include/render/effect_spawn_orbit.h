@@ -371,7 +371,7 @@ extern s32 EgWorld_StepFloatTowards(f32 *value, f32 target, f32 step);
 extern void Entity_ResetSlot(u32 slot_index);
 extern void EgCore_UpdateModelMatrixAndQuad(EgRenderW10Entity *model_unit);
 extern void EgEquip_SetEntityRecordFlags(EgRenderW10StaticNode *entity, u8 primary_flag, u8 secondary_flag);
-extern void func_0011E458(
+extern void EgCore_InitEntitySlot(
     EgRenderW10Entity *slot,
     EgRenderW10RenderSlot *entry,
     s32 mode,
@@ -396,7 +396,7 @@ extern void EgField_HandleGuardHit(void);
 extern void EgEquip_HandleAttackHitReaction(void);
 extern void EgRender_UpdateOrbitEffect(EgRenderW10Entity *entity, EgRenderW10Task *task);
 extern void EgRender_UpdateArcingScatterEffect(EgRenderW10Entity *entity, EgRenderW10Task *task);
-extern EgRenderW10HitEntry *func_001702B0(
+extern EgRenderW10HitEntry *EgActor_AllocDrawPacket(
     EgRenderW10Entity *entity,
     u32 param_1,
     u16 param_2,

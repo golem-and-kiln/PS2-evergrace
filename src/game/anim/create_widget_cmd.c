@@ -4,7 +4,7 @@
 EgAnimPromptWidget *EgAnim_CreatePromptWidget(s32 mode, s32 text_id) {
     EgAnimPromptWidget *widget;
 
-    widget = EgAnim_AllocWidgetBlock();
+    widget = PoolAlpha_AllocSlot();
     if (widget == NULL) {
         return NULL;
     }
@@ -12,13 +12,13 @@ EgAnimPromptWidget *EgAnim_CreatePromptWidget(s32 mode, s32 text_id) {
     widget->active = 0;
     widget->mode = (u8)mode;
     if ((s8)mode == 1) {
-        widget->panel = EgAnim_CreateTextPromptBox(0, 2, 0x32, 0x1F, 0x32, 0x1F, 0x2B, 9, text_id);
+        widget->panel = EgWorld_CreateWindowMoveTask(0, 2, 0x32, 0x1F, 0x32, 0x1F, 0x2B, 9, text_id);
     } else {
-        widget->panel = EgAnim_CreateTextPromptBox(1, 3, 0, 0x1F, -0xB4, 0x1F, 0x1E, 9, text_id);
+        widget->panel = EgWorld_CreateWindowMoveTask(1, 3, 0, 0x1F, -0xB4, 0x1F, 0x1E, 9, text_id);
     }
 
     widget->panel_flag = 0;
-    widget->update_fn = EgAnim_StepPromptWidget;
+    widget->update_fn = EgAnim_ClearStepIfChildFinished;
     return widget;
 }
 
@@ -27,7 +27,7 @@ EgAnimListMenuWidget *EgAnim_CreateListMenuWidget(void) {
     void *box_widget;
     s32 i;
 
-    widget = EgAnim_AllocWidgetBlock();
+    widget = PoolAlpha_AllocSlot();
     if (widget == NULL) {
         return NULL;
     }
@@ -36,25 +36,25 @@ EgAnimListMenuWidget *EgAnim_CreateListMenuWidget(void) {
     widget->list_state = 0;
     widget->panel = NULL;
 
-    box_widget = EgAnim_CreateListBoxWidget(
-        &g_eganim_list_box_spec,
-        g_eganim_list_box_spec.pos_x,
-        g_eganim_list_box_spec.pos_y,
-        g_eganim_list_box_spec.width,
-        g_eganim_list_box_spec.height
+    box_widget = EgWorld_CreateWindowRectTask(
+        &g_eganim_panel_origin,
+        g_eganim_panel_origin.pos_x,
+        g_eganim_panel_origin.pos_y,
+        g_eganim_panel_origin.width,
+        g_eganim_panel_origin.height
     );
     widget->box_widget = box_widget;
-    EgAnim_AttachBoxWidget(box_widget);
+    TaskNode_ResetTransform(box_widget);
 
     widget->confirm_flag = 0;
     widget->last_valid = -1;
     widget->scroll_offset = 0;
-    widget->res_table = g_eganim_menu_res_table;
-    widget->res_entries = g_eganim_menu_res_table->entries;
+    widget->res_table = g_eganim_texture_bank;
+    widget->res_entries = g_eganim_texture_bank->entries;
     widget->first_valid = -1;
 
     for (i = 0; i < (s32)g_eganim_list_entry_count; i += 1) {
-        if (EgAnim_IsListItemUnlocked(g_eganim_list_item_ids[i]) != 0) {
+        if (GlobalFlag_TestBitMask(g_eganim_icon_lookup[i]) != 0) {
             widget->last_valid = i;
             if (widget->first_valid == -1) {
                 widget->first_valid = i;
@@ -63,7 +63,7 @@ EgAnimListMenuWidget *EgAnim_CreateListMenuWidget(void) {
     }
 
     widget->selected_idx = widget->first_valid;
-    widget->update_fn = EgAnim_StepListMenuWidget;
+    widget->update_fn = EgWorld_InitItemListPanel;
     return widget;
 }
 
@@ -75,7 +75,7 @@ void EgAnim_InitListMenuSprites(EgAnimDetailSpriteWidget *widget) {
         return;
     }
 
-    widget->sprite_a = EgAnim_CreateMenuSpriteSlot(
+    widget->sprite_a = EgWorld_CreateMenuSpriteTask(
         widget->tex_header,
         &quad_color,
         widget->pos_x << 4,
@@ -85,7 +85,7 @@ void EgAnim_InitListMenuSprites(EgAnimDetailSpriteWidget *widget) {
         widget->layer_z + 1
     );
 
-    widget->sprite_b = EgAnim_CreateMenuSpriteSlot(
+    widget->sprite_b = EgWorld_CreateMenuSpriteTask(
         g_eganim_list_sprite_templates[0].header,
         g_eganim_list_sprite_templates[0].payload,
         (widget->pos_x - 2) << 4,
@@ -96,7 +96,7 @@ void EgAnim_InitListMenuSprites(EgAnimDetailSpriteWidget *widget) {
     );
     widget->sprite_b->alpha = widget->alpha;
 
-    widget->sprite_c = EgAnim_CreateMenuSpriteSlot(
+    widget->sprite_c = EgWorld_CreateMenuSpriteTask(
         g_eganim_list_sprite_templates[1].header,
         g_eganim_list_sprite_templates[1].payload,
         (widget->pos_x + 0x34) << 4,
@@ -106,7 +106,7 @@ void EgAnim_InitListMenuSprites(EgAnimDetailSpriteWidget *widget) {
         widget->layer_z + 2
     );
     widget->sprite_c->alpha = widget->alpha;
-    widget->update_fn = EgAnim_StepListSprites;
+    widget->update_fn = EgAnim_UpdateHudWidgetLayout;
 }
 
 void EgAnim_MeasureTextLayout(const u8 *text, s32 *out_max_cols, s32 *out_lines) {
@@ -132,17 +132,17 @@ void EgAnim_MeasureTextLayout(const u8 *text, s32 *out_max_cols, s32 *out_lines)
             text += 3;
         } else if (ch == '*') {
             cur_cols += 1;
-            g_eganim_text_parser.has_asterisk = 1;
+            g_eganim_stream_monitor.has_asterisk = 1;
             text += 1;
         } else if (ch == '#') {
             cur_cols += 1;
             text += 1;
         } else {
             cur_cols += 1;
-            if ((g_eganim_text_parser.flags & 0x80U) == 0) {
-                text = EgAnim_AdvanceStandardGlyph(text, glyph_scratch);
+            if ((g_eganim_stream_monitor.flags & 0x80U) == 0) {
+                text = EgAnim_DecodeNextGlyph(text, glyph_scratch);
             } else {
-                text = EgAnim_AdvanceExtendedGlyph(text, glyph_scratch);
+                text = Font_DecodeNextGlyph(text, glyph_scratch);
             }
         }
 
@@ -159,7 +159,7 @@ void EgAnim_MeasureTextLayout(const u8 *text, s32 *out_max_cols, s32 *out_lines)
 EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
     EgAnimGridMenuWidget *widget;
 
-    widget = EgAnim_AllocWidgetBlock();
+    widget = PoolAlpha_AllocSlot();
     if (widget == NULL) {
         return NULL;
     }
@@ -169,7 +169,7 @@ EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
     widget->grid_state = 0;
 
     if (mode == 1) {
-        widget->slots[0] = EgAnim_CreateMenuSpriteSlot(
+        widget->slots[0] = EgWorld_CreateMenuSpriteTask(
             g_eganim_grid_templates_a[0].header,
             g_eganim_grid_templates_a[0].payload,
             0,
@@ -178,7 +178,7 @@ EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
             0x80,
             0xF42800
         );
-        widget->slots[1] = EgAnim_CreateMenuSpriteSlot(
+        widget->slots[1] = EgWorld_CreateMenuSpriteTask(
             g_eganim_grid_templates_a[1].header,
             g_eganim_grid_templates_a[1].payload,
             0x1000,
@@ -187,7 +187,7 @@ EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
             0x80,
             0xF42800
         );
-        widget->slots[2] = EgAnim_CreateMenuSpriteSlot(
+        widget->slots[2] = EgWorld_CreateMenuSpriteTask(
             g_eganim_grid_templates_a[2].header,
             g_eganim_grid_templates_a[2].payload,
             0x1FF0,
@@ -196,7 +196,7 @@ EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
             0x80,
             0xF42800
         );
-        widget->slots[3] = EgAnim_CreateMenuSpriteSlot(
+        widget->slots[3] = EgWorld_CreateMenuSpriteTask(
             g_eganim_grid_templates_a[3].header,
             g_eganim_grid_templates_a[3].payload,
             0x1FF0,
@@ -206,7 +206,7 @@ EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
             0xF42800
         );
     } else {
-        widget->slots[0] = EgAnim_CreateMenuSpriteSlot(
+        widget->slots[0] = EgWorld_CreateMenuSpriteTask(
             g_eganim_grid_templates_b[0].header,
             g_eganim_grid_templates_b[0].payload,
             0,
@@ -215,7 +215,7 @@ EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
             0x80,
             0xF42800
         );
-        widget->slots[1] = EgAnim_CreateMenuSpriteSlot(
+        widget->slots[1] = EgWorld_CreateMenuSpriteTask(
             g_eganim_grid_templates_b[1].header,
             g_eganim_grid_templates_b[1].payload,
             0x2000,
@@ -224,7 +224,7 @@ EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
             0x80,
             0xF42800
         );
-        widget->slots[2] = EgAnim_CreateMenuSpriteSlot(
+        widget->slots[2] = EgWorld_CreateMenuSpriteTask(
             g_eganim_grid_templates_b[2].header,
             g_eganim_grid_templates_b[2].payload,
             0x2000,
@@ -239,7 +239,7 @@ EgAnimGridMenuWidget *EgAnim_CreateGridMenuWidget(s32 mode) {
     widget->prompt = EgAnim_CreatePromptWidget(mode, 0xF42C00);
     widget->cursor_index = 0;
     widget->mode = (u8)mode;
-    widget->update_fn = EgAnim_StepGridMenuWidget;
+    widget->update_fn = EgWorld_UpdateMenuGroupSubPanel;
     return widget;
 }
 
@@ -255,9 +255,9 @@ void EgAnim_DrawSpriteBufferPass(s32 slot_index) {
     color.a = g_eganim_tex_work_buf->alpha_table[slot_index];
 
     half_index = slot_index / 2;
-    EgAnim_PrepareTextureUpload(&g_eganim_tex_slots[half_index]);
+    EgField_UploadTexAndClut(&g_eganim_tex_slots[half_index]);
 
-    packet = g_eganim_dma_buffers[g_eganim_active_buffer];
+    packet = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     packet[0].u32x4[0] = 5;
     packet[0].u32x4[1] = 0x10000000;
     packet[0].u32x4[2] = 0xE;
@@ -279,7 +279,7 @@ void EgAnim_DrawSpriteBufferPass(s32 slot_index) {
     packet[6].u32x4[2] = 0x513;
     packet[6].u32x4[3] = 0;
 
-    end_packet = EgAnim_AppendGifSpritePacket(
+    end_packet = EgBoot_AppendSpriteGifQuad(
         &packet[7],
         &g_eganim_fullscreen_sprite_desc,
         &color,
@@ -289,27 +289,27 @@ void EgAnim_DrawSpriteBufferPass(s32 slot_index) {
         224
     );
 
-    EgAnim_SubmitGifPacket(
-        g_eganim_dma_buffers[g_eganim_active_buffer],
-        (s32)(end_packet - g_eganim_dma_buffers[g_eganim_active_buffer])
+    GifDma_SendScratchpadChain(
+        g_egcore_gif_buffers[g_egcore_gif_buffer_index],
+        (s32)(end_packet - g_egcore_gif_buffers[g_egcore_gif_buffer_index])
     );
 
-    g_eganim_active_buffer = (g_eganim_active_buffer == 0) ? 1 : 0;
+    g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0) ? 1 : 0;
 }
 
 s32 EgAnim_CmdSpawnEffect(EgAnimScriptContext *script_ctx, EgAnimEffectCommand *effect_cmd) {
     EgAnimTargetEntity *target;
     s32 i;
 
-    target = EgAnim_ResolveScriptTarget(effect_cmd->target_kind, effect_cmd->target_id, script_ctx);
+    target = EgRender_ResolveTarget(effect_cmd->target_kind, effect_cmd->target_id, script_ctx);
     effect_cmd->pending = 0;
 
     for (i = 0; i < effect_cmd->count; i += 1) {
-        if ((g_eganim_effect_budget - 1) <= 0) {
+        if ((g_egmenu_free_slot_count - 1) <= 0) {
             break;
         }
-        EgAnim_SpawnTargetEffect(effect_cmd->effect_id, 100, effect_cmd->effect_param, &g_eganim_default_effect_param, target);
-        g_eganim_effect_budget -= 1;
+        EgRender_DispatchEffectSlot(effect_cmd->effect_id, 100, effect_cmd->effect_param, &g_egmenu_render_config, target);
+        g_egmenu_free_slot_count -= 1;
     }
 
     return 0;
@@ -319,7 +319,7 @@ s32 EgAnim_CmdReadTargetStatus(EgAnimScriptContext *script_ctx, EgAnimStatusComm
     EgAnimTargetEntity *target;
     u64 packed_status;
 
-    target = EgAnim_ResolveScriptTarget(status_cmd->target_kind, status_cmd->target_id, script_ctx);
+    target = EgRender_ResolveTarget(status_cmd->target_kind, status_cmd->target_id, script_ctx);
     if (target->state == 2 || target->state == 3) {
         packed_status = target->status_bits;
         script_ctx->registers[status_cmd->dst_reg_a] = (s32)((packed_status >> 17) & 0x7FU);
@@ -334,22 +334,22 @@ s32 EgAnim_CmdReadTargetStatus(EgAnimScriptContext *script_ctx, EgAnimStatusComm
 s32 EgAnim_CmdTriggerCameraEvent(EgAnimScriptContext *script_ctx, EgAnimCameraCommand *camera_cmd) {
     EgAnimTargetEntity *target;
 
-    target = EgAnim_ResolveScriptTarget(camera_cmd->target_kind, camera_cmd->target_id, script_ctx);
-    g_eganim_camera_request.param_30 = camera_cmd->param_08;
-    g_eganim_camera_request.target = target;
-    g_eganim_camera_request.param_34 = camera_cmd->param_0c;
-    g_eganim_camera_request.param_38 = camera_cmd->param_10;
-    g_eganim_camera_request.param_14 = camera_cmd->param_14;
-    g_eganim_camera_request.param_40 = camera_cmd->param_18;
-    g_eganim_camera_request.param_44 = camera_cmd->param_1c;
-    g_eganim_camera_request.param_48 = camera_cmd->param_20;
-    g_eganim_camera_request.param_18 = camera_cmd->param_24;
-    g_eganim_camera_request.param_1c = camera_cmd->param_28;
-    g_eganim_camera_request.param_24 = camera_cmd->param_2c;
-    g_eganim_camera_request.param_28 = camera_cmd->param_30;
-    g_eganim_camera_request.active_state = 2;
-    g_eganim_camera_request.mode_flag = camera_cmd->mode_byte;
-    g_eganim_camera_request.reset_flag = 0;
+    target = EgRender_ResolveTarget(camera_cmd->target_kind, camera_cmd->target_id, script_ctx);
+    g_egfield_stage_work_b.param_30 = camera_cmd->param_08;
+    g_egfield_stage_work_b.target = target;
+    g_egfield_stage_work_b.param_34 = camera_cmd->param_0c;
+    g_egfield_stage_work_b.param_38 = camera_cmd->param_10;
+    g_egfield_stage_work_b.param_14 = camera_cmd->param_14;
+    g_egfield_stage_work_b.param_40 = camera_cmd->param_18;
+    g_egfield_stage_work_b.param_44 = camera_cmd->param_1c;
+    g_egfield_stage_work_b.param_48 = camera_cmd->param_20;
+    g_egfield_stage_work_b.param_18 = camera_cmd->param_24;
+    g_egfield_stage_work_b.param_1c = camera_cmd->param_28;
+    g_egfield_stage_work_b.param_24 = camera_cmd->param_2c;
+    g_egfield_stage_work_b.param_28 = camera_cmd->param_30;
+    g_egfield_stage_work_b.active_state = 2;
+    g_egfield_stage_work_b.mode_flag = camera_cmd->mode_byte;
+    g_egfield_stage_work_b.reset_flag = 0;
     camera_cmd->pending = 0;
 
     return 0;

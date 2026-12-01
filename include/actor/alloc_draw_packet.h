@@ -140,7 +140,7 @@ extern s32 g_egfield_guard_effect_id;
 
 extern s32 EgScript_UpdateEquipDurability(s32 equip_slot, s32 mode, s32 amount);
 extern s32 EgEquip_ScaleSlotDamageByAnim(const EgActorW11Entity *entity, s32 value);
-extern s32 func_001A8658(EgActorW11Vec4 *pos, s32 effect_id, s32 bank_id, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8);
+extern s32 EgWorld_PlaySoundEffectAtPos(EgActorW11Vec4 *pos, s32 effect_id, s32 bank_id, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8);
 
 s32 EgActor_ReturnZero(void);
 void EgActor_NoOp(void);

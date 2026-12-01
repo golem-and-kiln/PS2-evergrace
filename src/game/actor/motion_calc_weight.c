@@ -61,17 +61,17 @@ void EgActor_StepChaseMotion(EgActorEntity *entity, EgActorAiState *ai_state) {
     EgActorAiDetail *ai_detail = (EgActorAiDetail *)ai_state;
 
     ai_detail->action_id = 4U;
-    func_00120920(entity, 4U, 1);
-    func_001AF4D0(&body->yaw, ai_detail->target_yaw, g_egactor_chase_turn_rate);
+    EgField_UpdateEntityAnim(entity, 4U, 1);
+    EgWorld_StepWrappedAngle(&body->yaw, ai_detail->target_yaw, g_egactor_chase_turn_rate);
     EgActor_ApplyMotionStep(body);
 }
 
 void EgActor_StepPatrolMotion(EgActorEntity *entity, EgActorAiState *ai_state) {
     EgActorBody *body = (EgActorBody *)entity;
 
-    func_001AF4D0(&body->yaw, g_egactor_patrol_target_yaw, body->profile->stats->turn_rate * g_egactor_patrol_turn_scale);
+    EgWorld_StepWrappedAngle(&body->yaw, g_egactor_patrol_target_yaw, body->profile->stats->turn_rate * g_egactor_patrol_turn_scale);
     ai_state->action_id = 4U;
-    func_00120920(entity, 4U, 1);
+    EgField_UpdateEntityAnim(entity, 4U, 1);
     EgActor_ApplyMotionStep(body);
 }
 
@@ -79,13 +79,13 @@ void EgActor_StepApproachMotion(EgActorEntity *entity, EgActorAiState *ai_state)
     EgActorBody *body = (EgActorBody *)entity;
     EgActorAiDetail *ai_detail = (EgActorAiDetail *)ai_state;
 
-    func_001AF4D0(&body->yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * g_egactor_approach_turn_scale);
+    EgWorld_StepWrappedAngle(&body->yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * g_egactor_approach_turn_scale);
     if (ai_detail->distance < g_egactor_run_dist_threshold) {
         ai_detail->action_id = 4U;
     } else {
         ai_detail->action_id = 5U;
     }
-    func_00120920(entity, (u32)ai_detail->action_id, 1);
+    EgField_UpdateEntityAnim(entity, (u32)ai_detail->action_id, 1);
     EgActor_ApplyMotionStep(body);
 }
 
@@ -95,9 +95,9 @@ void EgActor_StepStrafeMotionA(EgActorEntity *entity, EgActorAiState *ai_state) 
     f32 turn_scale = g_egactor_strafe_turn_scale_a;
 
     ai_detail->action_id = 0U;
-    func_00120920(entity, 0U, 1);
-    func_001AF4D0(&body->yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * turn_scale);
-    func_001AF660(&ai_detail->move_yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * turn_scale, turn_scale, g_egactor_strafe_yaw_offset_a);
+    EgField_UpdateEntityAnim(entity, 0U, 1);
+    EgWorld_StepWrappedAngle(&body->yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * turn_scale);
+    EgWorld_LerpStepWrappedAngleClamped(&ai_detail->move_yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * turn_scale, turn_scale, g_egactor_strafe_yaw_offset_a);
     EgActor_IntegrateVelocity2D(body, ai_detail);
 }
 
@@ -108,24 +108,24 @@ void EgActor_StepStrafeMotionB(EgActorEntity *entity, EgActorAiState *ai_state) 
     f32 yaw_offset = g_egactor_strafe_yaw_offset_b;
 
     ai_detail->action_id = 0U;
-    func_00120920(entity, 0U, 1);
-    func_001AF4D0(&body->yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * turn_scale);
-    func_001AF660(&ai_detail->move_yaw, ai_detail->target_yaw + yaw_offset, body->profile->stats->turn_rate * turn_scale, turn_scale, yaw_offset);
+    EgField_UpdateEntityAnim(entity, 0U, 1);
+    EgWorld_StepWrappedAngle(&body->yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * turn_scale);
+    EgWorld_LerpStepWrappedAngleClamped(&ai_detail->move_yaw, ai_detail->target_yaw + yaw_offset, body->profile->stats->turn_rate * turn_scale, turn_scale, yaw_offset);
     EgActor_IntegrateVelocity2D(body, ai_detail);
 }
 
 void EgActor_StepOrbitMotion(EgActorEntity *entity, EgActorAiState *ai_state) {
     EgActorBody *body = (EgActorBody *)entity;
     EgActorAiDetail *ai_detail = (EgActorAiDetail *)ai_state;
-    f32 angle_delta = func_001B0380(ai_detail->target_yaw + g_egactor_orbit_yaw_offset, g_egactor_player_transform.yaw);
+    f32 angle_delta = EgUtil_AngleSignedDiff(ai_detail->target_yaw + g_egactor_orbit_yaw_offset, g_egfield_spawn_pos.yaw);
 
     if (angle_delta < 0.0f) {
         ai_detail->action_id = 2U;
     } else {
         ai_detail->action_id = 3U;
     }
-    func_00120920(entity, (u32)ai_detail->action_id, 1);
-    func_001AF4D0(&body->yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * g_egactor_orbit_turn_scale);
+    EgField_UpdateEntityAnim(entity, (u32)ai_detail->action_id, 1);
+    EgWorld_StepWrappedAngle(&body->yaw, ai_detail->target_yaw, body->profile->stats->turn_rate * g_egactor_orbit_turn_scale);
     EgActor_ApplyMotionStep(body);
 }
 
@@ -231,14 +231,14 @@ void EgActor_UpdateGuardTransition(EgActorEntity *entity, EgActorAiState *ai_sta
     if (ai_detail->ground_y < body->pos_y) {
         ai_detail->ground_y = body->pos_y;
     }
-    if (func_00142770(entity, ai_state) != 0) {
-        func_00118978(entity, 6);
+    if (EgScript_UpdateAerialDiveAttack(entity, ai_state) != 0) {
+        EgCore_TriggerEntityAttachment(entity, 6);
         if (ai_detail->guard_timer <= 0) {
             ai_detail->state_mode = 0xDU;
             ai_detail->action_id = 9U;
         } else if (ai_detail->action_id < 0x18U) {
             ai_detail->state_mode = 5U;
-            ai_detail->action_id = (u8)func_00139960(entity, ai_state, (f64)ai_detail->target_yaw);
+            ai_detail->action_id = (u8)EgEquip_ResolveMotionDirection(entity, ai_state, (f64)ai_detail->target_yaw);
         } else {
             ai_detail->state_mode = 0xBU;
             ai_detail->action_id += 1U;
@@ -256,7 +256,7 @@ void EgActor_UpdateComboAttack(EgActorEntity *entity, EgActorAiState *ai_state) 
     EgActorMotionCtrl *motion_ctrl;
 
     ai_detail->action_id = stats->attacks[ai_detail->attack_slot].action_id;
-    func_0013BF50(entity, ai_state, (f64)(stats->action_rate * g_egactor_combo_speed_scale));
+    EgEquip_ApplyDefaultMotionStep(entity, ai_state, (f64)(stats->action_rate * g_egactor_combo_speed_scale));
 
     motion_ctrl = body->motion_ctrl;
     if (motion_ctrl->current_action == ai_detail->action_id && motion_ctrl->frame_index >= motion_ctrl->frame_count) {
@@ -273,11 +273,11 @@ f32 EgActor_CalcFacingWeight(EgActorEntity *entity, EgActorAiState *ai_state) {
     f32 distance = ai_detail->distance;
     f32 angle_limit = g_egactor_facing_angle_limit;
     f32 jitter = ((f32)rand() * g_egactor_facing_rand_scale) * (1.0f / 2147483648.0f);
-    f32 angle_diff = func_001B03C0(ai_detail->target_yaw, body->yaw);
+    f32 angle_diff = EgUtil_AngleAbsDiff(ai_detail->target_yaw, body->yaw);
 
     if (angle_limit < angle_diff) {
         return (((distance * 0.0f) / g_egactor_facing_far_divisor) + jitter) + g_egactor_facing_far_bias;
     }
-    angle_diff = func_001B03C0(ai_detail->target_yaw, body->yaw);
+    angle_diff = EgUtil_AngleAbsDiff(ai_detail->target_yaw, body->yaw);
     return (((((angle_limit - angle_diff) / angle_limit) * distance) / g_egactor_facing_near_divisor) + jitter) + g_egactor_facing_near_bias;
 }

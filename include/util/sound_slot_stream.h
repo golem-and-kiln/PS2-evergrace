@@ -161,7 +161,7 @@ typedef struct EgUtilW11MovieVideoState {
 
 typedef struct EgUtilW11MovieAudioState {
     s32 mode;
-    u8 pad_04[0x28];
+    u8 header_bytes[0x28];
     u32 header_pos;
     u32 ring_base;
     s32 write_pos;
@@ -296,22 +296,18 @@ extern u32 GsPacket_AddUv(u32 pkt_addr, s32 u, s32 v);
 extern u32 GsPacket_AddRgbaq(u32 pkt_addr, s32 r, s32 g, s32 b, s32 a, s32 q);
 extern u32 GsPacket_AddXyz2(u32 pkt_addr, s32 x, s32 y, s32 z);
 
-extern void func_001B1578(u32 ctx_buf);
-extern void func_001B36B8(EgUtilW11MovieRingState *ring_state);
-extern s32 func_001B1808(EgUtilW11MovieAudioState *audio_state);
-extern void func_001B30D0(EgUtilW11MovieVideoState *video_state, u32 *out_a, s32 *out_cap_a, u32 *out_b, s32 *out_cap_b);
-extern void func_001B30D8(EgUtilW11MovieVideoState *video_state, s32 size);
-extern void func_001B6A18(void);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
-extern s32 func_001B82F8(s32 aux_slot);
-extern s32 func_001B0E48(void);
-extern s32 func_001B3130(EgUtilW11MovieVideoState *video_state);
-extern void func_001B1228(const u8 *msg);
-extern void func_001B36E8(EgUtilW11MovieRingState *ring_state);
-
-static inline u32 egutil_w11_ptr_to_u32(const void *ptr) {
-    return (u32)(u64)ptr;
-}
+extern void MovieReadBuf_Delete(u32 ctx_buf);
+extern void MovieOut_Delete(EgUtilW11MovieRingState *ring_state);
+extern s32 MovieAudio_Delete(EgUtilW11MovieAudioState *audio_state);
+extern void MovieVideo_BeginPut(EgUtilW11MovieVideoState *video_state, u32 *out_a, s32 *out_cap_a, u32 *out_b, s32 *out_cap_b);
+extern void MovieVideo_EndPut(EgUtilW11MovieVideoState *video_state, s32 size);
+extern void EgUtil_DisableSoundSystem(void);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_FreeAuxSoundSlot(s32 aux_slot);
+extern s32 EgUtil_YieldThread(void);
+extern s32 MovieVideo_GetStatus(EgUtilW11MovieVideoState *video_state);
+extern void Movie_DebugPrint(const u8 *msg);
+extern void MovieOut_PushWriteSlot(EgUtilW11MovieRingState *ring_state);
 
 static inline u32 *egutil_w11_uncached_u32_ptr(u32 addr) {
     return (u32 *)(u64)(addr | EGUTIL_W11_EE_UNCACHED_BIT);
@@ -384,12 +380,12 @@ s32 EgUtil_OpenSoundStream(s32 channel, const char *path, s32 param2);
 s32 EgUtil_OpenSoundBankStream(s32 channel, const char *path, s32 param2);
 s32 EgUtil_AllocSoundStreamSlot(
     s32 channel_flags,
-    s16 param_08,
-    s16 param_0a,
-    s16 param_0c,
-    s16 param_10,
-    s16 param_14,
-    s16 param_16);
+    s16 vol_left,
+    s16 vol_right,
+    s16 rate_mode,
+    s16 loop_mode,
+    s16 bank_left,
+    s16 bank_right);
 s32 EgUtil_McProbeInfoStep(s32 port, s32 slot, s32 *card_type, s32 *card_free, s32 *card_format, s32 step);
 
 #endif /* EG_UTIL_SOUND_SLOT_STREAM_H */

@@ -45,7 +45,7 @@ s32 EgUtil_RunMovieLoop(
     started = 0;
     is_eof = (file_size < 5) ? 1 : 0;
 
-    while (is_eof == 0 && func_001B3130(video_state) != 3) {
+    while (is_eof == 0 && MovieVideo_GetStatus(video_state) != 3) {
         s32 avail_put;
         s32 avail_get;
 
@@ -64,7 +64,7 @@ s32 EgUtil_RunMovieLoop(
         }
 
         if (pad_aborted != 0 && video_state->frame_count >= 11) {
-            func_001B3120(&g_egutil_movie_video_state);
+            MovieVideo_RequestStop(&g_egutil_movie_video_state);
         }
 
         avail_put = MovieReadBuf_BeginPut(read_buf, &put_addr);
@@ -74,7 +74,7 @@ s32 EgUtil_RunMovieLoop(
             MovieReadBuf_EndPut(read_buf, bytes_read);
         }
 
-        func_001B0E48();
+        EgUtil_YieldThread();
 
         avail_get = MovieReadBuf_BeginGet(read_buf, &get_addr);
         if (avail_get > 0) {
@@ -84,29 +84,29 @@ s32 EgUtil_RunMovieLoop(
             is_eof = (rem_demux < 5) ? 1 : 0;
         }
 
-        if (started == 0 && MovieOut_IsQueueEmpty(&g_egutil_movie_ring_state) != 0 && func_001B0E50() != 0) {
-            func_001B48A8(1);
+        if (started == 0 && MovieOut_IsQueueEmpty(&g_egutil_movie_ring_state) != 0 && EgUtil_IsMovieAudioFlushed() != 0) {
+            MovieDisplay_BeginSync(1);
             if (g_egutil_movie_audio_enabled != 0) {
-                func_001B1960(&g_egutil_movie_audio_state);
+                EgUtil_StartMovieAudio(&g_egutil_movie_audio_state);
             }
             started = 1;
         }
     }
 
     while (MovieVideo_Flush(video_state) == 0) {
-        func_001B0E48();
+        EgUtil_YieldThread();
     }
 
     while (MovieVideo_IsFlushed(video_state) == 0) {
-        if (func_001B3130(video_state) == 3) {
+        if (MovieVideo_GetStatus(video_state) == 3) {
             break;
         }
-        func_001B0E48();
+        EgUtil_YieldThread();
     }
 
-    func_001B48E8();
+    MovieDisplay_EndSync();
     if (g_egutil_movie_audio_enabled != 0) {
-        func_001B16C8(&g_egutil_movie_audio_state);
+        EgUtil_StopMovieAudio(&g_egutil_movie_audio_state);
     }
 
     return 1;
@@ -135,7 +135,7 @@ s32 MovieStream_TrimStamps(
 
         if (MovieStream_IsStampAt(stream, entry->offset) != 0) {
             if (stamp->pts >= 0) {
-                func_001B1228(g_egutil_w7_trim_stamp_msg_a);
+                Movie_DebugPrint(g_egutil_w7_trim_stamp_msg_a);
             }
             egutil_w7_clear_stamp(stamp);
             egutil_w7_dec_stream_count(stream);
@@ -155,7 +155,7 @@ s32 MovieStream_TrimStamps(
                 stamp->size = rem_sz;
                 if (rem_sz == 0) {
                     if (stamp->pts >= 0) {
-                        func_001B1228(g_egutil_w7_trim_stamp_msg_b);
+                        Movie_DebugPrint(g_egutil_w7_trim_stamp_msg_b);
                     }
                     egutil_w7_clear_stamp(stamp);
                     egutil_w7_dec_stream_count(stream);
@@ -216,7 +216,7 @@ s32 EgUtil_LoadSoundBank(
     while (EgUtil_StepIopTransfer() == 0) {
     }
 
-    func_001B6698(1, 0x1070, slot->addr_04, slot->addr_00, slot->size_10);
+    EgUtil_SendSoundRpcCmd(1, 0x1070, slot->addr_04, slot->addr_00, slot->size_10);
 
     aligned_b = egutil_w7_align16((u32)size_b);
     slot->size_14 = aligned_b;
@@ -242,7 +242,7 @@ s32 EgUtil_LoadSoundBank(
         return -1;
     }
 
-    if (func_001B6698(
+    if (EgUtil_SendSoundRpcCmd(
             1,
             0x1010,
             (s32)slot->slot_id,

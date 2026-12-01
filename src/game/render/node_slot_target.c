@@ -9,7 +9,7 @@ static void eg_render_w12_enqueue_split_layer(
     s32 total_h
 ) {
     if (slice_h <= 128) {
-        func_00193CA8(
+        EgAnim_EnqueueWaveTexUpload(
             handle,
             layer->tex_id,
             0,
@@ -21,7 +21,7 @@ static void eg_render_w12_enqueue_split_layer(
             (s16)total_h
         );
     } else {
-        func_00193CA8(
+        EgAnim_EnqueueWaveTexUpload(
             handle,
             layer->tex_id,
             0,
@@ -32,7 +32,7 @@ static void eg_render_w12_enqueue_split_layer(
             (s16)layer->mode_param,
             (s16)total_h
         );
-        func_00193CA8(
+        EgAnim_EnqueueWaveTexUpload(
             handle + (u32)(total_w << 7),
             layer->tex_id,
             0,
@@ -186,9 +186,9 @@ void EgRender_EnqueueEnvLayerDraws(void) {
             }
 
             first_h = total_h - split_y;
-            func_00193BF0(handle, layer->tex_id, 0, (s16)split_y, (s16)total_w, (s16)first_h);
+            EgAnim_EnqueueTexUpload(handle, layer->tex_id, 0, (s16)split_y, (s16)total_w, (s16)first_h);
             if (split_y != 0) {
-                func_00193BF0(
+                EgAnim_EnqueueTexUpload(
                     handle + (u32)(total_w * first_h),
                     layer->tex_id,
                     0,

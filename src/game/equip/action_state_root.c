@@ -2,10 +2,12 @@
 #include "equip/action_state_root.h"
 
 s32 EgEquip_ApplyActionRootMotionAndAdvance(
-    EgEquipActor *actor,
-    EgEquipWave3ActionState *action,
+    void *actor_ptr,
+    void *action_ptr,
     s32 play_anim
 ) {
+    EgEquipActor *actor = actor_ptr;
+    EgEquipWave3ActionState *action = action_ptr;
     EgEquipAnimState *anim_state;
     EgEquipAnimDelta *root_motion;
     f32 sin_angle;
@@ -13,7 +15,7 @@ s32 EgEquip_ApplyActionRootMotionAndAdvance(
     f32 step_xz;
 
     if (play_anim != 0) {
-        func_00120920(actor, action->status, 1);
+        EgField_UpdateEntityAnim(actor, action->status, 1);
     }
 
     anim_state = actor->anim_state;
@@ -61,8 +63,8 @@ s32 EgEquip_IsPlayerInCylinderRange(const EgEquipWave3Actor *actor) {
     f32 delta_y;
 
     if (radius_xz != 0.0f) {
-        f32 abs_dx = actor->position.x - g_egequip_player_actor.position.x;
-        f32 abs_dz = actor->position.z - g_egequip_player_actor.position.z;
+        f32 abs_dx = actor->position.x - g_egfield_spawn_pos.position.x;
+        f32 abs_dz = actor->position.z - g_egfield_spawn_pos.position.z;
 
         if (abs_dx < 0.0f) {
             abs_dx = -abs_dx;
@@ -83,7 +85,7 @@ s32 EgEquip_IsPlayerInCylinderRange(const EgEquipWave3Actor *actor) {
         return 0;
     }
 
-    delta_y = actor->position.y - g_egequip_player_actor.position.y;
+    delta_y = actor->position.y - g_egfield_spawn_pos.position.y;
     if (delta_y < descriptor->range_y_min || descriptor->range_y_max < delta_y) {
         return 0;
     }
@@ -97,7 +99,7 @@ void EgEquip_UpdateSpawnMaterializeEffect(
     EgEquipAnimState *anim_state;
 
     action->status = (u8)((action->anim_variant & 1U) << 3);
-    func_00120500((EgEquipActor *)actor, action->status, 1);
+    EgField_UpdateEntityAnimAlt((EgEquipActor *)actor, action->status, 1);
 
     anim_state = actor->anim_state;
     if (anim_state->frame_count == 120) {
@@ -157,11 +159,11 @@ void EgEquip_ResetActorPools(void) {
     for (i = 31; i >= 0; i -= 1) {
         s32 slot_index;
 
-        func_001B0418((EgEquipActor *)&g_egequip_pool_actors[i], 0x88);
+        Memory_ZeroWords((EgEquipActor *)&g_egboot_static_nodes_220[i], 0x88);
         g_egequip_work_buffer_ptrs[i] = &g_egequip_work_buffers[i];
-        func_001B0418((EgEquipActor *)&g_egequip_entity_records[i], 0x3C);
+        Memory_ZeroWords((EgEquipActor *)&g_egcore_model_specs[i], 0x3C);
         for (slot_index = 7; slot_index >= 0; slot_index -= 1) {
-            g_egequip_pool_actors[i].item_slots[slot_index] = -1;
+            g_egboot_static_nodes_220[i].item_slots[slot_index] = -1;
         }
     }
 
@@ -172,7 +174,7 @@ void EgEquip_ResetActorPools(void) {
 s32 EgEquip_CheckSpecialActionCondition(const EgEquipWave3Actor *actor) {
     const EgEquipWave3ActorSlotLink *slot_link = actor->slot_link;
     const EgEquipWave3Record *record =
-        (const EgEquipWave3Record *)&g_egequip_entity_records[actor->record_index];
+        (const EgEquipWave3Record *)&g_egcore_model_specs[actor->record_index];
     const EgEquipWave3ActorDescriptor *descriptor;
 
     if (slot_link->kind_id == 0x42 && record->mode_09 == 0xC) {
@@ -187,48 +189,48 @@ s32 EgEquip_CheckSpecialActionCondition(const EgEquipWave3Actor *actor) {
 
     descriptor = slot_link->descriptor;
     if (descriptor->turn_check_mode == 1) {
-        if (g_egequip_min_turn_diff < func_001B03C0(record->step_amount, actor->transform.angle)) {
+        if (g_egequip_min_turn_diff < EgUtil_AngleAbsDiff(record->step_amount, actor->transform.angle)) {
             return 0;
         }
         descriptor = actor->slot_link->descriptor;
     }
     if (descriptor->turn_check_mode == 2) {
-        if (func_001B03C0(record->step_amount, actor->transform.angle) < g_egequip_max_turn_diff) {
+        if (EgUtil_AngleAbsDiff(record->step_amount, actor->transform.angle) < g_egequip_max_turn_diff) {
             return 0;
         }
     }
 
-    if (g_egequip_progress_state.phase_40 != 7) {
+    if (g_egfield_player_status.phase_40 != 7) {
         return 1;
     }
-    if (g_egequip_progress_state.sub_73 != 2) {
+    if (g_egfield_player_status.sub_73 != 2) {
         return 1;
     }
-    return g_egequip_roster_state.members[g_egequip_roster_state.active_index & 1U].equip_state != 0x19;
+    return g_egcore_party_status.members[g_egcore_party_status.active_index & 1U].equip_state != 0x19;
 }
 
 void EgEquip_ProcessDropAndDeathState(EgEquipWave3Actor *actor) {
     switch (actor->drop_item_id) {
         case 0:
             if (actor->anim_state->frame == 1 &&
-                func_00151FD8(g_egequip_reward_table, actor->reward_index) == 0) {
-                func_00152018(g_egequip_reward_table, actor->reward_index, 1);
+                FlagTable_GetBit(g_egequip_reward_table, actor->reward_index) == 0) {
+                FlagTable_SetBit(g_egequip_reward_table, actor->reward_index, 1);
             }
             break;
         case 0x26AC:
             if (actor->anim_state->frame == 1 &&
-                func_00151FD8(g_egequip_reward_table, actor->reward_index) == 0) {
-                func_00152018(g_egequip_reward_table, actor->reward_index, 1);
+                FlagTable_GetBit(g_egequip_reward_table, actor->reward_index) == 0) {
+                FlagTable_SetBit(g_egequip_reward_table, actor->reward_index, 1);
                 if (g_egequip_crest_spawn_flag == 0) {
-                    func_0018C798(0, actor, actor, &actor->spawn_anchor);
+                    EgRender_SpawnEffectSlot(0, actor, actor, &actor->spawn_anchor);
                 }
             }
             break;
         case 0x26AD:
             if (actor->anim_state->frame == 1 &&
-                func_00151FD8(g_egequip_reward_table, actor->reward_index) == 0) {
-                func_00152018(g_egequip_reward_table, actor->reward_index, 1);
-                func_0018C798(1, actor, actor, &actor->spawn_anchor);
+                FlagTable_GetBit(g_egequip_reward_table, actor->reward_index) == 0) {
+                FlagTable_SetBit(g_egequip_reward_table, actor->reward_index, 1);
+                EgRender_SpawnEffectSlot(1, actor, actor, &actor->spawn_anchor);
             }
             break;
         case 0x26AE:
@@ -238,13 +240,13 @@ void EgEquip_ProcessDropAndDeathState(EgEquipWave3Actor *actor) {
             break;
         default:
             if (actor->anim_state->frame == 1 &&
-                func_00151FD8(g_egequip_reward_table, actor->reward_index) == 0) {
-                func_0014D6A8(actor, actor->drop_item_id);
+                FlagTable_GetBit(g_egequip_reward_table, actor->reward_index) == 0) {
+                EgAi_TrySpawnChestOrDrop(actor, actor->drop_item_id);
             }
             break;
     }
 
-    if (func_0011FF40(actor, 0) != 0) {
+    if (EgField_CancelActiveEntityAction(actor, 0) != 0) {
         actor->death_state = 2;
     }
 }
@@ -257,7 +259,7 @@ void EgEquip_UpdateEngageTurnState(
     f32 target_angle;
     f32 current_angle;
 
-    if (func_0013C6F0(actor, action, detect_range) == 0) {
+    if (EgEquip_TryFinishEntityAction(actor, action, detect_range) == 0) {
         return;
     }
 

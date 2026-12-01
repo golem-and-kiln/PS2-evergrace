@@ -223,7 +223,7 @@ s32 EgActor_SpawnOrbitEffect(s32 effect_id, s32 attach_node, EgActorOrbitParam *
         tmp_pos = task->parent_entity->pos;
         *rot_ptr = parent_entity->rot;
     } else {
-        func_0011E5B8(task->parent_entity, parent_entity->data_ptr, attach_node, &tmp_pos, rot_ptr);
+        EgCore_EvalEntityPartTransformA(task->parent_entity, parent_entity->data_ptr, attach_node, &tmp_pos, rot_ptr);
     }
 
     if (parent_entity->entity_type == 3) {
@@ -272,7 +272,7 @@ s32 EgActor_SpawnOrbitEffect(s32 effect_id, s32 attach_node, EgActorOrbitParam *
         return -1;
     }
 
-    func_0011E458(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &tmp_pos, &tmp_rot, &tmp_scale);
+    EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &tmp_pos, &tmp_rot, &tmp_scale);
 
     task->alloc_tag = g_egequip_default_state_id;
     entity_slot->first_data_byte = entity_slot->data_ptr->header_byte;
@@ -515,12 +515,12 @@ s32 EgActor_SpawnTrailEffect(s32 unused_a, s32 unused_b, EgActorTrailParam *para
         g_egmenu_fx_trail_state.colors[i] = selected_color;
     }
 
-    func_0011EBC0(&g_egfield_equip_slots[0], g_egfield_equip_slots[0].data_ptr, 0, &vec_a, NULL);
+    EgCore_EvalEntityPartTransformB(&g_egfield_equip_slots[0], g_egfield_equip_slots[0].data_ptr, 0, &vec_a, NULL);
     g_egmenu_fx_trail_state.ctrl_x_a[0] = vec_a.x;
     g_egmenu_fx_trail_state.ctrl_y_a[0] = vec_a.y;
     g_egmenu_fx_trail_state.ctrl_z_a[0] = vec_a.z;
 
-    func_0011EBC0(&g_egfield_equip_slots[0], g_egfield_equip_slots[0].data_ptr, 0, &vec_a, NULL);
+    EgCore_EvalEntityPartTransformB(&g_egfield_equip_slots[0], g_egfield_equip_slots[0].data_ptr, 0, &vec_a, NULL);
     g_egmenu_fx_trail_state.ctrl_x_b[0] = vec_a.x;
     g_egmenu_fx_trail_state.ctrl_y_b[0] = vec_a.y;
     g_egmenu_fx_trail_state.ctrl_z_b[0] = vec_a.z;

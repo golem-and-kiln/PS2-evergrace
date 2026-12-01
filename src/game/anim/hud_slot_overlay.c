@@ -18,22 +18,22 @@ void EgAnim_RenderHudSlotOverlay(void) {
     color_a.r = 0x20;
     color_a.g = 0x20;
     color_a.b = 0x20;
-    color_a.a = g_eganim_hud_tex_work->mode_word;
+    color_a.a = g_eganim_tex_work_buf->mode_word;
 
     color_b.r = 0x60;
     color_b.g = 0x60;
     color_b.b = 0x60;
-    color_b.a = g_eganim_hud_tex_work->mode_word;
+    color_b.a = g_eganim_tex_work_buf->mode_word;
 
-    slot_num = g_eganim_hud_tex_work->slot_num;
+    slot_num = g_eganim_tex_work_buf->slot_num;
     slot_idx = slot_num - 1;
 
-    if (g_eganim_hud_tex_work->alpha_table[slot_idx] == 0x80U) {
-        EgAnim_PrepareHudTexture(&g_eganim_hud_tex_arena->pages[slot_idx]);
+    if (g_eganim_tex_work_buf->alpha_table[slot_idx] == 0x80U) {
+        EgField_UploadTexAndClut(&g_eganim_tex_slots->pages[slot_idx]);
         tex0_val = (((u64)(slot_num + 0x3E8B)) << 37) | 0x8000000665421A40ULL;
 
         for (i = 0; i < 2; i += 1) {
-            packet = g_eganim_hud_dma_buffers[g_eganim_active_buffer];
+            packet = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
             packet[0].u32x4[0] = 5;
             packet[0].u32x4[1] = 0x10000000;
             packet[0].u32x4[2] = 0xE;
@@ -56,9 +56,9 @@ void EgAnim_RenderHudSlotOverlay(void) {
             packet[6].u32x4[3] = 0;
 
             if (i == 0) {
-                end_packet = EgAnim_AppendHudSprite(
+                end_packet = EgBoot_AppendSpriteGifQuad(
                     &packet[7],
-                    &g_eganim_hud_sprite_desc,
+                    &g_eganim_fullscreen_sprite_desc,
                     &color_a,
                     1,
                     1,
@@ -66,9 +66,9 @@ void EgAnim_RenderHudSlotOverlay(void) {
                     0xE0
                 );
             } else {
-                end_packet = EgAnim_AppendHudSprite(
+                end_packet = EgBoot_AppendSpriteGifQuad(
                     &packet[7],
-                    &g_eganim_hud_sprite_desc,
+                    &g_eganim_fullscreen_sprite_desc,
                     &color_b,
                     0,
                     0,
@@ -77,34 +77,34 @@ void EgAnim_RenderHudSlotOverlay(void) {
                 );
             }
 
-            EgAnim_SubmitHudGif(
-                g_eganim_hud_dma_buffers[g_eganim_active_buffer],
-                (s32)(end_packet - g_eganim_hud_dma_buffers[g_eganim_active_buffer])
+            GifDma_SendScratchpadChain(
+                g_egcore_gif_buffers[g_egcore_gif_buffer_index],
+                (s32)(end_packet - g_egcore_gif_buffers[g_egcore_gif_buffer_index])
             );
-            g_eganim_active_buffer = (g_eganim_active_buffer == 0) ? 1 : 0;
+            g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0) ? 1 : 0;
         }
     }
 
     color_b.r = 0x80;
     color_b.g = 0x80;
     color_b.b = 0x80;
-    color_b.a = g_eganim_hud_tex_work->alpha_table[g_eganim_hud_tex_work->slot_num - 1];
+    color_b.a = g_eganim_tex_work_buf->alpha_table[g_eganim_tex_work_buf->slot_num - 1];
 
     glyph_count = 0;
     sprintf(
         text_buf,
         g_eganim_slot_fmt,
-        (s32)g_eganim_hud_tex_work->slot_num,
-        (s32)g_eganim_hud_tex_work->sub_num
+        (s32)g_eganim_tex_work_buf->slot_num,
+        (s32)g_eganim_tex_work_buf->sub_num
     );
 
     cursor = text_buf;
     while (*cursor != '\0') {
-        cursor = EgAnim_DecodeGlyphEx(cursor, &glyph_buf[glyph_count]);
+        cursor = Font_DecodeNextGlyph(cursor, &glyph_buf[glyph_count]);
         glyph_count += 1;
     }
 
-    EgAnim_DrawHudGlyphList(glyph_buf, &color_b, 0xC, 0xC, 0x230, 0xBF, 0x20, 1, glyph_count);
+    EgBoot_DrawGlyphGrid(glyph_buf, &color_b, 0xC, 0xC, 0x230, 0xBF, 0x20, 1, glyph_count);
 }
 
 void EgAnim_InitEquipmentPreviewStats(void) {
@@ -122,88 +122,88 @@ void EgAnim_InitEquipmentPreviewStats(void) {
     s32 total_power;
     u16 power_bonus;
 
-    g_eganim_equip_preview.sets[0].slots[5] = 0xFF;
-    g_eganim_equip_preview.sets[1].slots[5] = 0xFF;
-    g_eganim_equip_preview.sets[1].slots[7] = 0x63;
+    g_egcore_party_status.sets[0].slots[5] = 0xFF;
+    g_egcore_party_status.sets[1].slots[5] = 0xFF;
+    g_egcore_party_status.sets[1].slots[7] = 0x63;
 
-    g_eganim_equip_preview.base_stats[0] = 0;
-    g_eganim_equip_preview.base_stats[2] = 0;
-    g_eganim_equip_preview.base_stats[4] = 0;
-    g_eganim_equip_preview.base_stats[6] = 0;
-    g_eganim_equip_preview.base_stats[8] = 0;
-    g_eganim_equip_preview.base_stats[1] = 0;
-    g_eganim_equip_preview.base_stats[3] = 0;
-    g_eganim_equip_preview.base_stats[5] = 0;
-    g_eganim_equip_preview.base_stats[7] = 0;
-    g_eganim_equip_preview.base_stats[9] = 0;
+    g_egcore_party_status.base_stats[0] = 0;
+    g_egcore_party_status.base_stats[2] = 0;
+    g_egcore_party_status.base_stats[4] = 0;
+    g_egcore_party_status.base_stats[6] = 0;
+    g_egcore_party_status.base_stats[8] = 0;
+    g_egcore_party_status.base_stats[1] = 0;
+    g_egcore_party_status.base_stats[3] = 0;
+    g_egcore_party_status.base_stats[5] = 0;
+    g_egcore_party_status.base_stats[7] = 0;
+    g_egcore_party_status.base_stats[9] = 0;
 
-    g_eganim_equip_preview.sets[0].slots[0] = 0;
-    g_eganim_equip_preview.sets[0].slots[1] = 0;
-    g_eganim_equip_preview.sets[0].slots[2] = 0;
-    g_eganim_equip_preview.sets[0].slots[3] = 0;
-    g_eganim_equip_preview.sets[0].slots[4] = 0;
-    g_eganim_equip_preview.sets[0].slots[6] = 0;
-    g_eganim_equip_preview.sets[0].slots[7] = 0x63;
+    g_egcore_party_status.sets[0].slots[0] = 0;
+    g_egcore_party_status.sets[0].slots[1] = 0;
+    g_egcore_party_status.sets[0].slots[2] = 0;
+    g_egcore_party_status.sets[0].slots[3] = 0;
+    g_egcore_party_status.sets[0].slots[4] = 0;
+    g_egcore_party_status.sets[0].slots[6] = 0;
+    g_egcore_party_status.sets[0].slots[7] = 0x63;
 
-    g_eganim_equip_preview.sets[1].slots[0] = 0;
-    g_eganim_equip_preview.sets[1].slots[1] = 0;
-    g_eganim_equip_preview.sets[1].slots[2] = 0;
-    g_eganim_equip_preview.sets[1].slots[3] = 0;
-    g_eganim_equip_preview.sets[1].slots[4] = 0;
-    g_eganim_equip_preview.sets[1].slots[6] = 0;
+    g_egcore_party_status.sets[1].slots[0] = 0;
+    g_egcore_party_status.sets[1].slots[1] = 0;
+    g_egcore_party_status.sets[1].slots[2] = 0;
+    g_egcore_party_status.sets[1].slots[3] = 0;
+    g_egcore_party_status.sets[1].slots[4] = 0;
+    g_egcore_party_status.sets[1].slots[6] = 0;
 
-    EgAnim_RefreshEquipLoadout();
+    EgAi_RebuildInventorySlotEntries();
 
-    g_eganim_equip_preview.total_weight = 0;
-    g_eganim_equip_preview.total_value = 0;
+    g_egcore_party_status.total_weight = 0;
+    g_egcore_party_status.total_value = 0;
 
-    g_eganim_equip_preview.equip_bonus[0] = 0;
-    g_eganim_equip_preview.equip_bonus[2] = 0;
-    g_eganim_equip_preview.equip_bonus[4] = 0;
-    g_eganim_equip_preview.equip_bonus[6] = 0;
-    g_eganim_equip_preview.equip_bonus[8] = 0;
-    g_eganim_equip_preview.equip_bonus[1] = 0;
-    g_eganim_equip_preview.equip_bonus[3] = 0;
-    g_eganim_equip_preview.equip_bonus[5] = 0;
-    g_eganim_equip_preview.equip_bonus[7] = 0;
-    g_eganim_equip_preview.equip_bonus[9] = 0;
+    g_egcore_party_status.equip_bonus[0] = 0;
+    g_egcore_party_status.equip_bonus[2] = 0;
+    g_egcore_party_status.equip_bonus[4] = 0;
+    g_egcore_party_status.equip_bonus[6] = 0;
+    g_egcore_party_status.equip_bonus[8] = 0;
+    g_egcore_party_status.equip_bonus[1] = 0;
+    g_egcore_party_status.equip_bonus[3] = 0;
+    g_egcore_party_status.equip_bonus[5] = 0;
+    g_egcore_party_status.equip_bonus[7] = 0;
+    g_egcore_party_status.equip_bonus[9] = 0;
 
-    EgAnim_ComputeEquipModifiers();
+    EgAnim_RecalcPartyEquipStats();
 
-    is_alt = (s32)(g_eganim_equip_preview.mode_flags & 1U);
+    is_alt = (s32)(g_egcore_party_status.mode_flags & 1U);
     set_idx = (is_alt != 0) ? 0 : 1;
     col_idx = (is_alt != 0) ? 0 : 1;
 
-    item_a = g_eganim_item_param_table[g_eganim_equip_preview.sets[set_idx].slots[0]][col_idx];
-    item_b = g_eganim_item_param_table[g_eganim_equip_preview.sets[set_idx].slots[4] + 400][col_idx];
-    item_c = g_eganim_item_param_table[g_eganim_equip_preview.sets[set_idx].slots[2] + 200][col_idx];
-    item_d = g_eganim_item_param_table[g_eganim_equip_preview.sets[set_idx].slots[1] + 100][col_idx];
-    item_e = g_eganim_item_param_table[g_eganim_equip_preview.sets[set_idx].slots[3] + 300][col_idx];
+    item_a = g_egscript_inventory_blocks[g_egcore_party_status.sets[set_idx].slots[0]][col_idx];
+    item_b = g_egscript_inventory_blocks[g_egcore_party_status.sets[set_idx].slots[4] + 400][col_idx];
+    item_c = g_egscript_inventory_blocks[g_egcore_party_status.sets[set_idx].slots[2] + 200][col_idx];
+    item_d = g_egscript_inventory_blocks[g_egcore_party_status.sets[set_idx].slots[1] + 100][col_idx];
+    item_e = g_egscript_inventory_blocks[g_egcore_party_status.sets[set_idx].slots[3] + 300][col_idx];
 
     sum_10 = (s32)item_a->stat_10 + (s32)item_b->stat_10 + (s32)item_c->stat_10 + (s32)item_d->stat_10 + (s32)item_e->stat_10;
     sum_0e = (s32)item_a->stat_0e + (s32)item_b->stat_0e + (s32)item_c->stat_0e + (s32)item_d->stat_0e + (s32)item_e->stat_0e;
     sum_14 = (s32)item_a->stat_14 + (s32)item_b->stat_14 + (s32)item_c->stat_14 + (s32)item_d->stat_14 + (s32)item_e->stat_14;
 
     total_power = (sum_10 * 6) + (sum_0e << 1) + (sum_14 << 1);
-    power_bonus = g_eganim_equip_preview.power_bonus;
+    power_bonus = g_egcore_party_status.power_bonus;
 
-    g_eganim_equip_window_state.stat_40[is_alt] = (s16)power_bonus;
-    g_eganim_equip_window_state.stat_40[1 - is_alt] = (s16)total_power;
-    g_eganim_cached_power_bonus = power_bonus;
+    g_egcore_hud_overlay.stat_40[is_alt] = (s16)power_bonus;
+    g_egcore_hud_overlay.stat_40[1 - is_alt] = (s16)total_power;
+    g_egcore_overlay_timer = power_bonus;
 
-    g_eganim_equip_window_state.state_34 = 1;
-    g_eganim_equip_window_state.stat_40[0] = 0;
-    g_eganim_equip_window_state.stat_40[1] = 0;
-    g_eganim_equip_window_state.state_36 = 0x26;
-    g_eganim_equip_window_state.flag_12 = 0xFF;
-    g_eganim_equip_window_state.flag_11 = 0xFF;
-    g_eganim_equip_window_state.state_3e = -1;
-    g_eganim_equip_window_state.flag_14 = 0;
-    g_eganim_equip_window_state.state_38 = 0;
-    g_eganim_equip_window_state.state_3a = 0;
-    g_eganim_equip_window_state.state_3c = -1;
-    g_eganim_equip_window_state.tint_word = 0;
-    g_eganim_equip_window_state.flag_13 = 0;
+    g_egcore_hud_overlay.state_34 = 1;
+    g_egcore_hud_overlay.stat_40[0] = 0;
+    g_egcore_hud_overlay.stat_40[1] = 0;
+    g_egcore_hud_overlay.state_36 = 0x26;
+    g_egcore_hud_overlay.flag_12 = 0xFF;
+    g_egcore_hud_overlay.flag_11 = 0xFF;
+    g_egcore_hud_overlay.state_3e = -1;
+    g_egcore_hud_overlay.flag_14 = 0;
+    g_egcore_hud_overlay.state_38 = 0;
+    g_egcore_hud_overlay.state_3a = 0;
+    g_egcore_hud_overlay.state_3c = -1;
+    g_egcore_hud_overlay.tint_word = 0;
+    g_egcore_hud_overlay.flag_13 = 0;
 }
 
 void EgAnim_DrawMenuWindowFrame(s32 x, s32 y, s32 w, s32 h) {
@@ -236,9 +236,9 @@ void EgAnim_DrawMenuWindowFrame(s32 x, s32 y, s32 w, s32 h) {
     is_short = (inner_h < 0x11) ? 1 : 0;
     edge_h = (inner_h < 0x10) ? (inner_h / 2) : 8;
 
-    frame_reg = 0x31000000ULL | (0x8000ULL << 17) | (g_eganim_zbuf_restore_a.u64x2[0] & 0x1FFULL);
+    frame_reg = 0x31000000ULL | (0x8000ULL << 17) | (g_egcore_zbuf_base_page.u64x2[0] & 0x1FFULL);
 
-    packet = g_eganim_hud_dma_buffers[g_eganim_active_buffer];
+    packet = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     packet[0].u32x4[0] = 5;
     packet[0].u32x4[1] = 0x10000000;
     packet[0].u32x4[2] = 0xE;
@@ -265,41 +265,41 @@ void EgAnim_DrawMenuWindowFrame(s32 x, s32 y, s32 w, s32 h) {
     edge_right_x = x + w - 0xA;
     bottom_y = y + inner_h - edge_h;
 
-    end_packet = EgAnim_AppendHudSprite(&packet[7], &g_eganim_window_slices[0], &color, x, y, 0x10, edge_h);
-    end_packet = EgAnim_AppendHudSprite(end_packet, &g_eganim_window_slices[1], &color, edge_right_x, y, 0x10, edge_h);
-    end_packet = EgAnim_AppendHudSprite(end_packet, &g_eganim_window_slices[2], &color, x, bottom_y, 0x10, edge_h);
-    end_packet = EgAnim_AppendHudSprite(end_packet, &g_eganim_window_slices[3], &color, edge_right_x, bottom_y, 0x10, edge_h);
-    end_packet = EgAnim_AppendHudSprite(end_packet, &g_eganim_window_slices[6], &color, right_x, y, inner_w, edge_h);
-    end_packet = EgAnim_AppendHudSprite(end_packet, &g_eganim_window_slices[7], &color, right_x, bottom_y, inner_w, edge_h);
+    end_packet = EgBoot_AppendSpriteGifQuad(&packet[7], &g_eganim_window_slices[0], &color, x, y, 0x10, edge_h);
+    end_packet = EgBoot_AppendSpriteGifQuad(end_packet, &g_eganim_window_slices[1], &color, edge_right_x, y, 0x10, edge_h);
+    end_packet = EgBoot_AppendSpriteGifQuad(end_packet, &g_eganim_window_slices[2], &color, x, bottom_y, 0x10, edge_h);
+    end_packet = EgBoot_AppendSpriteGifQuad(end_packet, &g_eganim_window_slices[3], &color, edge_right_x, bottom_y, 0x10, edge_h);
+    end_packet = EgBoot_AppendSpriteGifQuad(end_packet, &g_eganim_window_slices[6], &color, right_x, y, inner_w, edge_h);
+    end_packet = EgBoot_AppendSpriteGifQuad(end_packet, &g_eganim_window_slices[7], &color, right_x, bottom_y, inner_w, edge_h);
 
     if (is_short == 0) {
         mid_y = y + 8;
         mid_h = inner_h - 0x10;
-        end_packet = EgAnim_AppendHudSprite(end_packet, &g_eganim_window_slices[4], &color, x, mid_y, 0x10, mid_h);
-        end_packet = EgAnim_AppendHudSprite(end_packet, &g_eganim_window_slices[5], &color, edge_right_x, mid_y, 0x10, mid_h);
-        end_packet = EgAnim_AppendHudSprite(end_packet, &g_eganim_window_slices[8], &color, right_x, mid_y, inner_w, mid_h);
+        end_packet = EgBoot_AppendSpriteGifQuad(end_packet, &g_eganim_window_slices[4], &color, x, mid_y, 0x10, mid_h);
+        end_packet = EgBoot_AppendSpriteGifQuad(end_packet, &g_eganim_window_slices[5], &color, edge_right_x, mid_y, 0x10, mid_h);
+        end_packet = EgBoot_AppendSpriteGifQuad(end_packet, &g_eganim_window_slices[8], &color, right_x, mid_y, inner_w, mid_h);
     }
 
-    EgAnim_SubmitHudGif(
-        g_eganim_hud_dma_buffers[g_eganim_active_buffer],
-        (s32)(end_packet - g_eganim_hud_dma_buffers[g_eganim_active_buffer])
+    GifDma_SendScratchpadChain(
+        g_egcore_gif_buffers[g_egcore_gif_buffer_index],
+        (s32)(end_packet - g_egcore_gif_buffers[g_egcore_gif_buffer_index])
     );
-    g_eganim_active_buffer = (g_eganim_active_buffer == 0) ? 1 : 0;
+    g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0) ? 1 : 0;
 
-    packet = g_eganim_hud_dma_buffers[g_eganim_active_buffer];
+    packet = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     packet[0].u32x4[0] = 0x8001;
     packet[0].u32x4[1] = 0x10000000;
     packet[0].u32x4[2] = 0xE;
     packet[0].u32x4[3] = 0;
 
-    if (g_eganim_alt_zbuf_flag != 0) {
+    if (g_egcore_display_env_flag != 0) {
         packet[1] = g_eganim_zbuf_restore_b;
     } else {
-        packet[1] = g_eganim_zbuf_restore_a;
+        packet[1] = g_egcore_zbuf_base_page;
     }
 
-    EgAnim_SubmitHudGif(g_eganim_hud_dma_buffers[g_eganim_active_buffer], 2);
-    g_eganim_active_buffer = (g_eganim_active_buffer == 0) ? 1 : 0;
+    GifDma_SendScratchpadChain(g_egcore_gif_buffers[g_egcore_gif_buffer_index], 2);
+    g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0) ? 1 : 0;
 }
 
 void EgAnim_RenderDualBgLayerPass(void) {
@@ -311,11 +311,11 @@ void EgAnim_RenderDualBgLayerPass(void) {
     color.r = 0x80;
     color.g = 0x80;
     color.b = 0x80;
-    color.a = g_eganim_bg_tex_state->alpha_a;
+    color.a = g_eganim_hud_menu_layout->alpha_a;
 
-    EgAnim_PrepareHudTexture(&g_eganim_bg_tex_arena->primary_page);
+    EgField_UploadTexAndClut(&g_eganim_bg_tex_arena->primary_page);
 
-    packet = g_eganim_hud_dma_buffers[g_eganim_active_buffer];
+    packet = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     packet[0].u32x4[0] = 5;
     packet[0].u32x4[1] = 0x10000000;
     packet[0].u32x4[2] = 0xE;
@@ -337,7 +337,7 @@ void EgAnim_RenderDualBgLayerPass(void) {
     packet[6].u32x4[2] = 0x513;
     packet[6].u32x4[3] = 0;
 
-    end_packet = EgAnim_AppendHudSprite(
+    end_packet = EgBoot_AppendSpriteGifQuad(
         &packet[7],
         &g_eganim_bg_sprite_descs[0],
         &color,
@@ -347,18 +347,18 @@ void EgAnim_RenderDualBgLayerPass(void) {
         0x100
     );
 
-    EgAnim_SubmitHudGif(
-        g_eganim_hud_dma_buffers[g_eganim_active_buffer],
-        (s32)(end_packet - g_eganim_hud_dma_buffers[g_eganim_active_buffer])
+    GifDma_SendScratchpadChain(
+        g_egcore_gif_buffers[g_egcore_gif_buffer_index],
+        (s32)(end_packet - g_egcore_gif_buffers[g_egcore_gif_buffer_index])
     );
-    g_eganim_active_buffer = (g_eganim_active_buffer == 0) ? 1 : 0;
+    g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0) ? 1 : 0;
 
-    color.a = g_eganim_bg_tex_state->alpha_b;
-    EgAnim_PrepareHudTexture(&g_eganim_bg_tex_arena->layer_pages[g_eganim_bg_tex_state->layer_slot]);
+    color.a = g_eganim_hud_menu_layout->alpha_b;
+    EgField_UploadTexAndClut(&g_eganim_bg_tex_arena->layer_pages[g_eganim_hud_menu_layout->layer_slot]);
 
-    tex0_val = (((u64)((s32)g_eganim_bg_tex_state->layer_slot + 0x3E9F)) << 37) | 0x4000000665421A40ULL;
+    tex0_val = (((u64)((s32)g_eganim_hud_menu_layout->layer_slot + 0x3E9F)) << 37) | 0x4000000665421A40ULL;
 
-    packet = g_eganim_hud_dma_buffers[g_eganim_active_buffer];
+    packet = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     packet[0].u32x4[0] = 5;
     packet[0].u32x4[1] = 0x10000000;
     packet[0].u32x4[2] = 0xE;
@@ -380,7 +380,7 @@ void EgAnim_RenderDualBgLayerPass(void) {
     packet[6].u32x4[2] = 0x513;
     packet[6].u32x4[3] = 0;
 
-    end_packet = EgAnim_AppendHudSprite(
+    end_packet = EgBoot_AppendSpriteGifQuad(
         &packet[7],
         &g_eganim_bg_sprite_descs[1],
         &color,
@@ -390,9 +390,9 @@ void EgAnim_RenderDualBgLayerPass(void) {
         0x100
     );
 
-    EgAnim_SubmitHudGif(
-        g_eganim_hud_dma_buffers[g_eganim_active_buffer],
-        (s32)(end_packet - g_eganim_hud_dma_buffers[g_eganim_active_buffer])
+    GifDma_SendScratchpadChain(
+        g_egcore_gif_buffers[g_egcore_gif_buffer_index],
+        (s32)(end_packet - g_egcore_gif_buffers[g_egcore_gif_buffer_index])
     );
-    g_eganim_active_buffer = (g_eganim_active_buffer == 0) ? 1 : 0;
+    g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0) ? 1 : 0;
 }

@@ -275,32 +275,32 @@ extern EgCombatPadInput g_egcombat_pad_input;
 extern s32 g_egcombat_menu_voice_handle;
 extern s32 g_egcombat_menu_voice_table[];
 
-extern s32 EgCombat_IsActorActive(s32 slot_index);
-extern s32 EgCombat_IsActorRenderable(s32 slot_index);
-extern s32 EgCombat_IsActorCulled(s32 slot_index);
-extern s32 EgCombat_CheckStageRenderMode(s32 mode, s32 layer);
+extern s32 EgEquip_TestPrimaryCrestFlag(s32 slot_index);
+extern s32 EgWorld_GetSlotFlagBit(s32 slot_index);
+extern s32 GlobalFlag_TestBitMask(s32 slot_index);
+extern s32 FlagTable_GetBit(s32 mode, s32 layer);
 
-extern EgCombatRenderNode *EgCombat_AllocRenderNode(void);
-extern void *EgCombat_ReservePassPacket(EgCombatRenderPassDesc *desc, s32 pass_param_a, s32 pass_param_b, s32 pass_param_c, s32 pass_param_d);
-extern void EgCombat_SubmitPassPacket(void *packet_buf);
-extern void EgCombat_ExecuteMeshPass(EgCombatRenderNode *node);
-extern void EgCombat_ExecuteBatchPass(EgCombatRenderNode *node);
-extern void EgCombat_UpdateTargetOverlayNode(EgCombatRenderNode *node);
-extern s32 EgCombat_ComputeTargetOffsetY(s32 query_id, s32 param_a, s32 param_b);
-extern s32 EgCombat_AllocOverlayGlyph(s32 target_id, s32 kind, s32 pos_x, s32 pos_y, s32 dma_off_a, s32 dma_off_b, s32 alpha, s32 color, s32 priority);
+extern void *PoolBeta_AllocSlot(void);
+extern void *EgMenu_CreateBoxAnimNode(const EgCombatRenderPassDesc *desc, s32 pass_param_a, s32 pass_param_b, s32 pass_param_c, s32 pass_param_d);
+extern void EgMenu_OpenBoxPanel(void *packet_buf);
+extern void EgCombat_InitDialogMenu(EgCombatRenderNode *node);
+extern void EgMenu_StepBatchPassSetup(EgCombatRenderNode *node);
+extern void EgMenu_InitDetailValueBox(EgCombatRenderNode *node);
+extern s32 EgAi_UpdateSlotEntryCount(s32 query_id, s32 param_a, s32 param_b);
+extern s32 EgMenu_CreateCursorSlotNode(s32 target_id, s32 kind, s32 pos_x, s32 pos_y, s32 dma_off_a, s32 dma_off_b, s32 alpha, s32 color, s32 priority);
 
-extern s32 EgCombat_IsBoundsPreviewEnabled(s32 flag);
-extern void EgCombat_BindMeshContext(EgCombatMeshContext *ctx, s32 mode, s32 enable);
-extern void EgCombat_UpdateMeshMatrices(EgCombatMeshContext *ctx);
-extern EgCombatRenderNode *EgCombat_AllocBoundsBoxNode(s32 pass_mode, EgCombatRect4i *rect, EgCombatBoundsBox *bounds, EgCombatVec4f *color, EgCombatVec4f *offset);
-extern void EgCombat_UpdateBoundsBoxController(EgCombatModelController *ctrl);
+extern s32 EgStage_StepEquipPreviewLoad(s32 flag);
+extern void EgField_UpdateEntityAnimAlt(EgCombatMeshContext *ctx, s32 mode, s32 enable);
+extern void EgBoot_UpdateNodeTransformFlip(EgCombatMeshContext *ctx);
+extern EgCombatRenderNode *EgMenu_CreateBodyVecNode(s32 pass_mode, EgCombatRect4i *rect, EgCombatBoundsBox *bounds, EgCombatVec4f *color, EgCombatVec4f *offset);
+extern void EgMenu_UpdateTargetPreviewActions(EgCombatModelController *ctrl);
 
-extern s32 EgCombat_IsSfxPlaying(s32 sfx_id);
-extern void EgCombat_PlayUiSound(s32 sfx_id);
-extern void EgCombat_PlayVoiceLine(s32 voice_handle, s32 slot, s32 volume, s32 pan, s32 pitch, s32 flags);
-extern void EgCombat_UpdateMenuSelection(s32 selection);
-extern void EgCombat_OnMenuConfirmed(EgCombatMenuController *ctrl);
-extern void EgCombat_OnMenuCancelled(EgCombatMenuController *ctrl);
+extern s32 ActiveVoice_IsPresent(s32 sfx_id);
+extern void atof(s32 sfx_id);
+extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 slot, s32 volume, s32 pan, s32 pitch, s32 flags);
+extern void EgScript_SelectRenderSlot(s32 selection);
+extern void EgMenu_ConfirmEquipAction(EgCombatMenuController *ctrl);
+extern void EgMenu_CommitEquipSelection(EgCombatMenuController *ctrl);
 
 void EgCombat_CollectVisibleRenderTargets(void);
 EgCombatRenderNode *EgCombat_AllocStagePassNode(s32 pass_mode);

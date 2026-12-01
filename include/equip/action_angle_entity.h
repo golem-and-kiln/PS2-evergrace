@@ -65,13 +65,8 @@ typedef struct EgEquipW6ModelSpec {
     u8 reserved_b6[0x3A];
 } EgEquipW6ModelSpec;
 
-extern EgEquipW6ModelSpec g_egcore_model_specs[];
 extern f32 g_egequip_deg_to_rad_ca10;
 
-extern s32 EgField_UpdateEntityAnim(struct EgFieldEntity *entity, s32 anim_id, s32 step_param);
-extern f32 EgWorld_StepWrappedAngle(f32 *angle_out, f32 target_angle, f32 step);
-extern s32 EgEquip_ResolveMotionDirection(EgEquipEntity *entity, const EgEquipMotionState *motion, f32 target_angle);
-extern s32 EgEquip_ApplyActionRootMotionAndAdvance(EgEquipActor *actor, EgEquipWave3ActionState *action, s32 play_anim);
 extern void EgEquip_ResetActorModelState(EgEquipWave5Actor *actor);
 
 s32 EgEquip_ReturnZero(void);

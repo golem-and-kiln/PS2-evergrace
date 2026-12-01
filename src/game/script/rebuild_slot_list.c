@@ -7,8 +7,8 @@ s32 EgScript_RebuildEquipSlotList(EgScriptEquipMenuList *selection) {
     u8 resolved_item_id;
     s32 category;
 
-    side = g_egscript_party_state.active_side & 1;
-    prev_equipped_item = g_egscript_party_state.side_slots[side].equipped_item_id;
+    side = g_egcore_party_status.active_side & 1;
+    prev_equipped_item = g_egcore_party_status.side_slots[side].equipped_item_id;
     resolved_item_id = 0x63;
 
     selection->selected_index = 0;
@@ -21,8 +21,8 @@ s32 EgScript_RebuildEquipSlotList(EgScriptEquipMenuList *selection) {
         u8 item_count;
         s32 item_idx;
 
-        side = g_egscript_party_state.active_side & 1;
-        slot_idx = g_egscript_party_state.side_slots[side].category_slots[category];
+        side = g_egcore_party_status.active_side & 1;
+        slot_idx = g_egcore_party_status.side_slots[side].category_slots[category];
         if (slot_idx == 0xFF) {
             continue;
         }
@@ -39,8 +39,8 @@ s32 EgScript_RebuildEquipSlotList(EgScriptEquipMenuList *selection) {
             u8 equipped_id;
             u8 current_count;
 
-            side = g_egscript_party_state.active_side & 1;
-            slot_idx = g_egscript_party_state.side_slots[side].category_slots[category];
+            side = g_egcore_party_status.active_side & 1;
+            slot_idx = g_egcore_party_status.side_slots[side].category_slots[category];
             block = g_egscript_inventory_blocks[category][slot_idx][side];
             item_id = block->item_ids[item_idx];
 
@@ -53,13 +53,13 @@ s32 EgScript_RebuildEquipSlotList(EgScriptEquipMenuList *selection) {
             entry_index = selection->count;
             selection->count += 1;
 
-            side = g_egscript_party_state.active_side & 1;
-            slot_idx = g_egscript_party_state.side_slots[side].category_slots[category];
+            side = g_egcore_party_status.active_side & 1;
+            slot_idx = g_egcore_party_status.side_slots[side].category_slots[category];
             block = g_egscript_inventory_blocks[category][slot_idx][side];
             selection->item_ids[entry_index] = block->item_ids[item_idx];
 
-            side = g_egscript_party_state.active_side & 1;
-            equipped_id = g_egscript_party_state.side_slots[side].equipped_item_id;
+            side = g_egcore_party_status.active_side & 1;
+            equipped_id = g_egcore_party_status.side_slots[side].equipped_item_id;
             if (equipped_id == 0x63) {
                 continue;
             }
@@ -84,22 +84,22 @@ s32 EgScript_RebuildEquipSlotList(EgScriptEquipMenuList *selection) {
     }
 
     selection->count += 1;
-    side = g_egscript_party_state.active_side & 1;
-    g_egscript_party_state.side_slots[side].equipped_item_id = resolved_item_id;
+    side = g_egcore_party_status.active_side & 1;
+    g_egcore_party_status.side_slots[side].equipped_item_id = resolved_item_id;
 
-    if (g_egscript_party_state.side_slots[side].equipped_item_id == prev_equipped_item) {
+    if (g_egcore_party_status.side_slots[side].equipped_item_id == prev_equipped_item) {
         return 0;
     }
 
-    func_00163620();
-    side = g_egscript_party_state.active_side & 1;
-    func_0016D210(7, g_egscript_party_state.side_slots[side].equipped_item_id, (s32)side);
-    func_0016D528(1);
-    func_0016E820();
-    func_00194458();
+    EgMenu_ResetPlayerRigEffects();
+    side = g_egcore_party_status.active_side & 1;
+    FadeSlot_Allocate(7, g_egcore_party_status.side_slots[side].equipped_item_id, (s32)side);
+    EgCombat_UpdateAllRenderSlots(1);
+    EgMenu_RebuildPlayer0FullEquipSlots();
+    EgAnim_RecalcPartyEquipStats();
 
-    side = g_egscript_party_state.active_side & 1;
-    if (g_egscript_party_state.side_slots[side].equipped_item_id == 0x63) {
+    side = g_egcore_party_status.active_side & 1;
+    if (g_egcore_party_status.side_slots[side].equipped_item_id == 0x63) {
         return 1;
     }
     return 0;

@@ -294,7 +294,7 @@ extern f32 sinf(f32 angle);
 extern f32 CRT__cosf(f32 angle);
 extern void Entity_ResetSlot(u32 slot_index);
 extern void EgCore_UpdateModelMatrixAndQuad(EgRenderW9Entity *model_unit);
-extern void func_0011E458(
+extern void EgCore_InitEntitySlot(
     EgRenderW9Entity *slot,
     EgRenderW9RenderSlot *entry,
     s32 mode,
@@ -316,11 +316,11 @@ extern void EgCore_EvalEntityPartTransformA(
     EgRenderW9Vec4 *out_rot
 );
 extern s32 EgField_CancelActiveEntityAction(EgRenderW9Entity *entity, s32 mode);
-extern u32 func_0010A8B0(EgRenderW9Entity *entity, u32 anim_frame);
+extern u32 EgBoot_SelectNodeMaterialFrame(EgRenderW9Entity *entity, u32 anim_frame);
 extern void EgField_HandleGuardHit(void);
 extern void EgEquip_HandleAttackHitReaction(void);
 extern void EgRender_UpdateDampedVelocityEffect(void);
-extern EgRenderW9HitEntry *func_001702B0(
+extern EgRenderW9HitEntry *EgActor_AllocDrawPacket(
     EgRenderW9Entity *entity,
     u32 param_1,
     u16 param_2,
@@ -339,7 +339,7 @@ extern void *EgCore_AllocTaskSlot64(
     u8 slot_flags,
     f32 val_04
 );
-extern void func_001884D0(
+extern void EgRender_SpawnEmitterTask(
     EgRenderW9Entity *entity,
     s32 param_a,
     s32 param_b,

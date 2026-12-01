@@ -221,16 +221,16 @@ extern const char g_egstage_w10_str_cat_foot[];
 extern const char g_egstage_w10_str_cat_acc[];
 
 /* External callees */
-extern void func_001B06B8(s32 channel, u32 buf_addr, u32 offset, u32 size);
+extern void EgUtil_StartCdRead(s32 channel, u32 buf_addr, u32 offset, u32 size);
 extern s32 EgUtil_PollCdStream(s32 channel);
 extern void *EgField_OffsetTexPacketChain(void *head, u32 tbp_offset, u32 cbp_offset, u32 count);
 extern void *EgField_AdvancePacketChainA(void *packet, u32 count);
 extern u32 Memory_AlignUp(u32 value, u32 alignment);
 extern s32 EgBoot_DownloadGsTexture(void *dst, s32 sbp, s32 ssax, s32 ssay, s32 width, s32 height, s32 psm);
 extern void Memory_ZeroWords(void *dst, s32 word_count);
-extern void func_0011E170(void *rig, s32 kind, s32 item_id, s32 slot_idx);
+extern void EgCore_InitDrawSlot(void *rig, s32 kind, s32 item_id, s32 slot_idx);
 extern void EgCore_ScrollModelUvCoords(void *rig, s32 delta_u, s32 delta_v);
-extern s32 func_0011E458(
+extern s32 EgCore_InitEntitySlot(
     void *node,
     void *rig,
     s32 kind,
@@ -238,8 +238,8 @@ extern s32 func_0011E458(
     const EgStageW10Vec4 *rot,
     const EgStageW10Vec4 *scale
 );
-extern void func_0010EF58(void);
-extern void func_00108D08(void);
+extern void EgBoot_TransformProjectClipVerts(void);
+extern void EgBoot_LightClampVerts(void);
 extern void EgBoot_SubmitMeshGifTextured(void);
 
 extern void EgMenu_UpdateConfigPanelInput(EgStageW10SubMenu *submenu);
@@ -266,7 +266,7 @@ extern void EgCore_DrawFormattedText(
     s32 pulse_enable
 );
 extern void EgCombat_UpdateAndDrawTextBox(EgStageW10TextBoxState *box, s32 draw_mode);
-extern void func_0011B030(
+extern void EgCore_EmitDmaTexSprite(
     const void *tex_spec,
     const void *glyph_uv,
     s32 x,
@@ -277,10 +277,10 @@ extern void func_0011B030(
 );
 
 extern s32 EgCombat_UpdateAllRenderSlots(s32 param);
-extern void func_0016E820(void);
+extern void EgMenu_RebuildPlayer0FullEquipSlots(void);
 extern void EgAnim_RecalcPartyEquipStats(void);
 extern void EgMenu_UpdateItemMenuInput(EgStageW10SubMenu *submenu);
-extern void func_0011AAA0(
+extern void EgCore_EmitDmaShadedAlphaQuad(
     s32 x0,
     s32 y0,
     s32 x1,
@@ -296,8 +296,8 @@ extern void func_0011AAA0(
     u32 color,
     s32 z_val
 );
-extern s32 func_0014EEE8(s32 slot_idx, s32 item_id, s32 op);
-extern void func_00163620(void);
+extern s32 EgScript_GetOrSetSlotBrokenFlag(s32 slot_idx, s32 item_id, s32 op);
+extern void EgMenu_ResetPlayerRigEffects(void);
 extern void FadeSlot_Allocate(s32 event_type, s32 status_code, s32 side_flag);
 
 /* Pure inline helpers */

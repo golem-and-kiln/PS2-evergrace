@@ -18,9 +18,9 @@ static void EgField_MulMatrix4x4(EgFieldMatrix4 *dst, const EgFieldMatrix4 *lhs,
 }
 
 void EgField_UpdateSkyMatrices(void) {
-    g_egfield_env_matrices.rot_x = EgField_SampleAngle(g_egfield_env_matrices.rot_x);
-    g_egfield_env_matrices.rot_y = EgField_SampleAngle(g_egfield_env_matrices.rot_y);
-    g_egfield_env_matrices.rot_z = EgField_SampleAngle(g_egfield_env_matrices.rot_z);
+    g_egfield_env_matrices.rot_x = EgUtil_WrapAngle(g_egfield_env_matrices.rot_x);
+    g_egfield_env_matrices.rot_y = EgUtil_WrapAngle(g_egfield_env_matrices.rot_y);
+    g_egfield_env_matrices.rot_z = EgUtil_WrapAngle(g_egfield_env_matrices.rot_z);
 
     sceVu0RotMatrixZ(&g_egfield_env_matrices.mat_a, &g_egfield_identity_matrix, g_egfield_env_matrices.rot_z);
     sceVu0RotMatrixX(&g_egfield_env_matrices.mat_a, &g_egfield_env_matrices.mat_a, g_egfield_env_matrices.rot_x);
@@ -95,7 +95,7 @@ void EgField_ApplyPushImpulses(EgFieldMoveEntity *entity, s32 skip_facing_update
     if (skip_facing_update == 0) {
         f32 target_angle = atan2f(net_x, -net_z);
 
-        entity->turn_delta = EgField_AngleDiff(target_angle, entity->facing_angle + g_egfield_facing_offset_a);
+        entity->turn_delta = EgUtil_AngleSignedDiff(target_angle, entity->facing_angle + g_egfield_facing_offset_a);
     }
 }
 
@@ -160,7 +160,7 @@ void EgField_ApplyPushImpulsesWithState(EgFieldMoveEntity *entity, EgFieldPushRe
     if (skip_facing_update == 0) {
         f32 target_angle = atan2f(net_x, -net_z);
 
-        result->turn_delta = EgField_AngleDiff(target_angle, entity->facing_angle + g_egfield_facing_offset_b);
+        result->turn_delta = EgUtil_AngleSignedDiff(target_angle, entity->facing_angle + g_egfield_facing_offset_b);
     }
 }
 
@@ -189,7 +189,7 @@ void EgField_OpenEntityText(EgFieldDialogEntity *entity) {
         i = 0;
         while (*text != '\0') {
             dialog_state->count_a += 1;
-            text = EgField_DecodeTextGlyph(text, &dialog_state->glyphs_a[i]);
+            text = EgAnim_DecodeNextGlyph(text, &dialog_state->glyphs_a[i]);
             dialog_state->flags_a[i] = 0;
             i++;
         }
@@ -206,7 +206,7 @@ void EgField_OpenEntityText(EgFieldDialogEntity *entity) {
         i = 0;
         while (*text != '\0') {
             dialog_state->count_b += 1;
-            text = EgField_DecodeTextGlyph(text, &dialog_state->glyphs_b[i]);
+            text = EgAnim_DecodeNextGlyph(text, &dialog_state->glyphs_b[i]);
             dialog_state->flags_b[i] = 0;
             i++;
         }
@@ -230,15 +230,15 @@ void EgField_FollowMovingPlatform(void) {
 
     if (platform->facing_angle != player->platform_prev_yaw) {
         EgFieldMatrix4 rot_matrix;
-        f32 yaw_delta = EgField_AngleDiff(platform->facing_angle, player->platform_prev_yaw);
+        f32 yaw_delta = EgUtil_AngleSignedDiff(platform->facing_angle, player->platform_prev_yaw);
         f32 rel_x;
         f32 rel_z;
         f32 rotated_x;
         f32 rotated_z;
 
-        player->facing_angle = EgField_SampleAngle(player->facing_angle + yaw_delta);
-        g_egfield_player_status.heading_base = EgField_SampleAngle(g_egfield_player_status.heading_base + yaw_delta);
-        g_egfield_player_status.heading_offset = EgField_SampleAngle(g_egfield_player_status.heading_offset + yaw_delta);
+        player->facing_angle = EgUtil_WrapAngle(player->facing_angle + yaw_delta);
+        g_egfield_player_status.heading_base = EgUtil_WrapAngle(g_egfield_player_status.heading_base + yaw_delta);
+        g_egfield_player_status.heading_offset = EgUtil_WrapAngle(g_egfield_player_status.heading_offset + yaw_delta);
 
         sceVu0RotMatrixY(&rot_matrix, &g_egfield_identity_matrix, yaw_delta);
         rel_x = player->prev_x - platform->x;
@@ -329,7 +329,7 @@ void EgField_SnapPlayerToGround(s32 area_id) {
         status_overlay->fall_state = 0;
         player->y = player->ground_y;
     } else if (status_overlay->fall_state == 2) {
-        EgField_ApproachFloat(&player->y, player->ground_y, 0.5f, 10.0f);
+        EgWorld_LerpStepFloatTowards(&player->y, player->ground_y, 0.5f, 10.0f);
         status_overlay->fall_state = 0;
     }
 }
@@ -369,12 +369,12 @@ s32 EgField_AllocTrackLink(EgFieldModelRig *model_rig, s32 target_id) {
     }
 
     base_offset = (s32)(*chain->base_info);
-    new_link = EgField_AlignArenaPtr(g_egfield_arena_cursor, 0x10);
-    g_egfield_arena_cursor = new_link;
+    new_link = Memory_AlignUp(g_egcore_draw_slice_cursor, 0x10);
+    g_egcore_draw_slice_cursor = new_link;
     chain = (EgFieldTrackChain *)model_rig->track_stream;
     chain->link_ptrs[old_count - base_offset] = new_link;
-    EgField_InitByteArray((u8 *)new_link + 0x10, 4);
-    g_egfield_arena_cursor = (u8 *)new_link + 0x10;
+    Memory_ZeroWords((u8 *)new_link + 0x10, 4);
+    g_egcore_draw_slice_cursor = (u8 *)new_link + 0x10;
 
     new_link->flag = 0xFF;
     new_link->node_id = (u16)target_id;
@@ -402,7 +402,7 @@ void EgField_RenderPlayerParts(void) {
         }
         if (rig_part != NULL && rig_part->mesh_part != NULL) {
             player->rig_part = &g_egfield_player_rigs[i];
-            EgField_DrawEquipPart(player, player->anim_ctrl->anim_id, player->anim_ctrl->current_frame,
+            EgCombat_DispatchUnitEvent(player, player->anim_ctrl->anim_id, player->anim_ctrl->current_frame,
                                   player->equip_slots[i]);
         }
     }

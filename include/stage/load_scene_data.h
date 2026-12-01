@@ -418,12 +418,12 @@ extern const u8 *StringTable_GetEntry(s32 category, s32 string_index);
 extern void EgCombat_InitTextBox(EgStageW9TextBoxState *box, s32 pos_x, s32 pos_y, s32 text_alpha, const u8 *text);
 extern void Math_StepTowardU8(u8 target, u8 *value, u8 step);
 extern void EgWorld_StartStageBgm(s32 volume);
-extern void func_001A8908(s32 volume);
-extern void func_001A9A10(void);
-extern void func_001A9A18(void);
+extern void EgWorld_SetBgmMasterVolume(s32 volume);
+extern void EgWorld_ResumeSoundSlots(void);
+extern void EgWorld_PauseSoundSlots(void);
 extern void *memset(void *dst, s32 val, size_t len);
 extern u32 Memory_AlignUp(u32 value, u32 alignment);
-extern void func_001B06B8(s32 channel, u32 buf_addr, u32 offset, u32 size);
+extern void EgUtil_StartCdRead(s32 channel, u32 buf_addr, u32 offset, u32 size);
 extern void EgScript_WaitUntilReady(s32 wait_mode);
 extern void *EgField_AdvancePacketChainA(void *packet, u32 count);
 extern void *EgField_OffsetTexPacketChain(void *head, u32 tbp_offset, u32 cbp_offset, u32 count);
@@ -432,19 +432,19 @@ extern s32 EgBoot_DownloadGsTexture(void *dst, s32 sbp, s32 ssax, s32 ssay, s32 
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
 extern void Memory_CopyWords(u32 *dst, const u32 *src, u32 word_count);
 extern void Memory_CopyBytes(u8 *dst, const u8 *src, u32 byte_count);
-extern void func_0011E170(void *rig, s32 kind, s32 item_id, s32 slot_idx);
-extern s32 func_0011E458(void *node, void *rig, s32 kind, const EgStageW9Vec4 *pos, const EgStageW9Vec4 *rot, const EgStageW9Vec4 *scale);
+extern void EgCore_InitDrawSlot(void *rig, s32 kind, s32 item_id, s32 slot_idx);
+extern s32 EgCore_InitEntitySlot(void *node, void *rig, s32 kind, const EgStageW9Vec4 *pos, const EgStageW9Vec4 *rot, const EgStageW9Vec4 *scale);
 extern void EgField_AllocTrackLink(void *rig, s32 target_id);
 extern void EgCore_ScrollModelUvCoords(void *rig, s32 delta_u, s32 delta_v);
-extern void func_0016FFA8(u32 *probe, u32 val);
-extern void func_0016E820(void);
-extern void func_0016E830(void);
+extern void EgMenu_InitActionTimeline(u32 *probe, u32 val);
+extern void EgMenu_RebuildPlayer0FullEquipSlots(void);
+extern void EgMenu_RebuildPlayer1FullEquipSlots(void);
 extern void EgAi_InitPartyRenderPipeline(s32 mode);
 extern void EgBoot_FlushRenderPasses(s32 a, s32 b, s32 c);
 extern void EgCombat_FlushPendingVoiceSlots(void);
-extern void func_001A7688(u32 *handle_ptr, u8 *bank_ptr, u32 spu_addr);
-extern void func_001A9670(s32 mode);
-extern void func_001520C0(
+extern void EgWorld_ReloadSoundHandleBank(u32 *handle_ptr, u8 *bank_ptr, u32 spu_addr);
+extern void EgWorld_PollAndReleaseActiveVoice(s32 mode);
+extern void EgStage_InitLightingAndFog(
     f32 dir_x, f32 dir_y, f32 dir_z,
     f32 col_r, f32 col_g, f32 col_b,
     f32 param_00, f32 param_04, f32 param_08,
@@ -453,22 +453,22 @@ extern f32 EgUtil_WrapAngle(f32 angle);
 extern s32 rand(void);
 extern void EgField_StepEntityAnimRepeat(void *node, s32 frame, s32 step_param);
 extern size_t strlen(const char *s);
-extern void func_001382C8(void *node);
+extern void EgEquip_InitActorByPattern(void *node);
 extern void EgField_BuildActorSpatialGrid(void);
 extern s32 FlagTable_GetBit(s32 group_index, s32 bit_index);
 extern void EgAi_InitEquipItemInstance(void *node);
 extern void EgField_InitEntityShadowWork(void *node);
-extern void func_001518F8(void);
-extern void func_00109098(void);
-extern void func_0010C4B0(void);
-extern void func_0010F168(void);
-extern void func_0010F390(void);
-extern void func_0010F738(void);
-extern void func_0010FAB0(void);
-extern void func_0010FF88(void);
-extern void func_00110228(void);
-extern void func_00110640(void);
-extern void func_00110A30(void);
+extern void EgStage_UpdateSceneNodeCollisions(void);
+extern void EgBoot_LightVertsFloat(void);
+extern void EgBoot_SubmitEntityGifLitUnprojected(void);
+extern void EgBoot_TransformProjectVerts(void);
+extern void EgBoot_TransformProjectVertsWave(void);
+extern void EgBoot_TransformProjectVertsSkyHorizon(void);
+extern void EgBoot_ProjectWaterReflectVerts(void);
+extern void EgBoot_TransformProjectVertsFog(void);
+extern void EgCore_TransformProjectVertsFogWave(void);
+extern void EgCore_TransformProjectVertsFogSkyHorizon(void);
+extern void EgCore_TransformProjectVertsSkyHorizonFog(void);
 extern void EgBoot_SubmitEntityGifTexturedLit(void);
 
 static inline s32 egstage_w9_pad_repeat_pressed(u8 val) {

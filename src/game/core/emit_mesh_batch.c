@@ -178,32 +178,32 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         s32 y_line_top;
         s32 y_line_bot;
 
-        func_001020E0(0x47, 1, 0, 0, 1, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 0, 0, 1, 0, 0, 1, 3);
         EgBoot_SetGsAlpha(0x42, 2, 2, 0, 1, 0);
 
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
-        func_0011B030(&g_egcore_hud_gif_tex0, &g_egcore_w8_hud_boxes[12], 0x1FB, 0x18 - alpha_val, 0x60, 0, z_fg);
+        EgCore_EmitDmaTexSprite(&g_egcore_hud_gif_tex0, &g_egcore_w8_hud_boxes[12], 0x1FB, 0x18 - alpha_val, 0x60, 0, z_fg);
         EgCore_FlushGifPacket(0x1C);
 
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
         alpha_val = (s32)g_egcore_hud_overlay.alpha;
         y_line_top = 0x18 - alpha_val;
-        func_0011BBD8(0x1FB, y_line_top, 0x1FB, 0x46 - alpha_val, 0x224, y_line_top, 0x81, 0, 0, 0, z_fg);
+        EgCore_EmitDmaShadedTriangle(0x1FB, y_line_top, 0x1FB, 0x46 - alpha_val, 0x224, y_line_top, 0x81, 0, 0, 0, z_fg);
 
         alpha_val = (s32)g_egcore_hud_overlay.alpha;
         y_line_top -= alpha_val;
-        func_0011BBD8(0x267, y_line_top, 0x267, 0x48 - alpha_val, 0x23D, y_line_top, 0x81, 0, 0, 0, z_fg);
+        EgCore_EmitDmaShadedTriangle(0x267, y_line_top, 0x267, 0x48 - alpha_val, 0x23D, y_line_top, 0x81, 0, 0, 0, z_fg);
 
         alpha_val = (s32)g_egcore_hud_overlay.alpha;
         y_line_bot = 0x84 - alpha_val;
-        func_0011BBD8(0x1FB, 0x5C - alpha_val, 0x1FB, y_line_bot, 0x22A, 0x5C - alpha_val, 0x81, 0, 0, 0, z_fg);
+        EgCore_EmitDmaShadedTriangle(0x1FB, 0x5C - alpha_val, 0x1FB, y_line_bot, 0x22A, 0x5C - alpha_val, 0x81, 0, 0, 0, z_fg);
 
         alpha_val = (s32)g_egcore_hud_overlay.alpha;
         y_line_bot -= alpha_val;
-        func_0011BBD8(0x267, 0x5E - alpha_val, 0x267, y_line_bot, 0x23B, 0x5E - alpha_val, 0x81, 0, 0, 0, z_fg);
+        EgCore_EmitDmaShadedTriangle(0x267, 0x5E - alpha_val, 0x267, y_line_bot, 0x23B, 0x5E - alpha_val, 0x81, 0, 0, 0, z_fg);
         EgCore_FlushGifPacket(0x1C);
 
-        func_001020E0(0x47, 1, 0, 0, 0, 1, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 0, 0, 0, 1, 0, 1, 3);
         EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
@@ -327,7 +327,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             map_draw_y = 0x4C;
         }
 
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcore_hud_gif_tex0,
             &g_egcore_w8_hud_boxes[12],
             0x200,
@@ -337,19 +337,19 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             z_fg);
         EgCore_FlushGifPacket(0x1C);
 
-        func_001020E0(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
         EgBoot_SetGsAlpha(0x42, 1, 2, 2, 0, 0x40);
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
         EgCore_EmitDmaAaLine(0x43, (s32)g_egcore_hud_overlay.pos_y + ((s32)g_egcore_hud_overlay.alpha - 1), 0x83, 0x0E, 0x40, 0, z_fg);
         EgCore_FlushGifPacket(0x14);
         EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
-        func_001020E0(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
 
         phase = g_egequip_default_state_id % 0x2CU;
         pulse_val = (s32)(sinf((f32)phase / 7.0f) * 60.0f) + 0x40;
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcore_w8_tex0_28a8,
             &g_egcore_w8_hud_boxes[2],
             0x1FA,
@@ -357,7 +357,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             0x80,
             0x80,
             z_hi);
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcore_w8_tex0_28b0,
             &g_egcore_w8_hud_boxes[4],
             0x22D,
@@ -398,7 +398,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
                 s32 dy = radar_dot_y - 0x4C;
                 if ((dx * dx + dy * dy) < 0x900) {
                     s32 dot_color = (pulse_val << 17) | (pulse_val << 7) | (pulse_val >> 1);
-                    func_0011B030(
+                    EgCore_EmitDmaTexSprite(
                         &g_egcore_w8_tex0_28b0,
                         &g_egcore_w8_hud_boxes[4],
                         radar_dot_x,
@@ -410,7 +410,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             }
 
             alpha_val = (s32)g_egcore_hud_overlay.alpha;
-            func_0011BBD8(
+            EgCore_EmitDmaShadedTriangle(
                 tri_x0,
                 tri_y0 - alpha_val,
                 tri_x1,
@@ -424,7 +424,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
                 z_line);
         }
     } else {
-        func_001020E0(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
         EgBoot_SetGsAlpha(0x42, 1, 2, 2, 0, 0x40);
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
         EgCore_EmitDmaAaLine(0x43, (s32)g_egcore_hud_overlay.pos_y + ((s32)g_egcore_hud_overlay.alpha - 1), 0x83, 0x0E, 0x40, 0, z_fg);
@@ -432,17 +432,17 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
         if (mode != 0 && g_egcore_hud_overlay.pos_x == 0xF4) {
-            func_001020E0(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
+            EgBoot_SetGsTest(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
             g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
             EgCore_EmitDmaAaLine(0x1E0, 0x160, 0x90, 0x18, 0x40, (s32)g_egcore_hud_overlay.window_tint_word, 2);
             EgCore_FlushGifPacket(0x14);
         }
 
-        func_001020E0(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
         g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     }
 
-    func_0011B030(
+    EgCore_EmitDmaTexSprite(
         &g_egcore_w8_tex0_28b8,
         &g_egcore_w8_hud_boxes[5],
         0x44,
@@ -452,7 +452,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         z_fg);
 
     g_egcore_w8_hud_boxes[6].w = (s16)(s32)g_egcore_hud_overlay.pulse_value;
-    func_0011B030(
+    EgCore_EmitDmaTexSprite(
         &g_egcore_w8_tex0_28b8,
         &g_egcore_w8_hud_boxes[6],
         0x48,
@@ -462,7 +462,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         z_fg);
 
     if (((s32)g_egcore_party_status.cur_hp * 6) / 125 < (s32)g_egcore_overlay_timer) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcore_w8_tex0_28b8,
             &g_egcore_w8_hud_boxes[7],
             (s32)g_egcore_hud_overlay.pulse_value + 0x48,
@@ -485,7 +485,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             g_egcore_w8_hp_ghost_val = (s16)disp_hp;
         }
 
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcore_w8_tex0_28b8,
             &g_egcore_w8_hud_boxes[19],
             0x44,
@@ -500,7 +500,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             ghost_w = 0;
         }
         g_egcore_w8_hud_boxes[20].w = (s16)ghost_w;
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egcore_w8_tex0_28b8,
             &g_egcore_w8_hud_boxes[20],
             0x48,
@@ -510,7 +510,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             0x00800000);
 
         if (((s32)g_egcore_party_status.cur_hp * 6) / 125 < (s32)g_egcore_overlay_timer) {
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egcore_w8_tex0_28b8,
                 &g_egcore_w8_hud_boxes[21],
                 (s32)g_egcore_w8_hud_boxes[20].w + 0x48,
@@ -525,8 +525,8 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         s32 y_off = 0x4A;
         for (idx = 4; idx >= 0; idx--) {
             u32 side = g_egcore_party_status.active_side & 1U;
-            s32 val = func_0014E490(idx, 0, 0);
-            s32 flag_val = func_0014EEE8(idx, (s32)g_egcore_party_status.bank_slots[side][idx], 2);
+            s32 val = EgScript_UpdateEquipDurability(idx, 0, 0);
+            s32 flag_val = EgScript_GetOrSetSlotBrokenFlag(idx, (s32)g_egcore_party_status.bank_slots[side][idx], 2);
             s16 bar_w = (s16)((val * 0x4A) / 1000);
 
             slot_values[idx] = val;
@@ -535,7 +535,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             g_egcore_w8_hud_boxes[8].w = bar_w;
 
             if (val >= 0x0E) {
-                func_0011B030(
+                EgCore_EmitDmaTexSprite(
                     &g_egcore_w8_tex0_28b8,
                     &g_egcore_w8_hud_boxes[8],
                     0x211,
@@ -550,7 +550,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
                 g_egcore_w8_hud_boxes[23].w = delta_w;
 
                 if (delta_w > 0) {
-                    func_0011B030(
+                    EgCore_EmitDmaTexSprite(
                         &g_egcore_w8_tex0_28b8,
                         &g_egcore_w8_hud_boxes[23],
                         (s32)g_egcore_w8_hud_boxes[8].w - ((s32)delta_w - 0x211),
@@ -562,7 +562,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
                 }
                 if (g_egcore_w8_hud_boxes[23].w < 0) {
                     g_egcore_w8_hud_boxes[23].w = (s16)(-g_egcore_w8_hud_boxes[23].w);
-                    func_0011B030(
+                    EgCore_EmitDmaTexSprite(
                         &g_egcore_w8_tex0_28b8,
                         &g_egcore_w8_hud_boxes[23],
                         (s32)g_egcore_w8_hud_boxes[8].w + 0x211,
@@ -575,7 +575,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
             }
 
             if (val > 0 || flag_val != 0 || slot_dirty[idx] != 0) {
-                func_0011B030(
+                EgCore_EmitDmaTexSprite(
                     &g_egcore_w8_tex0_28a0,
                     &g_egcore_w8_hud_boxes[1],
                     0x20A,
@@ -589,7 +589,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         }
     }
 
-    func_0011B030(
+    EgCore_EmitDmaTexSprite(
         &g_egcore_w8_tex0_28a0,
         &g_egcore_w8_hud_boxes[0],
         0x1E,
@@ -599,17 +599,17 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         z_fg);
 
     if (mode != 0 && g_egcore_hud_overlay.pos_x == 0xF4) {
-        func_0011B030(&g_egcore_w8_tex0_28a0, &g_egcore_w8_hud_boxes[10], 0x1DE, 0x15A, 0x80, 0x80, 2);
-        func_0011B030(&g_egcore_w8_tex0_28a0, &g_egcore_w8_hud_boxes[11], 0x1DE, 0x16C, 0x80, 0x80, 2);
+        EgCore_EmitDmaTexSprite(&g_egcore_w8_tex0_28a0, &g_egcore_w8_hud_boxes[10], 0x1DE, 0x15A, 0x80, 0x80, 2);
+        EgCore_EmitDmaTexSprite(&g_egcore_w8_tex0_28a0, &g_egcore_w8_hud_boxes[11], 0x1DE, 0x16C, 0x80, 0x80, 2);
     }
 
     EgCore_FlushGifPacket(0x1C);
 
-    func_001020E0(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
     g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
 
-    func_0011B030(
+    EgCore_EmitDmaTexSprite(
         &g_egcore_w8_tex0_28b0,
         &g_egcore_w8_hud_boxes[3],
         0x19,
@@ -622,7 +622,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         u32 side = g_egcore_party_status.active_side & 1U;
         if (g_egcore_hud_overlay.slot_ids[side] != 0xFFU &&
             (g_egcore_hud_overlay.secondary_timer & 0x10U) == 0U) {
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egcore_w8_tex0_28b0,
                 &g_egcore_w8_hud_boxes[11],
                 0x1A,
@@ -636,19 +636,19 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
     if (mode == 0) {
         u32 side = g_egcore_party_status.active_side & 1U;
         if (g_egcore_party_status.status_a[side] != 0U) {
-            func_0011B030(&g_egcore_w8_tex0_28d8, &g_egcore_w8_hud_boxes[24], 0xA6, (s32)g_egcore_hud_overlay.alpha + 0x1A4, 0x7F, 0x00A546B9, 0x00800000);
+            EgCore_EmitDmaTexSprite(&g_egcore_w8_tex0_28d8, &g_egcore_w8_hud_boxes[24], 0xA6, (s32)g_egcore_hud_overlay.alpha + 0x1A4, 0x7F, 0x00A546B9, 0x00800000);
         }
         side = g_egcore_party_status.active_side & 1U;
         if (g_egcore_party_status.status_b[side] != 0U) {
-            func_0011B030(&g_egcore_w8_tex0_28d8, &g_egcore_w8_hud_boxes[25], 0xB7, (s32)g_egcore_hud_overlay.alpha + 0x1A4, 0x7F, 0x005ADC00, 0x00800000);
+            EgCore_EmitDmaTexSprite(&g_egcore_w8_tex0_28d8, &g_egcore_w8_hud_boxes[25], 0xB7, (s32)g_egcore_hud_overlay.alpha + 0x1A4, 0x7F, 0x005ADC00, 0x00800000);
         }
         side = g_egcore_party_status.active_side & 1U;
         if (g_egcore_party_status.status_c[side] != 0U) {
-            func_0011B030(&g_egcore_w8_tex0_28d8, &g_egcore_w8_hud_boxes[26], 0xC8, (s32)g_egcore_hud_overlay.alpha + 0x1A5, 0x7F, 0x00E6C800, 0x00800000);
+            EgCore_EmitDmaTexSprite(&g_egcore_w8_tex0_28d8, &g_egcore_w8_hud_boxes[26], 0xC8, (s32)g_egcore_hud_overlay.alpha + 0x1A5, 0x7F, 0x00E6C800, 0x00800000);
         }
         side = g_egcore_party_status.active_side & 1U;
         if (g_egcore_party_status.status_d[side] != 0U) {
-            func_0011B030(&g_egcore_w8_tex0_28d8, &g_egcore_w8_hud_boxes[27], 0xD9, (s32)g_egcore_hud_overlay.alpha + 0x1A4, 0x7F, 0x00DC3232, 0x00800000);
+            EgCore_EmitDmaTexSprite(&g_egcore_w8_tex0_28d8, &g_egcore_w8_hud_boxes[27], 0xD9, (s32)g_egcore_hud_overlay.alpha + 0x1A4, 0x7F, 0x00DC3232, 0x00800000);
         }
     }
 
@@ -723,7 +723,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         u32 side = g_egcore_party_status.active_side & 1U;
         if (g_egcore_hud_overlay.slot_ids[side] != 0xFFU &&
             (g_egcore_hud_overlay.secondary_timer & 0x10U) == 0U) {
-            s32 val = func_0014E1E0((s32)g_egcore_hud_overlay.slot_ids[side] * 10 + (s32)side + 0x1F40, 0, 2);
+            s32 val = EgAi_UpdateSlotEntryCount((s32)g_egcore_hud_overlay.slot_ids[side] * 10 + (s32)side + 0x1F40, 0, 2);
             EgCore_DrawDigitString(val, 0, 6, (s32)g_egcore_hud_overlay.pos_y + (s32)g_egcore_hud_overlay.alpha + 0x12, 0x7F, z_hi);
         }
     }
@@ -761,7 +761,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         } else if (clamped_hp * 5 < (s32)g_egcore_party_status.cur_hp &&
                    clamped_hp != 0 &&
                    (g_egequip_default_state_id % 0x78U) == 0U) {
-            (void)func_001A8470(g_egfield_spawn_pos, g_egfield_warp_sound_handle, 0x12, -1, 0, 0x3F, -1, -1, 0);
+            (void)EgWorld_PlaySoundEffectAtTarget(g_egfield_spawn_pos, g_egfield_warp_sound_handle, 0x12, -1, 0, 0x3F, -1, -1, 0);
         }
     }
 
@@ -790,17 +790,17 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
         if (item_slot != 0x63U) {
             u8 cat = g_egcore_hud_overlay.selected_categories[side];
             item_name_buf[0] = g_egcore_w8_hud_item_prefix_char;
-            if (func_0014EEE8((s32)cat, (s32)g_egcore_party_status.bank_slots[side][cat], 2) != 0) {
+            if (EgScript_GetOrSetSlotBrokenFlag((s32)cat, (s32)g_egcore_party_status.bank_slots[side][cat], 2) != 0) {
                 eg_strcat_u8(item_name_buf, g_egcore_w8_hud_item_prefix_str);
             }
             side = g_egcore_party_status.active_side & 1U;
             item_slot = g_egcore_party_status.bank_slots[side][7];
             eg_strcat_u8(item_name_buf, g_egscript_inventory_blocks[((u32)item_slot + 0x2BCU) * 2U + side]->name);
-            func_0011C738(item_name_buf, 0x1DE, 0x163, 0x7F, 2, 0x40, 0);
+            EgCore_DrawFormattedText(item_name_buf, 0x1DE, 0x163, 0x7F, 2, 0x40, 0);
         }
     }
 
-    func_00118CD0(mode);
+    EgCore_DrawAttachmentOverlays(mode);
 }
 
 void EgCore_TriggerEntityAttachment(EgCoreEntityBody *entity, s32 kind) {

@@ -35,7 +35,7 @@ static s32 eg_equip_w13_try_select_counter(const EgEquipW13Actor *actor, EgEquip
         return 1;
     }
 
-    yaw_diff = func_001B03C0(action->target_geom_0c.yaw_08, actor->angle);
+    yaw_diff = EgUtil_AngleAbsDiff(action->target_geom_0c.yaw_08, actor->angle);
     if (g_egfield_player_status.mode_40 == 0xAU) {
         u32 active_char = g_egcore_party_status.parity & 1U;
         u8 slot_id = g_egcore_party_status.slot_83[active_char][0];
@@ -108,7 +108,7 @@ static s32 eg_equip_w13_run_idle_decision(EgEquipW13Actor *actor, EgEquipW13Acti
     while (action->mode_08 == 0xFEU) {
         if (action->timer_6a == 0U) {
             if (action->target_geom_0c.dist_xz_0c < action->windows_80[1].min_time) {
-                f32 angle_diff = func_001B03C0(action->target_geom_0c.yaw_08, g_egfield_spawn_pos.angle);
+                f32 angle_diff = EgUtil_AngleAbsDiff(action->target_geom_0c.yaw_08, g_egfield_spawn_pos.angle);
 
                 if (angle_diff < g_egequip_w13_front_angle_a) {
                     const EgEquipW13DescAction *entry = eg_equip_w13_desc_action(
@@ -126,7 +126,7 @@ static s32 eg_equip_w13_run_idle_decision(EgEquipW13Actor *actor, EgEquipW13Acti
 
             if (action->timer_6a == 0U &&
                 action->target_geom_0c.dist_xz_0c < action->windows_80[0].min_time) {
-                f32 angle_diff = func_001B03C0(action->target_geom_0c.yaw_08, g_egfield_spawn_pos.angle);
+                f32 angle_diff = EgUtil_AngleAbsDiff(action->target_geom_0c.yaw_08, g_egfield_spawn_pos.angle);
 
                 if (angle_diff < g_egequip_w13_front_angle_b) {
                     const EgEquipW13DescAction *entry = eg_equip_w13_desc_action(
@@ -175,7 +175,7 @@ static s32 eg_equip_w13_should_release_actor(const EgEquipW13Actor *actor, const
         action->mode_08 != 0U &&
         action->mode_08 != 0xDU &&
         g_egequip_w13_cull_dist_limit < action->target_geom_0c.dist_xz_0c) {
-        f32 angle_diff = func_001B03C0(g_egfield_env_matrices.cam_rot.y, action->target_geom_0c.yaw_08);
+        f32 angle_diff = EgUtil_AngleAbsDiff(g_egfield_env_matrices.cam_rot.y, action->target_geom_0c.yaw_08);
 
         if (angle_diff < g_egequip_w13_cull_angle_limit) {
             return 1;
@@ -248,7 +248,7 @@ s32 EgEquip_StepActionPatternC(EgEquipW13Actor *actor, EgEquipW13ActionState *ac
         }
 
         if (action->mode_08 != 0U) {
-            if (func_0013B480(actor, action, actor->slot_link->descriptor->aggro_flag_108) != 0) {
+            if (EgEquip_ProcessActorDamageReaction(actor, action, actor->slot_link->descriptor->aggro_flag_108) != 0) {
                 action->sub_flag_66 = 1U;
             } else {
                 u8 cur_mode = action->mode_08;
@@ -387,5 +387,5 @@ void EgEquip_UpdateAllActors(void) {
         }
     }
 
-    func_001A7800();
+    EgWorld_ClearEquipAlertCount();
 }

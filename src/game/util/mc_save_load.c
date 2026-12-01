@@ -170,7 +170,7 @@ s32 EgUtil_McSaveStep(void) {
         return 0;
 
     case 1:
-        ret = func_001B8FC0(
+        ret = EgUtil_McProbeInfoStep(
             port,
             slot,
             &g_egutil_card_state.card_type[port][slot],
@@ -416,7 +416,7 @@ s32 EgUtil_McSaveStep(void) {
 }
 
 static s32 egutil_w8_mc_load_probe_card(s32 port, s32 slot) {
-    s32 res = func_001B8FC0(
+    s32 res = EgUtil_McProbeInfoStep(
         port,
         slot,
         &g_egutil_card_state.card_type[port][slot],
@@ -851,7 +851,7 @@ s32 EgUtil_McWriteStep(void) {
         return 0;
 
     case 1:
-        ret = func_001B8FC0(
+        ret = EgUtil_McProbeInfoStep(
             port,
             slot,
             &g_egutil_card_state.card_type[port][slot],
@@ -1130,7 +1130,7 @@ s32 EgUtil_McCopyFileStep(void) {
         return 0;
 
     case 1:
-        ret = func_001B8FC0(
+        ret = EgUtil_McProbeInfoStep(
             port,
             slot,
             &g_egutil_card_state.card_type[port][slot],
@@ -1450,7 +1450,7 @@ static void egutil_w8_pad_read_and_update(EgUtilW8PadSlot *pad_slot, s32 port, s
     }
 
     prev_held = pad_slot->held_mask;
-    read_ret = func_001B49A8(pad_slot, port, slot);
+    read_ret = EgUtil_ReadPadSlot(pad_slot, port, slot);
     if (read_ret == 0) {
         return;
     }

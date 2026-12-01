@@ -203,8 +203,8 @@ extern s32 sceSifAllocIopHeap(u32 size);
 extern s32 sceSifFreeIopHeap(u32 addr);
 extern s32 SCE__sceSifLoadIopHeap(const char *path, u32 iop_addr);
 
-extern s32 func_001B37B0(const EgUtilW12MovieRingState *ring_state);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
+extern s32 MovieOut_IsEmpty(const EgUtilW12MovieRingState *ring_state);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
 
 static inline EgUtilW12MovieRingFrame *egutil_w12_ring_frame_at(u32 dma_base, s32 index) {
     u32 addr = dma_base + ((u32)index * EGUTIL_W12_MOVIE_RING_DMA_STRIDE);

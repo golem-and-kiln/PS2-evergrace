@@ -141,7 +141,7 @@ extern void sceVu0RotMatrixY(EgBootW15Mat44 *dst, const EgBootW15Mat44 *src, f32
 extern void sceVu0RotMatrixZ(EgBootW15Mat44 *dst, const EgBootW15Mat44 *src, f32 angle);
 extern void EgBoot_UpdateNodeSkeleton(EgBootW15SceneNode *node);
 extern void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc);
-extern EgBootW15Qword *func_0010E820(
+extern EgBootW15Qword *EgBoot_SubdivideTexturedTri(
     EgBootW15Qword *pkt_end,
     const EgBootW15Vec4 *obj_v0,
     const EgBootW15Vec4 *obj_v1,
@@ -167,10 +167,6 @@ static inline s32 egboot_w15_has_subdiv_space(u32 buf_idx, const EgBootW15Qword 
     uintptr_t end_addr = (uintptr_t)g_egboot_w15_gif_buffer_ends[buf_idx];
     uintptr_t need_addr = (uintptr_t)(pkt_end + EGBOOT_W15_SUBDIV_RESERVE_QWC);
     return (end_addr >= need_addr) ? 1 : 0;
-}
-
-static inline u32 egboot_w15_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
 }
 
 static inline u32 egboot_w15_qwc_diff(const EgBootW15Qword *end_ptr, const EgBootW15Qword *base_ptr) {

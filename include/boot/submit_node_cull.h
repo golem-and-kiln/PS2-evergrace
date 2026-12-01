@@ -181,8 +181,13 @@ typedef struct EgBootLoadMenuState {
 } EgBootLoadMenuState;
 
 typedef struct EgBootMenuGraphics {
-    u8 pad_00[16];
-    u8 active_10;
+    s32 status;
+    u32 pad_04[3];
+    union {
+        u8 active;
+        u8 active_10;
+    };
+    u8 pad_11[3];
 } EgBootMenuGraphics;
 
 typedef struct EgBootMenuSpriteDim {
@@ -190,10 +195,10 @@ typedef struct EgBootMenuSpriteDim {
     s32 height_04;
 } EgBootMenuSpriteDim;
 
-extern const EgBootW5Matrix4x4 g_egboot_unit_matrix;
-extern EgBootW5Matrix4x4 g_egboot_view_screen_mat_b;
-extern EgBootW5Matrix4x4 g_egboot_view_screen_mat_a;
-extern f32 g_egboot_screen_z;
+extern const EgBootW5Matrix4x4 g_egfield_identity_matrix;
+extern EgBootW5Matrix4x4 g_egfield_proj_basis_b;
+extern EgBootW5Matrix4x4 g_egfield_proj_basis_a;
+extern f32 g_eganim_shared_scalar;
 extern f32 g_egboot_aspect_y_a;
 extern f32 g_egboot_zmax_a;
 extern f32 g_egboot_zmax_b;
@@ -203,10 +208,10 @@ extern f32 g_egboot_zmax_d;
 extern f32 g_egboot_screen_offset_x;
 extern f32 g_egboot_screen_offset_y;
 
-extern EgBootCameraControl g_egboot_camera_control;
+extern EgBootCameraControl g_egfield_env_matrices;
 extern f32 g_egboot_billboard_yaw_offset;
 extern f32 g_egboot_cull_draw_distance;
-extern s32 g_egboot_world_clip_flag;
+extern s32 g_egcore_overlay_locked;
 
 extern f32 g_egboot_cull_pitch_limit_220;
 extern f32 g_egboot_cull_fov_base_220;
@@ -223,15 +228,15 @@ extern f32 g_egboot_cull_fov_base_250;
 extern f32 g_egboot_cull_back_offset_250;
 extern f32 g_egboot_ot_depth_scale_250;
 
-extern EgBootRenderEntity220 g_egboot_render_nodes_220[EGBOOT_ENTITY_COUNT_220];
-extern EgBootRenderEntityCommon g_egboot_render_nodes_1b0[EGBOOT_ENTITY_COUNT_1B0];
-extern EgBootRenderEntity250 g_egboot_render_nodes_250[EGBOOT_ENTITY_COUNT_250];
-extern void *g_egboot_ot_table_a[EGBOOT_OT_MAX_BUCKET];
-extern void *g_egboot_ot_table_b[EGBOOT_OT_MAX_BUCKET];
+extern EgBootRenderEntity220 g_egboot_static_nodes_220[EGBOOT_ENTITY_COUNT_220];
+extern EgBootRenderEntityCommon g_egboot_static_nodes_1b0[EGBOOT_ENTITY_COUNT_1B0];
+extern EgBootRenderEntity250 g_egrender_effect_slots[EGBOOT_ENTITY_COUNT_250];
+extern void *g_egboot_slot_id_table_a[EGBOOT_OT_MAX_BUCKET];
+extern void *g_egboot_slot_id_table_b[EGBOOT_OT_MAX_BUCKET];
 
-extern s32 g_egboot_frame_counter;
-extern s32 g_egboot_render_active;
-extern EgBootUiOverlayState g_egboot_ui_overlay;
+extern s32 g_egequip_default_state_id;
+extern s32 g_egrender_active_command_id;
+extern EgBootUiOverlayState g_eganim_stream_monitor;
 extern const char g_egboot_load_exit_prompt[];
 extern const char g_egboot_diag_fmt_0[];
 extern const char g_egboot_diag_fmt_1[];
@@ -239,16 +244,16 @@ extern const char g_egboot_diag_fmt_2[];
 extern const char g_egboot_diag_fmt_3[];
 extern const char g_egboot_diag_fmt_4[];
 extern s32 g_egboot_boot_status_arg;
-extern EgBootLoadMenuState g_egboot_menu_state;
-extern u8 g_egboot_menu_subflag;
+extern EgBootLoadMenuState g_egcombat_submenu;
+extern u8 g_eganim_subsys_request;
 extern void *g_egboot_tex_data_ptr;
-extern s32 g_egboot_menu_palette_table[];
-extern s32 g_egboot_menu_palette_idx;
-extern s32 g_egboot_menu_palette_slot;
-extern EgBootMenuSpriteDim g_egboot_menu_sprite_dim;
-extern EgBootMenuGraphics g_egboot_menu_graphics;
-extern u32 g_egboot_menu_result_bits;
-extern s32 g_egboot_load_confirm_flag;
+extern s32 g_egcore_gif_buffers[];
+extern u32 g_egcore_gif_buffer_index;
+extern s32 g_egcore_gif_cursor;
+extern EgBootMenuSpriteDim g_egcore_hud_overlay;
+extern EgBootMenuGraphics g_egscript_overlay_config;
+extern u32 g_egcore_party_status;
+extern s32 g_eganim_scene_slot;
 
 extern void sceVu0RotMatrixX(EgBootW5Matrix4x4 *dst, const EgBootW5Matrix4x4 *src, f32 angle);
 extern void sceVu0RotMatrixY(EgBootW5Matrix4x4 *dst, const EgBootW5Matrix4x4 *src, f32 angle);
@@ -266,34 +271,34 @@ extern void EgBoot_UpdateNodeTransformFlip(EgBootRenderEntityCommon *node);
 extern void EgBoot_UpdateNodeTransformModeB(EgBootRenderEntityCommon *node);
 extern void EgBoot_UpdateNodeTransformYawOffset(EgBootRenderEntityCommon *node);
 
-extern f32 func_001B02F8(f32 angle);
-extern void func_001015A0(s32 param_a, s32 param_b, s32 param_c);
-extern void func_001019D0(s32 slot, s32 status_arg, s32 pad_state);
-extern s32 func_00102E88(void *src, s32 tbp, s32 tbw, s32 pos_x, s32 width, s32 psm, s32 pos_y);
-extern void func_00103368(s32 param_a, s32 param_b, s32 param_c);
-extern void func_00108D08(void);
-extern void func_0010BC38(void);
-extern void func_0010EF58(void);
-extern void func_00115650(EgBootRenderEntityCommon *node, void *user_data);
-extern void func_0011A9C0(s32 pos_x, s32 pos_y, s32 width, s32 height, s32 stride, s32 tex_h, s32 mode);
-extern void func_0011BDE8(s32 param_a);
-extern s32 func_00122BF0(const void *cull_box);
-extern s32 func_0014F338(s32 slot);
-extern s32 func_0014F438(void);
-extern void func_00161808(EgBootLoadMenuState *menu_state);
-extern void func_0018E060(void);
-extern void func_00191C28(void);
-extern void func_00191CF0(s32 mode);
-extern void func_00191D10(const char *msg, s32 param_b, s32 param_c, s32 param_d, s32 param_e);
-extern void func_00191FA8(void);
-extern void func_00191FB0(void);
-extern void func_00193B48(void);
-extern void func_001A7808(void);
-extern void func_001A8B08(void);
-extern void func_001A9D40(void);
-extern s32 func_001AF270(s32 mask, s32 *out_pad, s32 count);
-extern void func_001B06B8(s32 slot, s32 buf_addr, s32 size, s32 stride);
-extern void func_001B0790(s32 slot);
+extern f32 EgUtil_WrapAngle(f32 angle);
+extern void EgBoot_FlushRenderPasses(s32 param_a, s32 param_b, s32 param_c);
+extern void EgBoot_DrawFullscreenTextureQuad(s32 slot, s32 status_arg, s32 pad_state);
+extern void EgBoot_UploadGsTexture(void *src, s32 tbp, s32 dsax, s32 dsay, s32 width, s32 height, s32 psm);
+extern void EgBoot_DrawCenterFadeOverlay(s32 param_a, s32 param_b, s32 param_c);
+extern void EgBoot_LightClampVerts(void);
+extern void EgBoot_SubmitMeshGifTextured(void);
+extern void EgBoot_TransformProjectClipVerts(void);
+extern void EgCore_CollectTaskSlotContacts(EgBootRenderEntityCommon *node, void *user_data);
+extern void EgCore_EmitDmaAaLine(s32 pos_x, s32 pos_y, s32 width, s32 height, s32 stride, s32 tex_h, s32 mode);
+extern void EgCore_FlushGifPacket(s32 param_a);
+extern s32 EgField_IsCullBoxVisible(const void *cull_box);
+extern s32 EgScript_CalcSlotGroupCompletionPercent(s32 slot);
+extern s32 EgScript_CalcFlagCompletionPercent(void);
+extern void EgCombat_UpdateLoadMenuOverlay(EgBootLoadMenuState *menu_state);
+extern void EgRender_ResetCommandSlots(void);
+extern void EgAnim_InitDefaultStreamLayout(void);
+extern void EgAnim_SetFrameLimit(s32 mode);
+extern void EgAnim_InitStreamDialogBox(const char *msg, s32 param_b, s32 param_c, s32 param_d, s32 param_e);
+extern void EgAnim_StepStreamMonitor(void);
+extern void EgAnim_RenderStreamOverlay(void);
+extern void EgAnim_ResetDrawQueueCount(void);
+extern void EgWorld_UpdateSoundChannels(void);
+extern void EgWorld_FlushFadeOutChannels(void);
+extern void EgWorld_PollPadInputsAndSyncSlots(void);
+extern s32 Math_StepTowardS32(s32 mask, s32 *out_pad, s32 count);
+extern void EgUtil_StartCdRead(s32 slot, s32 buf_addr, s32 size, s32 stride);
+extern void EgUtil_PollCdStream(s32 slot);
 
 void EgBoot_UpdateViewScreenMatrices(s32 use_shake_offset);
 s32 EgBoot_RunLoadOrExitMenu(void);

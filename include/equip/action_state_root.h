@@ -108,11 +108,11 @@ typedef struct EgEquipRosterState {
     EgEquipRosterMember members[2];
 } EgEquipRosterState;
 
-extern EgEquipProgressState g_egequip_progress_state;
+extern EgEquipProgressState g_egfield_player_status;
 extern u8 g_egequip_crest_spawn_flag;
 extern EgEquipWorkBuffer *g_egequip_work_buffer_ptrs[];
-extern EgEquipPoolActor g_egequip_pool_actors[];
-extern EgEquipRosterState g_egequip_roster_state;
+extern EgEquipPoolActor g_egboot_static_nodes_220[];
+extern EgEquipRosterState g_egcore_party_status;
 extern f32 g_egequip_detect_scale;
 extern f32 g_egequip_turn_thresh_pos;
 extern f32 g_egequip_turn_thresh_neg;
@@ -122,14 +122,14 @@ extern s32 g_egequip_init_flag;
 extern void *g_egequip_reward_table;
 extern EgEquipWorkBuffer g_egequip_work_buffers[];
 
-s32 func_00151FD8(void *reward_table, u8 reward_index);
-void func_00152018(void *reward_table, u8 reward_index, s32 flag);
-void func_0018C798(s32 crest_kind, EgEquipWave3Actor *actor_a, EgEquipWave3Actor *actor_b, u32 *spawn_anchor);
-void func_0014D6A8(EgEquipWave3Actor *actor, s16 item_id);
-s32 func_0011FF40(EgEquipWave3Actor *actor, s32 mode);
-s32 func_0013C6F0(EgEquipWave3Actor *actor, EgEquipWave3ActionState *action, f32 detect_range);
+s32 FlagTable_GetBit(void *reward_table, u8 reward_index);
+void FlagTable_SetBit(void *reward_table, u8 reward_index, s32 flag);
+void EgRender_SpawnEffectSlot(s32 crest_kind, EgEquipWave3Actor *actor_a, EgEquipWave3Actor *actor_b, u32 *spawn_anchor);
+void EgAi_TrySpawnChestOrDrop(EgEquipWave3Actor *actor, s16 item_id);
+s32 EgField_CancelActiveEntityAction(EgEquipWave3Actor *actor, s32 mode);
+s32 EgEquip_TryFinishEntityAction(EgEquipWave3Actor *actor, EgEquipWave3ActionState *action, f32 detect_range);
 
-s32 EgEquip_ApplyActionRootMotionAndAdvance(EgEquipActor *actor, EgEquipWave3ActionState *action, s32 play_anim);
+s32 EgEquip_ApplyActionRootMotionAndAdvance(void *actor_ptr, void *action_ptr, s32 play_anim);
 s32 EgEquip_IsPlayerInCylinderRange(const EgEquipWave3Actor *actor);
 void EgEquip_UpdateSpawnMaterializeEffect(EgEquipWave3Actor *actor, EgEquipWave3ActionState *action);
 void EgEquip_ResetActorPools(void);

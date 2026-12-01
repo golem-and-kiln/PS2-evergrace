@@ -2,7 +2,7 @@
 #include "core/target_region_entity.h"
 
 void EgCore_ClearRenderTargetRegion(u32 frame_addr) {
-    u32 *packet_base = g_egcore_gif_ring_buffers[g_egcore_gif_ring_index];
+    u32 *packet_base = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     EgCoreClearTargetPacket *packet = (EgCoreClearTargetPacket *)packet_base;
 
     packet->setup_tag[0] = 6U;
@@ -61,8 +61,8 @@ void EgCore_ClearRenderTargetRegion(u32 frame_addr) {
     packet->reset_scissor_val = 0x00FE000100FE0001ULL;
     packet->reset_scissor_reg = 0x40ULL;
 
-    EgCore_SubmitGifDmaSized(packet_base, (s32)(sizeof(*packet) >> 4));
-    g_egcore_gif_ring_index = (g_egcore_gif_ring_index == 0) ? 1 : 0;
+    EgCore_SendGifPacketWords(packet_base, (s32)(sizeof(*packet) >> 4));
+    g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0U) ? 1U : 0U;
 }
 
 void EgCore_BuildEntityTransformMatrix(
@@ -77,7 +77,7 @@ void EgCore_BuildEntityTransformMatrix(
     EgCoreVec4f mul_mat[4];
     s32 i;
 
-    sceVu0RotMatrixX(rot_mat, g_egcore_unit_rot_matrix, g_egcore_tilt_angle_x);
+    sceVu0RotMatrixX(rot_mat, g_egfield_identity_matrix, g_egcore_tilt_angle_x);
 
     scale_vec.x = scale;
     scale_vec.y = scale;
@@ -128,23 +128,23 @@ void EgCore_UpdateCompassStripQuads(void) {
     s32 y_cursor;
     s32 i;
 
-    EgCore_SetGsTestMode(0x47, 1, 7, 0, 0, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 7, 0, 0, 0, 0, 1, 3);
 
-    sin_yaw = sinf(g_egcore_hud_proj_block.yaw_angle);
+    sin_yaw = sinf(g_egboot_camera_view.yaw_angle);
     world_vec.x = sin_yaw * g_egcore_compass_orbit_radius;
-    world_vec.y = (g_egcore_compass_height_scale * 1000.0f) - g_egcore_hud_proj_block.height_offset;
-    cos_yaw = CRT__cosf(g_egcore_hud_proj_block.yaw_angle);
+    world_vec.y = (g_egcore_compass_height_scale * 1000.0f) - g_egboot_camera_view.height_offset;
+    cos_yaw = CRT__cosf(g_egboot_camera_view.yaw_angle);
     world_vec.z = cos_yaw * g_egcore_compass_orbit_radius;
     world_vec.w = 1.0f;
 
-    proj_y = g_egcore_hud_proj_block.rows[0].y * world_vec.x
-           + g_egcore_hud_proj_block.rows[1].y * world_vec.y
-           + g_egcore_hud_proj_block.rows[2].y * world_vec.z
-           + g_egcore_hud_proj_block.rows[3].y * world_vec.w;
-    proj_w = g_egcore_hud_proj_block.rows[0].w * world_vec.x
-           + g_egcore_hud_proj_block.rows[1].w * world_vec.y
-           + g_egcore_hud_proj_block.rows[2].w * world_vec.z
-           + g_egcore_hud_proj_block.rows[3].w * world_vec.w;
+    proj_y = g_egboot_camera_view.rows[0].y * world_vec.x
+           + g_egboot_camera_view.rows[1].y * world_vec.y
+           + g_egboot_camera_view.rows[2].y * world_vec.z
+           + g_egboot_camera_view.rows[3].y * world_vec.w;
+    proj_w = g_egboot_camera_view.rows[0].w * world_vec.x
+           + g_egboot_camera_view.rows[1].w * world_vec.y
+           + g_egboot_camera_view.rows[2].w * world_vec.z
+           + g_egboot_camera_view.rows[3].w * world_vec.w;
     inv_w = 1.0f / proj_w;
     screen_y = (s32)((proj_y * inv_w) * 16.0f);
 
@@ -186,5 +186,5 @@ void EgCore_UpdateCompassStripQuads(void) {
         y_cursor += 0x400;
     }
 
-    EgCore_SubmitQuadStripBatch(g_egcore_hud_strip_quads, g_egcore_hud_strip_queue, 1, 0);
+    EgCore_StartHudStripGifDma(g_egcore_hud_strip_quads, g_egfield_render_settings, 1, 0);
 }

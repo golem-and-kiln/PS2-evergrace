@@ -238,7 +238,7 @@ extern EgUtilW9FontContext g_egutil_font_ctx;
 extern EgUtilW9FontDmaBuffer g_egutil_w9_font_dma_buf;
 extern const u8 g_egutil_w9_dma_add_inactive_msg[];
 
-extern s32 func_001B8FC0(s32 port, s32 slot, s32 *card_type, s32 *card_free, s32 *card_format, s32 step);
+extern s32 EgUtil_McProbeInfoStep(s32 port, s32 slot, s32 *card_type, s32 *card_free, s32 *card_format, s32 step);
 extern s32 MemCard_MapSyncStatus(s32 status_code);
 extern void MemCard_SetErrorState(s32 status_code);
 extern s32 SCE__sceMcOpen(s32 port, s32 slot, const char *name, s32 mode);
@@ -256,30 +256,26 @@ extern s32 EgUtil_StartSifTransfer(u32 iop_dst, u32 ee_src, u32 transfer_size);
 extern s32 EgUtil_StepIopTransfer(void);
 extern s32 EgUtil_FreeSoundSlot(u32 slot_index);
 extern s32 EgUtil_GetFileAlignedSize(const char *path);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
-extern s32 func_001B8F68(const char *path, u32 iop_addr);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_LoadFileToIopHeap(const char *path, u32 iop_addr);
 
 extern void EgUtil_EmitFontGlyph(s8 glyph_char, s32 pos_x, s32 pos_y, s32 pos_z);
 extern void EgUtil_FlushFontSetup(void);
 
 extern s32 WaitSema(s32 sid);
 extern s32 SignalSema(s32 sid);
-extern void func_001B1228(const u8 *msg);
+extern void Movie_DebugPrint(const u8 *msg);
 extern void IpuDma_WriteToIpuChcr(u32 chcr);
 extern void IpuDma_WriteFromIpuChcr(u32 chcr);
 extern s32 MovieStream_GetBlockIndex(const EgUtilW9MovieStream *stream, u32 madr);
 extern void Movie_SetDmaTag(u32 tag_addr, u32 data_addr, s32 id, s32 qwc);
 extern s32 SCE__sceSdRemote(s32 mode, ...);
-extern void func_001B1C58(s32 *out_a0_addr, s32 *out_a0_size, s32 *out_a1_addr, s32 *out_a1_size, EgUtilW9MovieAudioState *audio_state, s32 iop_offset);
+extern void EgUtil_CalcAudioSpuWriteAreas(s32 *out_a0_addr, s32 *out_a0_size, s32 *out_a1_addr, s32 *out_a1_size, EgUtilW9MovieAudioState *audio_state, s32 iop_offset);
 extern s32 MovieAudio_SendTwoAreas(s32 spu_a0, s32 spu_sz0, s32 spu_a1, s32 spu_sz1, u32 ee_a0, s32 ee_sz0, u32 ee_a1, s32 ee_sz1);
 
 static inline EgUtilW9MovieStamp *egutil_w9_stamp_at(u32 stamps_addr, s32 index) {
     EgUtilW9MovieStamp *base = (EgUtilW9MovieStamp *)(u64)stamps_addr;
     return &base[index];
-}
-
-static inline u32 egutil_w9_ptr_to_u32(const void *ptr) {
-    return (u32)(u64)ptr;
 }
 
 static inline u32 egutil_w9_phys_addr_lo31(const void *ptr) {

@@ -79,7 +79,7 @@ u8 *EgRender_ReadStreamBlob(void *unused_ctx, EgRenderStreamBlobChunk *chunk, u8
 
 s32 EgRender_EvalTextNode(void *unused_ctx, EgRenderTextNode *node) {
     (void)unused_ctx;
-    (void)EgRender_Atof(node->text);
+    (void)atof(node->text);
     node->active = 0;
     return 0;
 }
@@ -88,24 +88,25 @@ s32 EgRender_RunScenePasses(void *unused_ctx, void *param_a, EgRenderSceneDesc *
     s32 i;
 
     (void)unused_ctx;
-    EgRender_SceInternalInit(g_egrender_sce_context);
+    SCE__internal_sub_001DA840(g_egequip_default_state_id);
     for (i = 0; i < scene->pass_count; i++) {
-        if (EgRender_DispatchScenePass(0, 0x67, param_a, scene, param_b) == -1) {
+        if (EgRender_DispatchEffectSlot(0, 0x67, param_a, scene, param_b) == -1) {
             break;
         }
     }
     return -1;
 }
 
-void EgRender_ClearObjectSlots(EgRenderObjectSlots *render_obj) {
+void EgRender_ClearObjectSlots(void *render_obj) {
+    EgRenderObjectSlots *slots = render_obj;
     s32 i;
 
-    if (render_obj->mode == 0 || render_obj->mode == 3) {
+    if (slots->mode == 0 || slots->mode == 3) {
         for (i = 0; i < 8; i++) {
-            s16 slot_id = render_obj->slot_ids[i];
+            s16 slot_id = slots->slot_ids[i];
             if (slot_id != -1) {
-                EgRender_ReleaseSlot(slot_id);
-                render_obj->slot_ids[i] = -1;
+                EgRender_ResetActorTaskAndSlots(slot_id);
+                slots->slot_ids[i] = -1;
             }
         }
     }
@@ -117,14 +118,14 @@ void EgRender_ResetCommandSlots(void) {
     for (i = 31; i >= 0; i--) {
         g_egrender_command_slots[i].active = 0;
     }
-    EgRender_ResetCommandQueue();
+    EgRender_ResetAnimChannels();
     g_egrender_command_pending = 0;
     g_egrender_command_queue_head = 0;
     g_egrender_command_queue_tail = 0;
 }
 
 void EgRender_FlushBuffers(void) {
-    EgRender_FlushBuffersImpl();
+    EgRender_AllocScriptSlot(0, 0U);
 }
 
 void EgRender_InitRenderState(void) {

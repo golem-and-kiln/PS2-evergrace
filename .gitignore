@@ -8,6 +8,9 @@ baserom/
 *.irx
 *.img
 *.chd
+*.z64
+*.v64
+*.n64
 SLUS_*
 SCUS_*
 SLES_*

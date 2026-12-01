@@ -124,10 +124,6 @@ static inline EgBootW19Qword *egboot_w19_gif_buf(u32 buf_idx) {
     return (EgBootW19Qword *)(void *)g_egcore_gif_buffers[buf_idx];
 }
 
-static inline u32 egboot_w19_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
 static inline u32 egboot_w19_qwc_diff(const EgBootW19Qword *end_ptr, const EgBootW19Qword *base_ptr) {
     return (u32)(end_ptr - base_ptr);
 }

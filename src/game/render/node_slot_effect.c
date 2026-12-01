@@ -56,8 +56,8 @@ s32 EgRender_ApplyFadeNode(void *unused_ctx, EgRenderFadeNode *fade_node) {
 
     (void)unused_ctx;
     if (fade_node->target_kind == 2) {
-        for (i = 0; i < g_egrender_obj_pool_count; i++) {
-            EgRenderPoolObj *pool_obj = &g_egrender_obj_pool_base[i];
+        for (i = 0; i < g_egboot_entity_b_count; i++) {
+            EgRenderPoolObj *pool_obj = &g_egboot_entity_b_list[i];
 
             if (pool_obj->id_byte == fade_node->target_id) {
                 pool_obj->alpha = fade_node->alpha_val;
@@ -68,7 +68,7 @@ s32 EgRender_ApplyFadeNode(void *unused_ctx, EgRenderFadeNode *fade_node) {
         }
     } else if (fade_node->target_kind == 3) {
         for (i = 0; i < 32; i++) {
-            EgRenderEntitySlot *entity_slot = &g_egrender_entity_slots[i];
+            EgRenderEntitySlot *entity_slot = &g_egboot_static_nodes_220[i];
 
             if (entity_slot->active_ptr != 0 && entity_slot->id_byte == fade_node->target_id) {
                 entity_slot->alpha = fade_node->alpha_val;
@@ -132,21 +132,21 @@ void EgRender_DisplayPromptOverlay(void) {
     if (*str_cursor != 0) {
         do {
             glyph_count += 1;
-            str_cursor = EgRender_DecodePromptGlyph(str_cursor, &glyph_buf[glyph_idx]);
+            str_cursor = Font_DecodeNextGlyph(str_cursor, &glyph_buf[glyph_idx]);
             glyph_idx += 1;
         } while (*str_cursor != 0);
     }
 
     for (pass_idx = 0; pass_idx < 3; pass_idx++) {
-        EgRender_BeginOverlayDraw(0, 0, 0);
-        EgRender_DrawGlyphStrip(glyph_buf, &overlay_color, 0xE, 0x10, 0x1C0, 0xC8, 0x20, 1, glyph_count);
-        EgRender_SceGsSyncPath(0, 0);
-        EgRender_FlushCache(0);
+        EgBoot_DrawCenterFadeOverlay(0, 0, 0);
+        EgBoot_DrawGlyphGrid(glyph_buf, &overlay_color, 0xE, 0x10, 0x1C0, 0xC8, 0x20, 1, glyph_count);
+        sceGsSyncPath(0, 0);
+        FlushCache(0);
         while ((*EGRENDER_DMAC_GIF_CHCR & 0x100) != 0) {
         }
-        EgRender_EndOverlayDraw(0);
+        EgBoot_SyncAndSwapDisplayBuffers(0);
     }
-    EgRender_SceGsSyncV(0);
+    sceGsSyncV(0);
 }
 
 s32 EgRender_UpdateMotionNode(void *unused_ctx, EgRenderMotionNode *motion_node) {
@@ -155,7 +155,7 @@ s32 EgRender_UpdateMotionNode(void *unused_ctx, EgRenderMotionNode *motion_node)
     f32 cos_yaw;
 
     (void)unused_ctx;
-    target = EgRender_FindMotionTarget(motion_node->target_kind, motion_node->target_id);
+    target = EgRender_ResolveTarget(motion_node->target_kind, motion_node->target_id);
     if (motion_node->remaining_frames != -1) {
         motion_node->remaining_frames -= 1;
         if (motion_node->remaining_frames < 0) {
@@ -169,11 +169,11 @@ s32 EgRender_UpdateMotionNode(void *unused_ctx, EgRenderMotionNode *motion_node)
         target->pos_y += motion_node->vel_y;
         target->pos_z += motion_node->vel_z;
     } else if (motion_node->motion_mode == 1) {
-        sin_yaw = EgRender_Sinf(target->yaw);
-        cos_yaw = EgRender_Cosf(target->yaw);
+        sin_yaw = sinf(target->yaw);
+        cos_yaw = CRT__cosf(target->yaw);
         target->pos_x += motion_node->vel_z * sin_yaw + motion_node->vel_x * cos_yaw;
-        cos_yaw = EgRender_Cosf(target->yaw);
-        sin_yaw = EgRender_Sinf(target->yaw);
+        cos_yaw = CRT__cosf(target->yaw);
+        sin_yaw = sinf(target->yaw);
         target->pos_z += motion_node->vel_z * cos_yaw + motion_node->vel_x * sin_yaw;
         target->pos_y += motion_node->vel_y;
     }
@@ -199,9 +199,9 @@ void EgRender_SpawnEffectSlot(s32 mode, u32 user_param, u32 param_c, u32 param_d
         return;
     }
 
-    prev_dma_cursor = g_egrender_dma_cursor;
-    g_egrender_dma_cursor = &g_egrender_dma_scratch_pool[effect_slot->index * 0xA000];
-    EgRender_SetupEffectDma(effect_slot, &g_egrender_effect_presets[mode], 9, param_c, param_d, &default_vec);
+    prev_dma_cursor = g_egcore_draw_slice_cursor;
+    g_egcore_draw_slice_cursor = &g_egrender_dma_scratch_pool[effect_slot->index * 0xA000];
+    EgCore_InitEntitySlot(effect_slot, &g_egrender_effect_presets[mode], 9, param_c, param_d, &default_vec);
     effect_slot->flag143 = 0;
     effect_slot->field1FC = 0;
 
@@ -210,22 +210,22 @@ void EgRender_SpawnEffectSlot(s32 mode, u32 user_param, u32 param_c, u32 param_d
         effect_slot->user_param = user_param;
         effect_slot->sub_state = 0;
         effect_slot->timer = 0;
-        effect_slot->rand_phase = (u8)(((EgRender_Rand() & 0xFFFF) >> 14) + 4);
+        effect_slot->rand_phase = (u8)(((rand() & 0xFFFF) >> 14) + 4);
     } else if (mode == 1) {
         effect_slot->user_param = user_param;
         effect_slot->sub_state = 0;
         effect_slot->timer = 0;
     }
 
-    EgRender_InitEffectAnim(&effect_slot->anim, effect_slot->active_ptr->anim_data);
-    EgRender_StartEffectAnim(effect_slot, effect_slot->header_ptr->bank, effect_slot->header_ptr->id, &effect_slot->anim);
-    g_egrender_dma_cursor = prev_dma_cursor;
+    EgMenu_InitActionTimeline(&effect_slot->anim, effect_slot->active_ptr->anim_data);
+    EgCombat_AdvanceUnitScript(effect_slot, effect_slot->header_ptr->bank, effect_slot->header_ptr->id, &effect_slot->anim);
+    g_egcore_draw_slice_cursor = prev_dma_cursor;
 }
 
 void EgRender_InitParticlePool(void) {
     s32 i;
 
-    EgRender_ZeroWords(g_egrender_particles, 0x5C00);
+    Memory_ZeroWords(g_egrender_particles, 0x5C00);
     for (i = 0; i < 256; i++) {
         EgRenderParticleSlot *particle = &g_egrender_particles[i];
 
@@ -234,22 +234,22 @@ void EgRender_InitParticlePool(void) {
         particle->aux = &g_egrender_particle_aux[i];
         particle->flag13F = 0;
         particle->scale = 1.0f;
-        particle->pos_x = (f32)EgRender_Rand() * g_egrender_rand_scale * 0x1.0p-31f;
+        particle->pos_x = (f32)rand() * g_egrender_rand_scale * 0x1.0p-31f;
         particle->pos_z = 0.0f;
-        particle->pos_y = (f32)EgRender_Rand() * g_egrender_rand_scale * 0x1.0p-31f;
+        particle->pos_y = (f32)rand() * g_egrender_rand_scale * 0x1.0p-31f;
         particle->field3C = 1.0f;
         particle->field2C = 1.0f;
         particle->color_r = 128.0f;
         particle->color_g = 128.0f;
         particle->color_b = 128.0f;
         particle->color_a = 128.0f;
-        if (g_egrender_scene_config.mode_threshold == particle->pos_z) {
-            particle->update_cb = EgRender_ParticleUpdateB;
+        if (g_egequip_env_state.mode_threshold == particle->pos_z) {
+            particle->update_cb = EgBoot_TransformProjectVertsFog;
         } else {
-            particle->update_cb = EgRender_ParticleUpdateA;
+            particle->update_cb = EgBoot_TransformProjectVerts;
         }
-        particle->draw_cb = EgRender_ParticleDrawDefault;
-        particle->cleanup_cb = EgRender_ParticleCleanupDefault;
+        particle->draw_cb = EgBoot_LightVertsFloat;
+        particle->cleanup_cb = EgBoot_SubmitEntityGifTexturedLitAlt;
         particle->field128 = 0;
         particle->field164 = 0;
     }
@@ -270,10 +270,10 @@ void EgRender_UpdateEmitterSlot(void *unused_ctx, EgRenderEmitterObj *emitter) {
     local_vec.w = 1.0f;
 
     if (jitter == 0.0f) {
-        offset_angle = jitter - (f32)EgRender_Rand() * jitter * 0x1.0p-30f;
+        offset_angle = jitter - (f32)rand() * jitter * 0x1.0p-30f;
     }
 
-    EgRender_EmitParticleBurst(
+    EgCore_AllocTaskSlot64(
         emitter->sub.target_id,
         emitter->sub.target_id,
         0,
@@ -286,7 +286,7 @@ void EgRender_UpdateEmitterSlot(void *unused_ctx, EgRenderEmitterObj *emitter) {
     if (max_count != -1) {
         emitter->sub.cur_count += 1;
         if (emitter->sub.cur_count >= max_count) {
-            EgRender_StopEmitter(emitter->entity_id);
+            Entity_ResetSlot(emitter->entity_id);
         }
     }
 }
@@ -294,7 +294,7 @@ void EgRender_UpdateEmitterSlot(void *unused_ctx, EgRenderEmitterObj *emitter) {
 void EgRender_ResetEffectSlots(void) {
     s32 i;
 
-    EgRender_ZeroWords(g_egrender_effect_slots, 0x4A0);
+    Memory_ZeroWords(g_egrender_effect_slots, 0x4A0);
     for (i = 0; i < 8; i++) {
         g_egrender_effect_slots[i].index = (s16)i;
         g_egrender_effect_slots[i].active_ptr = NULL;
@@ -305,7 +305,7 @@ s32 EgRender_UpdateYawNode(void *unused_ctx, EgRenderYawNode *yaw_node) {
     EgRenderMotionTarget *target;
 
     (void)unused_ctx;
-    target = EgRender_FindMotionTarget(yaw_node->target_kind, yaw_node->target_id);
+    target = EgRender_ResolveTarget(yaw_node->target_kind, yaw_node->target_id);
     if (yaw_node->remaining_frames != -1) {
         yaw_node->remaining_frames -= 1;
         if (yaw_node->remaining_frames < 0) {
@@ -314,7 +314,7 @@ s32 EgRender_UpdateYawNode(void *unused_ctx, EgRenderYawNode *yaw_node) {
         }
     }
 
-    target->yaw = EgRender_WrapAngle(target->yaw + yaw_node->delta_yaw);
+    target->yaw = EgUtil_WrapAngle(target->yaw + yaw_node->delta_yaw);
     return 0;
 }
 
@@ -323,16 +323,16 @@ void EgRender_UpdateCommandOverlay(void) {
         if (g_egrender_command_pending == 0) {
             g_egrender_command_pending = 1;
             EgRender_DisplayPromptOverlay();
-            EgRender_PauseSubSystem();
+            EgWorld_AdvanceAllActiveChannelFlags();
         }
     }
 
     if (g_egrender_command_pending != 0) {
-        EgRender_RunPauseOverlay();
+        EgWorld_ClearActiveBgmState();
         g_egrender_command_queue_tail = 1;
     } else if (g_egrender_command_queue_tail != 0) {
-        EgRender_PauseSubSystem();
-        EgRender_RunPauseOverlay();
+        EgWorld_AdvanceAllActiveChannelFlags();
+        EgWorld_ClearActiveBgmState();
         g_egrender_command_queue_tail = 0;
     }
 }
@@ -341,9 +341,9 @@ void EgRender_StopAllEmitterSlots(void) {
     s32 i;
 
     for (i = 0; i < 350; i++) {
-        if (g_egrender_actor_slots[i].active_ptr != 0 &&
-            g_egrender_emitter_callbacks[i].callback == EgRender_UpdateEmitterSlot) {
-            EgRender_StopEmitter(i);
+        if (g_egmenu_task_entities[i].active_ptr != 0 &&
+            g_egmenu_tasks[i].callback == EgRender_UpdateEmitterSlot) {
+            Entity_ResetSlot(i);
         }
     }
 }
@@ -356,7 +356,7 @@ void EgRender_UpdateEffectSlots(void) {
 
         if (effect_slot->active_ptr != NULL) {
             g_egrender_effect_update_table[effect_slot->active_ptr->type_id](effect_slot);
-            EgRender_SubmitEffectAnim(
+            EgCombat_DispatchUnitEvent(
                 effect_slot,
                 effect_slot->header_ptr->bank,
                 effect_slot->header_ptr->id,
@@ -369,10 +369,10 @@ void EgRender_InitRenderStateImpl(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        EgRenderLayerEntry *layer = &g_egrender_scene_config.layers[i];
+        EgRenderLayerEntry *layer = &g_egequip_env_state.layers[i];
 
         if (layer->enabled == 1) {
-            EgRender_LoadLayerTexture(
+            EgAnim_AllocAndDownloadGsTexture(
                 &g_egrender_layer_handles[i],
                 layer->tex_id,
                 0,

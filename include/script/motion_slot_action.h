@@ -197,7 +197,7 @@ extern f32 g_egscript_w10_facing_weight_near_bias;      /* 0x0032AFC8 */
 extern s32 rand(void);
 extern f32 sinf(f32 angle);
 extern f32 CRT__cosf(f32 angle);
-extern void func_001030E8(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
+extern void EgBoot_CopyGsVramImage(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
 extern s32 EgField_UpdateEntityAnim(EgScriptW10Actor *actor, s32 anim_id, s32 step_param);
 extern void EgField_UpdateAndResolveCollisions(EgScriptW10Actor *actor, EgScriptW10PushWork *push_work, f32 diameter, f32 step_height);
 extern void EgEquip_ResetActorModelState(EgScriptW10Actor *actor);
@@ -214,7 +214,7 @@ extern s32 EgWorld_LerpStepWrappedAngleClamped(
     f32 min_step,
     f32 max_step
 );
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 
 /* Inline helpers for Readability Gate */
 static inline s32 egscript_w10_u16_as_s16_s32(u16 val) {

@@ -133,7 +133,7 @@ void EgBoot_CopyGsVramImage(
     pkt->trxdir_data = EGBOOT_W17_TRXDIR_LOCAL_TO_LOCAL;
     pkt->trxdir_addr = EGBOOT_W17_GS_REG_TRXDIR;
 
-    EgBoot_StartGifDma(egboot_w17_ptr_to_u32(pkt), EGBOOT_W17_TRX_PACKET_QWC, 1U, 0);
+    EgBoot_StartGifDma((u32)(uintptr_t)pkt, EGBOOT_W17_TRX_PACKET_QWC, 1U, 0);
 
     next_idx = g_egboot_w17_trx_slot_index + 1;
     wrapped_base = (next_idx >= 0) ? next_idx : (next_idx + 31);

@@ -160,15 +160,15 @@ typedef struct EgCoreGifEnvPacket {
     u64 tail_reg;
 } EgCoreGifEnvPacket;
 
-extern EgCoreVec4f g_egcore_probe_template[4];
-extern EgCoreVec4f g_egcore_probe_bounds[4];
+extern EgCoreVec4f g_egboot_vif_init_block_a[4];
+extern EgCoreVec4f g_egboot_vif_init_block_b[4];
 extern EgCoreDrawSlice *g_egcore_draw_slice_cursor;
 extern u32 *g_egcore_draw_pool_cursor;
 extern s32 g_egcore_display_env_flag;
 extern EgCoreDisplayEnv g_egcore_display_env;
 
-extern s32 EgCore_TestTaskSlotCollision(EgCoreEntityProbe *entity, EgCoreProbeVolume *probe, EgCoreTaskSlot *slot, s32 slot_index, f32 radius, f32 half_height);
-extern void EgCore_SubmitGifDmaSized(u32 *packet_base, s32 qword_count);
+extern s32 EgCore_AddEnvContact(EgCoreEntityProbe *entity, EgCoreProbeVolume *probe, EgCoreTaskSlot *slot, s32 slot_index, f32 radius, f32 half_height);
+
 
 void EgCore_InitProbeVolume(const void *unused_ctx, EgCoreProbeVolume *probe);
 void EgCore_SelectModelAnimClip(EgCoreModelUnit *model_unit, s32 clip_id);

@@ -153,7 +153,7 @@ extern void FlushCache(s32 mode);
 extern void sceVu0RotMatrixY(EgEquipW8Matrix4 *dst, const EgEquipW8Matrix4 *src, f32 angle);
 extern f32 EgUtil_WrapAngle(f32 angle);
 extern void EgField_ScaleMeshToScratchpad(EgFieldMeshHost *mesh_host, const EgFieldVec4 *scale);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 extern f32 CRT__cosf(f32 angle);
 extern f32 sinf(f32 angle);
 extern f32 atan2f(f32 y, f32 x);

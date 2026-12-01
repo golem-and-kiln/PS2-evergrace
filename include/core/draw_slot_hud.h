@@ -142,7 +142,7 @@ extern const f32 g_egcore_w11_contact_jitter_phase;
 extern s32 FlagTable_GetBit(s32 group_index, s32 bit_index);
 extern s32 Math_StepTowardU8(s32 target, u8 *current, s32 step);
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
-extern void func_0011F158(EgCoreW11DrawSlot *slot, const EgCoreW11DrawDesc *desc, s32 mode, s32 part_idx);
+extern void EgCore_AllocDrawPartSlice(EgCoreW11DrawSlot *slot, const EgCoreW11DrawDesc *desc, s32 mode, s32 part_idx);
 extern void EgField_ComputeRigBounds(EgCoreW11DrawSlot *slot, const EgCoreW11DrawDesc *desc, s32 part_idx);
 extern void EgField_InitClothWork(EgCoreW11DrawSlot *slot, const EgCoreW11DrawDesc *desc, s32 mode);
 extern u32 *EgField_UploadTexAndClut(u32 *tex_header);

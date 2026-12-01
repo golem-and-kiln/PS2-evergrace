@@ -188,19 +188,19 @@ extern void EgWorld_LoadCdArchive(s32 entry_index, void *buffer, s32 buffer_size
 
 extern void EgUtil_SetChannelMode(s32 group, s32 slot, u32 mode);
 extern s32 EgUtil_InitSoundDriver(void);
-extern s32 func_001B4B28(void);
-extern s32 func_001B4B90(s32 port, s32 slot);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
-extern s32 func_001B69D8(void);
-extern s32 func_001B7818(s32 mode);
-extern s32 func_001B7940(s32 slot);
-extern s32 func_001B7C90(s32 bank_id, s32 volume);
-extern s32 func_001B8400(s32 bank_id);
-extern s32 func_001B8458(s32 bank_id);
-extern s32 func_001B84B0(s32 bank_id);
-extern s32 func_001B8510(s32 bank_id, s32 volume);
-extern s32 func_001B8768(s32 channel);
-extern s32 func_001B8A98(void);
+extern s32 EgUtil_InitPadSystem(void);
+extern s32 EgUtil_OpenPadPort(s32 port, s32 slot);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_EnableSoundSystem(void);
+extern s32 EgUtil_QuerySoundTransferStatus(s32 mode);
+extern s32 EgUtil_FreeSoundSlotBuffer(s32 slot);
+extern s32 EgUtil_SetSoundSlotVolume(s32 bank_id, s32 volume);
+extern s32 EgUtil_StopAuxSoundSlot(s32 bank_id);
+extern s32 EgUtil_PauseAuxSoundSlot(s32 bank_id);
+extern s32 EgUtil_ResumeAuxSoundSlot(s32 bank_id);
+extern s32 EgUtil_SetAuxSoundSlotVolume(s32 bank_id, s32 volume);
+extern s32 EgUtil_ReleaseSoundVoice(s32 channel);
+extern s32 EgUtil_FlushSoundCmdBuffer(void);
 extern void FlushCache(s32 mode);
 extern s32 sceGsSyncV(s32 mode);
 

@@ -34,9 +34,9 @@ extern u32 g_egcore_hud_temp_buf[EGCORE_HUD_CLEAR_WORDS];
 
 extern void EgCore_ResetHudOverlay(void);
 extern void Memory_ZeroWords(void *dst, s32 word_count);
-extern void func_00102E88(u32 src, s32 tbp, s32 dsax, s32 dsay, s32 width, s32 height, s32 psm);
-extern void func_0014F2A0(u32 slot_id);
-extern void func_001A7800(void);
+extern void EgBoot_UploadGsTexture(u32 src, s32 tbp, s32 dsax, s32 dsay, s32 width, s32 height, s32 psm);
+extern void EgScript_DrawSlotItemIcons(u32 slot_id);
+extern void EgWorld_ClearEquipAlertCount(void);
 
 void EgCore_SubmitBlendModePacket(void);
 void EgCore_SubmitZBufMaskClearPacket(void);

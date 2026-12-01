@@ -50,7 +50,7 @@ s32 EgAnim_CmdSetFlagTableBit(void *ctx, EgAnimW15FlagBitOp *op) {
 
 s32 EgAnim_CmdSetVoiceChannelParam(void *ctx, EgAnimW15ChannelParamOp *op) {
     (void)ctx;
-    func_001A8840(op->channel, op->value);
+    EgWorld_SetChannelSlotVolume(op->channel, op->value);
     op->active = 0;
     return 0;
 }
@@ -179,13 +179,13 @@ s32 EgAnim_CmdStopAllEmitterSlots(void *ctx, EgAnimW15WordOp *op) {
 }
 
 void EgAnim_StartBgTexStreamLoad(s32 layer_idx) {
-    u32 dst_addr = eganim_w15_ptr_to_u32(g_eganim_bg_tex_arena);
+    u8 *dst = (u8 *)g_eganim_bg_tex_arena;
 
     if (layer_idx != 0) {
-        dst_addr += 0x000A0540U;
+        dst += 0x000A0540U;
     }
 
-    EgUtil_StartCdRead(10, dst_addr, (u32)(layer_idx * 0x150 + 0xC10), 0x150U);
+    EgUtil_StartCdRead(10, dst, (u32)(layer_idx * 0x150 + 0xC10), 0x150U);
 }
 
 s32 EgAnim_CmdGetFlagTableBit(void *ctx, EgAnimW15FlagBitOp *op) {
@@ -206,7 +206,7 @@ s32 EgAnim_PollBgTexStream(void) {
 }
 
 void EgAnim_StartTexSlotsStreamLoad(void) {
-    EgUtil_StartCdRead(10, eganim_w15_ptr_to_u32(g_eganim_tex_slots), 0x800U, 0x410U);
+    EgUtil_StartCdRead(10, g_eganim_tex_slots, 0x800U, 0x410U);
 }
 
 s32 EgAnim_CmdGetDefaultArea(void *ctx, EgAnimW15WordOp *op) {

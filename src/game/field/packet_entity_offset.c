@@ -61,7 +61,7 @@ u8 *EgField_ResetAreaFlags(void) {
 }
 
 void EgField_OffsetSpawnPosXZ(f32 distance) {
-    f32 angle = EgField_SampleAngle(g_egfield_scatter_angle_range);
+    f32 angle = EgUtil_WrapAngle(g_egfield_scatter_angle_range);
 
     g_egfield_spawn_pos.x += distance * sinf(angle);
     g_egfield_spawn_pos.z += distance * CRT__cosf(angle);
@@ -103,9 +103,9 @@ s32 EgField_UpdateEntityAnim(EgFieldEntity *entity, s32 anim_id, s32 step_param)
         return 1;
     }
     if ((s32)anim_ctrl->anim_id == anim_id) {
-        return EgField_StepEntityAnim(entity, step_param);
+        return EgField_CancelActiveEntityAction(entity, step_param);
     }
-    EgField_StartEntityAnimA(entity, anim_id);
+    EgField_UpdateAnimAndModel(entity, anim_id);
     return 0;
 }
 
@@ -119,9 +119,9 @@ s32 EgField_UpdateEntityAnimAlt(EgFieldEntity *entity, s32 anim_id, s32 step_par
         return 1;
     }
     if ((s32)anim_ctrl->anim_id == anim_id) {
-        return EgField_StepEntityAnim(entity, step_param);
+        return EgField_CancelActiveEntityAction(entity, step_param);
     }
-    EgField_StartEntityAnimB(entity, anim_id);
+    EgCore_UpdateModelMatrixAndQuad(entity);
     return 0;
 }
 
@@ -130,7 +130,7 @@ void *EgField_AdvancePacketChainA(void *packet, u32 count) {
     u32 i;
 
     for (i = 0; i < count; i++) {
-        cursor = EgField_ProcessPacketA(cursor);
+        cursor = EgField_UploadTexAndClut(cursor);
     }
     return cursor;
 }
@@ -153,7 +153,7 @@ void *EgField_AdvancePacketChainB(void *packet, u32 count) {
     u32 i;
 
     for (i = 0; i < count; i++) {
-        cursor = EgField_ProcessPacketB(cursor);
+        cursor = EgField_UploadTexOnly(cursor);
     }
     return cursor;
 }
@@ -162,18 +162,18 @@ void EgField_StepEntityAnimRepeat(EgFieldEntity *entity, u32 step_count, s32 ste
     u32 i;
 
     for (i = 0; i < step_count; i++) {
-        EgField_StepEntityAnim(entity, step_param);
+        EgField_CancelActiveEntityAction(entity, step_param);
     }
 }
 
 void EgField_SetupSpawnSlotsA(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_a, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_a, 10);
     g_egfield_spawn_slots_a[2] = 1;
     g_egfield_spawn_slots_a[1] = 1;
 }
 
 void EgField_SetupSpawnSlotsB(void) {
-    EgField_InitByteArray(g_egfield_spawn_slots_b, 10);
+    Memory_ZeroWords(g_egfield_spawn_slots_b, 10);
     g_egfield_spawn_slots_b[12] = 2;
     g_egfield_spawn_slots_b[13] = 1;
     g_egfield_spawn_slots_b[3] = 1;

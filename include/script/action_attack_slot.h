@@ -240,7 +240,7 @@ extern s32 EgRender_DispatchEffectSlot(
 );
 extern void EgAnim_RecalcPartyEquipStats(void);
 extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 slot, s32 volume, s32 pan, s32 pitch, s32 flags);
-extern s32 func_001A8470(
+extern s32 EgWorld_PlaySoundEffectAtTarget(
     EgScriptW8SpawnPos *spawn_pos,
     s32 sound_handle,
     s32 channel,
@@ -254,8 +254,8 @@ extern s32 func_001A8470(
 extern f32 EgWorld_StepWrappedAngle(f32 *angle_out, f32 target_angle, f32 step);
 extern s32 EgWorld_StepVec3Towards(const EgScriptW8Vec4 *target, EgScriptW8Vec4 *current, f32 step);
 extern f32 EgUtil_WrapAngle(f32 angle);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 
 /* Inline helpers for Readability Gate */
 static inline s32 egscript_w8_u16_as_s16_s32(u16 val) {

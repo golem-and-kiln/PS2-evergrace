@@ -40,10 +40,10 @@ s32 EgAnim_CmdLoadPrimaryVec3(EgAnimMotionChannel *channel, EgAnimScriptCommand 
     s32 slot_one = command->args[1].as_s32;
     s32 slot_two = command->args[2].as_s32;
 
-    channel->float_slots[slot_zero] = g_eganim_vec_bank.primary_vec[0];
-    channel->float_slots[slot_one] = g_eganim_vec_bank.primary_vec[1];
+    channel->float_slots[slot_zero] = g_egfield_env_matrices.primary_vec[0];
+    channel->float_slots[slot_one] = g_egfield_env_matrices.primary_vec[1];
     command->active = 0;
-    channel->float_slots[slot_two] = g_eganim_vec_bank.primary_vec[2];
+    channel->float_slots[slot_two] = g_egfield_env_matrices.primary_vec[2];
     return 0;
 }
 
@@ -52,10 +52,10 @@ s32 EgAnim_CmdLoadSecondaryVec3(EgAnimMotionChannel *channel, EgAnimScriptComman
     s32 slot_one = command->args[1].as_s32;
     s32 slot_two = command->args[2].as_s32;
 
-    channel->float_slots[slot_zero] = g_eganim_vec_bank.secondary_vec[0];
-    channel->float_slots[slot_one] = g_eganim_vec_bank.secondary_vec[1];
+    channel->float_slots[slot_zero] = g_egfield_env_matrices.secondary_vec[0];
+    channel->float_slots[slot_one] = g_egfield_env_matrices.secondary_vec[1];
     command->active = 0;
-    channel->float_slots[slot_two] = g_eganim_vec_bank.secondary_vec[2];
+    channel->float_slots[slot_two] = g_egfield_env_matrices.secondary_vec[2];
     return 0;
 }
 
@@ -102,14 +102,14 @@ s32 EgAnim_CmdQueryOverlayBankSlot(EgAnimMotionChannel *channel, EgAnimScriptCom
 
     (void)channel;
     if (slot_mode == -1) {
-        bank_index = (s32)(g_eganim_overlay_style.flags & 1U);
+        bank_index = (s32)(g_egcore_party_status.flags & 1U);
     } else {
         bank_index = slot_mode;
     }
     command->active = 0;
     slot_index = command->args[1].as_s32;
     if (slot_mode == -1 && slot_index == -1) {
-        return (s32)(g_eganim_overlay_style.flags & 1U);
+        return (s32)(g_egcore_party_status.flags & 1U);
     }
     return (s32)g_eganim_overlay_bank_slots[bank_index][slot_index];
 }
@@ -122,13 +122,13 @@ s32 EgAnim_CmdConfigureCameraPresetA(EgAnimMotionChannel *channel, EgAnimScriptC
     g_eganim_camera_rig_tail.look_vec[0] = command->args[3].as_f32;
     g_eganim_camera_rig_tail.look_vec[1] = command->args[4].as_f32;
     g_eganim_camera_rig_tail.look_vec[2] = command->args[5].as_f32;
-    EgAnim_StorePadFloat(&g_eganim_camera_offset.pad_01[0x17], command->args[6].as_f32);
-    EgAnim_StorePadFloat(&g_eganim_camera_offset.pad_01[0x1B], command->args[7].as_f32);
-    g_eganim_camera_offset.middle_pair[0] = command->args[8].as_f32;
-    g_eganim_camera_offset.middle_pair[1] = command->args[9].as_f32;
-    g_eganim_camera_offset.pad_01[0] = 1;
-    g_eganim_camera_offset.enabled = command->args[10].as_u8;
-    g_eganim_camera_offset.pad_01[1] = 0;
+    EgAnim_StorePadFloat(&g_egfield_stage_work_b.pad_01[0x17], command->args[6].as_f32);
+    EgAnim_StorePadFloat(&g_egfield_stage_work_b.pad_01[0x1B], command->args[7].as_f32);
+    g_egfield_stage_work_b.middle_pair[0] = command->args[8].as_f32;
+    g_egfield_stage_work_b.middle_pair[1] = command->args[9].as_f32;
+    g_egfield_stage_work_b.pad_01[0] = 1;
+    g_egfield_stage_work_b.enabled = command->args[10].as_u8;
+    g_egfield_stage_work_b.pad_01[1] = 0;
     command->active = 0;
     return 0;
 }
@@ -141,17 +141,17 @@ s32 EgAnim_CmdConfigureCameraPresetB(EgAnimMotionChannel *channel, EgAnimScriptC
     g_eganim_camera_rig_tail.eye_vec[2] = command->args[2].as_f32;
     g_eganim_camera_rig_tail.target_vec[1] = 0.0f;
     g_eganim_camera_rig_tail.target_vec[2] = 0.0f;
-    EgAnim_StorePadFloat(&g_eganim_camera_offset.pad_01[0x13], command->args[3].as_f32);
+    EgAnim_StorePadFloat(&g_egfield_stage_work_b.pad_01[0x13], command->args[3].as_f32);
     g_eganim_camera_rig_tail.look_vec[0] = command->args[4].as_f32;
     g_eganim_camera_rig_tail.look_vec[1] = command->args[5].as_f32;
     g_eganim_camera_rig_tail.look_vec[2] = command->args[6].as_f32;
-    EgAnim_StorePadFloat(&g_eganim_camera_offset.pad_01[0x17], command->args[7].as_f32);
-    EgAnim_StorePadFloat(&g_eganim_camera_offset.pad_01[0x1B], command->args[8].as_f32);
-    g_eganim_camera_offset.middle_pair[0] = command->args[9].as_f32;
-    g_eganim_camera_offset.middle_pair[1] = command->args[10].as_f32;
-    g_eganim_camera_offset.pad_01[0] = 3;
-    g_eganim_camera_offset.enabled = command->args[11].as_u8;
-    g_eganim_camera_offset.pad_01[1] = 0;
+    EgAnim_StorePadFloat(&g_egfield_stage_work_b.pad_01[0x17], command->args[7].as_f32);
+    EgAnim_StorePadFloat(&g_egfield_stage_work_b.pad_01[0x1B], command->args[8].as_f32);
+    g_egfield_stage_work_b.middle_pair[0] = command->args[9].as_f32;
+    g_egfield_stage_work_b.middle_pair[1] = command->args[10].as_f32;
+    g_egfield_stage_work_b.pad_01[0] = 3;
+    g_egfield_stage_work_b.enabled = command->args[11].as_u8;
+    g_egfield_stage_work_b.pad_01[1] = 0;
     command->active = 0;
     return 0;
 }
@@ -162,22 +162,22 @@ s32 EgAnim_CmdSetSceneArea(EgAnimMotionChannel *channel, EgAnimScriptCommand *co
 
     (void)channel;
     if (slot_arg == 2) {
-        g_eganim_scene_mode = 0x23;
-        g_eganim_scene_area = (s32)g_eganim_area_descriptor.area_id;
-        g_eganim_scene_sub_area = (s32)g_eganim_area_descriptor.sub_area_id;
+        g_egequip_reward_table = 0x23;
+        g_egcombat_prev_menu_state = (s32)g_egcore_hud_overlay.area_id;
+        g_egequip_locked_target_id = (s32)g_egcore_hud_overlay.sub_area_id;
         g_eganim_scene_slot = -1;
         command->active = 0;
         return 0;
     }
     area_arg = command->args[0].as_s32;
     if (area_arg != -1) {
-        g_eganim_scene_area = area_arg;
+        g_egcombat_prev_menu_state = area_arg;
     } else {
-        g_eganim_scene_area = g_eganim_default_area;
+        g_egcombat_prev_menu_state = g_eganim_default_area;
     }
     if (slot_arg != -1) {
         g_eganim_scene_slot = slot_arg;
-    } else if ((s32)(g_eganim_overlay_style.flags & 1U) != slot_arg) {
+    } else if ((s32)(g_egcore_party_status.flags & 1U) != slot_arg) {
         g_eganim_scene_slot = slot_arg;
     }
     command->active = 0;
@@ -247,7 +247,7 @@ s32 EgAnim_CmdSpawnEffectInstance(EgAnimMotionChannel *channel, EgAnimScriptComm
     g_eganim_effect_descriptor.param_i2 = command->args[5].as_s32;
 
     for (free_index = 0; free_index < 0x15E; free_index++) {
-        if (g_eganim_spawn_slots[free_index].in_use == 0) {
+        if (g_egmenu_task_entities[free_index].in_use == 0) {
             break;
         }
     }
@@ -255,17 +255,17 @@ s32 EgAnim_CmdSpawnEffectInstance(EgAnimMotionChannel *channel, EgAnimScriptComm
         return -1;
     }
 
-    slot = &g_eganim_spawn_slots[free_index];
-    instance = &g_eganim_effect_instances[free_index];
+    slot = &g_egmenu_task_entities[free_index];
+    instance = &g_egmenu_tasks[free_index];
     instance->descriptor = &g_eganim_effect_descriptor;
     instance->slot_index = (u16)free_index;
     slot->in_use = 1;
     slot->entry_index = instance->slot_index;
     instance->active = 1;
     instance->elapsed = 0.0f;
-    instance->owner_tag = g_eganim_default_owner_tag;
-    instance->dispatch_ptr = g_eganim_effect_dispatch;
-    instance->context_ptr = g_eganim_effect_context;
+    instance->owner_tag = g_egequip_default_state_id;
+    instance->dispatch_ptr = g_egmenu_default_task_cb;
+    instance->context_ptr = g_egfield_spawn_pos;
     instance->phase = 0;
     instance->state_flag = 0;
     instance->duration = 0.0f;

@@ -305,9 +305,9 @@ extern void EgField_HandleGuardHit(void);
 extern void EgEquip_HandleAttackHitReaction(void);
 extern void EgCore_EvalEntityPartTransformA(const EgActorW8Entity *entity, const EgActorW8EntityData *data_ptr, s32 part_id, EgActorW8Vec4 *out_pos, EgActorW8Vec4 *out_rot);
 extern void EgCore_UpdateModelMatrixAndQuad(EgActorW8Entity *entity);
-extern u32 func_0010A8B0(EgActorW8Entity *entity, u32 anim_frame);
-extern void func_0011E458(EgActorW8Entity *entity, EgActorW8EffectEntry *entry, s32 mode, EgActorW8Vec4 *pos, EgActorW8Vec4 *rot, EgActorW8Vec4 *scale);
-extern EgActorW8HitEntry *func_001702B0(EgActorW8Entity *entity, u32 param_1, u16 param_2, u16 param_3, EgActorW8Vec4 *pos_a, EgActorW8Vec4 *pos_b, EgActorW8HitCallback hit_cb, f32 radius);
+extern u32 EgBoot_SelectNodeMaterialFrame(EgActorW8Entity *entity, u32 anim_frame);
+extern void EgCore_InitEntitySlot(EgActorW8Entity *entity, EgActorW8EffectEntry *entry, s32 mode, EgActorW8Vec4 *pos, EgActorW8Vec4 *rot, EgActorW8Vec4 *scale);
+extern EgActorW8HitEntry *EgActor_AllocDrawPacket(EgActorW8Entity *entity, u32 param_1, u16 param_2, u16 param_3, EgActorW8Vec4 *pos_a, EgActorW8Vec4 *pos_b, EgActorW8HitCallback hit_cb, f32 radius);
 
 static inline EgActorW8Vec4 eg_actor_w8_vec4_scale_xyz(EgActorW8Vec4 v, f32 s) {
     EgActorW8Vec4 out;

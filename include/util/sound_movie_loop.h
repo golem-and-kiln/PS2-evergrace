@@ -141,22 +141,22 @@ extern void MovieReadBuf_EndGet(EgUtilW7RingBuffer *read_buf, s32 size);
 extern s32 MovieOut_IsQueueEmpty(const EgUtilW7MovieRingState *ring_state);
 extern s32 MovieVideo_Flush(EgUtilW7MovieVideoState *video_state);
 extern s32 MovieVideo_IsFlushed(EgUtilW7MovieVideoState *video_state);
-extern s32 func_001B0E48(void);
-extern s32 func_001B0E50(void);
-extern void func_001B16C8(EgUtilW7MovieAudioState *audio_state);
-extern void func_001B1960(EgUtilW7MovieAudioState *audio_state);
-extern s32 func_001B3120(EgUtilW7MovieVideoState *video_state);
-extern s32 func_001B3130(EgUtilW7MovieVideoState *video_state);
-extern void func_001B48A8(s32 mode);
-extern void func_001B48E8(void);
+extern s32 EgUtil_YieldThread(void);
+extern s32 EgUtil_IsMovieAudioFlushed(void);
+extern void EgUtil_StopMovieAudio(EgUtilW7MovieAudioState *audio_state);
+extern void EgUtil_StartMovieAudio(EgUtilW7MovieAudioState *audio_state);
+extern s32 MovieVideo_RequestStop(EgUtilW7MovieVideoState *video_state);
+extern s32 MovieVideo_GetStatus(EgUtilW7MovieVideoState *video_state);
+extern void MovieDisplay_BeginSync(s32 mode);
+extern void MovieDisplay_EndSync(void);
 
 extern s32 MovieStream_IsStampAt(EgUtilW7MovieStream *stream, s32 offset);
-extern void func_001B1228(const u8 *msg);
+extern void Movie_DebugPrint(const u8 *msg);
 
 extern u32 sceSifAllocIopHeap(u32 size);
 extern s32 EgUtil_StartSifTransfer(u32 iop_dst, u32 ee_src, u32 transfer_size);
 extern s32 EgUtil_StepIopTransfer(void);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
 extern s32 EgUtil_FreeSoundSlot(u32 slot_index);
 extern void FlushCache(s32 mode);
 

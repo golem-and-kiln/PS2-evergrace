@@ -158,7 +158,7 @@ extern s32 EgField_UpdateEntityAnimAlt(EgEquipW12Actor *actor, s32 anim_id, s32 
 extern s32 EgWorld_StepFloatTowards(f32 *value, f32 target, f32 step);
 extern s32 EgWorld_StepWrappedAngle(f32 *angle_out, f32 target_angle, f32 step);
 extern f32 EgUtil_WrapAngle(f32 angle);
-extern f32 func_001B03C0(f32 angle_a, f32 angle_b);
+extern f32 EgUtil_AngleAbsDiff(f32 angle_a, f32 angle_b);
 extern s32 EgScript_UpdateEquipDurability(s32 equip_slot, s32 mode, s32 amount);
 
 extern void EgEquip_UpdateTargetActors(void);

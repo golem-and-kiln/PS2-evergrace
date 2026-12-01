@@ -98,10 +98,6 @@ static inline s32 egboot_w18_has_subdiv_space(u32 buf_idx, const EgBootW18Qword 
     return (end_addr >= need_addr) ? 1 : 0;
 }
 
-static inline u32 egboot_w18_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
 static inline u32 egboot_w18_qwc_diff(const EgBootW18Qword *end_ptr, const EgBootW18Qword *base_ptr) {
     return (u32)(end_ptr - base_ptr);
 }

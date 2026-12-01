@@ -90,24 +90,23 @@ _Static_assert(sizeof(EgBootSpriteQword) == 0x10, "EgBootSpriteQword size");
 
 extern EgBootW6DisplayEnv g_egcore_display_env;
 extern s32 g_egcore_display_env_flag;
-extern s32 g_egcore_gif_buffer_index;
+extern u32 g_egcore_gif_buffer_index;
 extern s32 g_egboot_vif_buffer_index;
 extern s32 g_egboot_load_slot_index;
 extern s32 g_egboot_store_slot_index;
 extern f32 g_egboot_mip_lod_table[EGBOOT_MIP_LOD_TABLE_LEN];
 extern EgBootW6ParticleSlot g_egrender_particles[EGBOOT_PARTICLE_COUNT];
-extern EgBootOverlayCfgHead g_egscript_overlay_config;
 extern EgBootScriptFlags g_eganim_script_paused;
 
 extern void EgAnim_ClearGsTextureMemory(void);
-extern void func_001B0690(void);
-extern void func_001B0608(void);
+extern void EgUtil_InitCdStream(void);
+extern void EgUtil_InitTimerStub(void);
 extern void SCE__sceSifInitIopHeap(void);
-extern void func_001A8DA0(void);
+extern void EgWorld_InitSoundSystem(void);
 extern void EgWorld_ResetDefaultWeights(void);
 extern void EgBoot_InitMemoryArenas(void);
-extern void func_00129FD8(void);
-extern void func_0018D0E0(void);
+extern void EgField_InitAllSpawnSlots(void);
+extern void EgRender_NoopStub(void);
 extern void EgActor_ResetSlotTables(void);
 
 extern void SCE__sceGsSetDefDBuffDc(EgBootW6DisplayEnv *env, s32 psm, s32 width, s32 height, s32 ztest, s32 zpsm, s32 clear);
@@ -117,10 +116,10 @@ extern void sceGsExecLoadImage(u32 lp, void *src_addr);
 extern void sceGsSetDefStoreImage(u32 sp, s16 sbp, s16 sbw, s16 spsm, s16 ssax, s16 ssay, s16 rrw, s16 rrh);
 extern void SCE__sceGsExecStoreImage(u32 sp, void *dst_addr);
 extern void EgBoot_SetGsPabe(s32 enable);
-extern void func_00102598(s32 reg, s32 val_a, s32 val_b, s32 val_c, s32 val_d);
+extern void EgBoot_WriteGsRegPacked16(s32 reg, s32 val_a, s32 val_b, s32 val_c, s32 val_d);
 extern void EgBoot_WriteGsRegPacked15(s32 reg, s32 val_a, s32 val_b, s32 val_c);
 extern void Memory_ZeroWords(void *dst, s32 word_count);
-extern void func_00109E90(EgBootW6ParticleSlot *slot);
+extern void EgBoot_UpdateParticleTransformScaled(EgBootW6ParticleSlot *slot);
 
 void EgBoot_InitDisplayBuffers(void);
 void EgBoot_InitSubsystems(void);

@@ -204,7 +204,7 @@ extern s16 g_egboot_w11_fade_overlay_timer;
 
 /* External callees */
 extern void EgBoot_UploadGsTexture(void *src, s32 tbp, s32 dsax, s32 dsay, s32 width, s32 height, s32 psm);
-extern void func_00106778(EgBootW11SceneNode *node, s32 mode, void (*callback)(void));
+extern void EgBoot_DispatchNodeRender(EgBootW11SceneNode *node, s32 mode, void (*callback)(void));
 extern void GifDma_SendDefaultChain(void);
 extern EgBootW11Qword *EgBoot_AppendSpriteGifQuad(
     EgBootW11Qword *out_pkt,
@@ -218,10 +218,6 @@ extern void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc);
 extern u64 CRT____fixunssfdi(f32 value);
 
 /* Static inline helpers to keep .c free of raw pointer casts */
-static inline u32 egboot_w11_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
 static inline EgBootW11Qword *egboot_w11_gif_buf(u32 buf_idx) {
     return (EgBootW11Qword *)(void *)g_egcore_gif_buffers[buf_idx];
 }

@@ -125,11 +125,12 @@ void EgCore_FlushGifPacket(s32 eop_back_words) {
         return;
     }
     g_egcore_gif_cursor[-eop_back_words] |= 0x8000U;
-    EgCore_SubmitGifDma(g_egcore_gif_buffers[g_egcore_gif_buffer_index]);
+    EgCore_SendGifPacketWordsBase(packet_base, qword_count);
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0U) ? 1U : 0U;
 }
 
-void EgCore_UpdateModelMatrixAndQuad(EgCoreModelUnit *model_unit) {
+void EgCore_UpdateModelMatrixAndQuad(void *model_unit_raw) {
+    EgCoreModelUnit *model_unit = model_unit_raw;
     EgCoreMeshCtrl *mesh_ctrl = model_unit->mesh_ctrl;
     EgCoreMeshPacket *dma_packet;
     u8 frame_index;
@@ -137,8 +138,8 @@ void EgCore_UpdateModelMatrixAndQuad(EgCoreModelUnit *model_unit) {
     if (mesh_ctrl == NULL) {
         return;
     }
-    EgCore_UpdateModelTransforms(model_unit);
-    EgCore_BuildModelSkinMatrices(model_unit, 1);
+    EgCore_SelectModelAnimClip(model_unit, 0);
+    EgField_CancelActiveEntityAction(model_unit, 1);
     dma_packet = mesh_ctrl->dma_packet;
     if (dma_packet != NULL) {
         frame_index = model_unit->anim_ctrl->active_track->frame_index;
@@ -163,7 +164,7 @@ void EgCore_TriggerOverlaySlotCheck(void) {
     if (slot_id == 0xFFU) {
         return;
     }
-    action_result = EgCore_CheckHudSlotAction((s32)side_index, 8, (s32)slot_id);
+    action_result = EgScript_ConsumeSlotActionCharge((s32)side_index, 8, (s32)slot_id);
     if (action_result != -1) {
         g_egcore_hud_overlay.secondary_timer = 0x50U;
     }

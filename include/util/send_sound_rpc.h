@@ -30,14 +30,6 @@ extern s32 SCE__sceSifCallRpc(
     void (*end_function)(void *),
     void *end_param);
 
-static inline s32 egutil_w17_ptr_to_s32(const void *ptr) {
-    return (s32)(uintptr_t)ptr;
-}
-
-static inline void *egutil_w17_u32_to_ptr(u32 addr) {
-    return (void *)(uintptr_t)addr;
-}
-
 s32 EgUtil_SendSoundRpcCmd(
     s32 sync_mode,
     s32 rpc_cmd,

@@ -102,7 +102,7 @@ void EgScript_ResetActorAndSetSubMode1(EgScriptW13Actor *actor) {
 }
 
 void EgScript_UpdateDirectionalTurnAnim(EgScriptW13Actor *actor, EgScriptW13State *state) {
-    s32 anim_id = (func_001B0380(state->angle_14, actor->rot_20.y) < 0.0f) ? 2 : 3;
+    s32 anim_id = (EgUtil_AngleSignedDiff(state->angle_14, actor->rot_20.y) < 0.0f) ? 2 : 3;
     f32 step;
 
     state->phase_09 = (u8)anim_id;

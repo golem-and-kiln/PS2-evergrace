@@ -12,8 +12,8 @@ s32 EgCore_CheckEntityMeshBounds(const EgCoreProbeEntity *target, const EgCorePr
     s32 has_bones;
     s32 i;
 
-    yaw_angle = EgCore_NormalizeYawAngle(source->yaw_angle);
-    sceVu0RotMatrixY(rot_mat, g_egcore_unit_rot_matrix, yaw_angle);
+    yaw_angle = EgUtil_WrapAngle(source->yaw_angle);
+    sceVu0RotMatrixY(rot_mat, g_egfield_identity_matrix, yaw_angle);
     sceVu0TransMatrix(rot_mat, rot_mat, &source->origin);
 
     mesh_ctrl = source->mesh_ctrl;

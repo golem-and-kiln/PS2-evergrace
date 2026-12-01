@@ -278,26 +278,26 @@ extern s32 g_egmenu_w9_slot_tags[EGMENU_W9_SLOT_CACHE_LEN];
 extern u32 g_egmenu_w9_slot_buffers[EGMENU_W9_SLOT_CACHE_LEN];
 
 /* External callees */
-extern void func_001020E0(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern void EgBoot_SetGsTest(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern void EgBoot_SetGsAlpha(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 fix);
 extern void EgBoot_UploadGsTexture(void *src, s32 tbp, s32 dsax, s32 dsay, s32 width, s32 height, s32 psm);
 extern s32 EgBoot_DownloadGsTexture(void *dst, s32 sbp, s32 ssax, s32 ssay, s32 width, s32 height, s32 psm);
-extern void func_00106650(EgMenuW9MeshCtx *ctx);
-extern void func_00106778(EgMenuW9MeshCtx *ctx, s32 mode, void (*callback)(void));
-extern void func_00108D08(void);
+extern void EgBoot_UploadNodeEquipTexture(EgMenuW9MeshCtx *ctx);
+extern void EgBoot_DispatchNodeRender(EgMenuW9MeshCtx *ctx, s32 mode, void (*callback)(void));
+extern void EgBoot_LightClampVerts(void);
 extern void EgBoot_UpdateNodeTransformFlip(void);
 extern void EgBoot_UpdateNodeTransformModeB(void);
 extern void EgBoot_SubmitMeshGifTextured(void);
-extern void func_0010EF58(void);
+extern void EgBoot_TransformProjectClipVerts(void);
 extern void EgCore_EmitDmaAaLine(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 color, s32 z_val);
-extern void func_0011AC58(s32 x, s32 y, s32 w, s32 h, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
+extern void EgCore_EmitDmaShadedColorRect(s32 x, s32 y, s32 w, s32 h, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
 extern void *EgCore_BeginGifTexPacket(const u64 *tex0_data);
-extern void func_0011B030(const void *tex_spec, const void *glyph_uv, s32 x, s32 y, s32 alpha, u32 color, s32 z_val);
+extern void EgCore_EmitDmaTexSprite(const void *tex_spec, const void *glyph_uv, s32 x, s32 y, s32 alpha, u32 color, s32 z_val);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern void EgCore_DrawDigitString(s32 value, s32 flags, s32 x, s32 y, s32 color, s32 z_val);
 extern void EgCore_DrawFormattedText(const char *text, s32 x, s32 y, s32 alpha, s32 z_val, s32 color, s32 glow);
-extern s32 func_0011E170(void *rig, s32 kind, s32 item_id, s32 slot_idx);
-extern s32 func_0011E458(EgMenuW9EquipSlot *slot, EgMenuW9RigPart *rig, s32 kind, const EgMenuW9Vec4 *p0, const EgMenuW9Vec4 *p1, const EgMenuW9Vec4 *scale);
+extern s32 EgCore_InitDrawSlot(void *rig, s32 kind, s32 item_id, s32 slot_idx);
+extern s32 EgCore_InitEntitySlot(EgMenuW9EquipSlot *slot, EgMenuW9RigPart *rig, s32 kind, const EgMenuW9Vec4 *p0, const EgMenuW9Vec4 *p1, const EgMenuW9Vec4 *scale);
 extern void EgCore_ScrollModelUvCoords(void *rig, s32 delta_u, s32 delta_v);
 extern s32 EgField_CancelActiveEntityAction(EgMenuW9MeshCtx *ctx, s32 mode);
 extern s32 EgField_AllocTrackLink(EgMenuW9RigPart *rig, s32 target_id);
@@ -305,7 +305,7 @@ extern void *EgField_AdvancePacketChainA(void *packet, u32 count);
 extern void *EgField_AdvancePacketChainB(void *packet, u32 count);
 extern void *EgField_OffsetTexPacketChain(void *head, u32 tbp_offset, u32 cbp_offset, u32 count);
 extern void EgField_UpdateSkyMatrices(void);
-extern s32 func_0014F030(s32 cat_a, s32 cat_b, s32 item_idx);
+extern s32 EgScript_GetGroupSlotByte04(s32 cat_a, s32 cat_b, s32 item_idx);
 extern void EgScript_FreeSlotTag(s32 tag);
 extern s32 EgScript_AllocSlotTag(s32 tag);
 struct EgStageW9SubMenu;
@@ -318,16 +318,16 @@ extern void EgCombat_InitTextBox(u8 *slot, s32 x, s32 y, s32 flags, const char *
 extern void EgCombat_UpdateAndDrawTextBox(EgMenuW9TextBoxState *box, s32 draw_mode);
 extern void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, EgMenuW9OptionsState *opt);
 extern const char *StringTable_GetEntry(s32 category, s32 string_index);
-extern void func_0016ED18(s32 player_idx, s32 slot_idx, s32 tag, s32 entry_id, u32 buf_addr);
+extern void EgMenu_RegisterQueueSlot(s32 player_idx, s32 slot_idx, s32 tag, s32 entry_id, u32 buf_addr);
 extern void EgCombat_ResetQueueRow(s32 bank_index, s32 row_index);
-extern void func_0016FFA8(void *attach_slot, u32 *cursor_ptr);
-extern s32 func_001A7688(s32 *handle_out, u32 *buf, u32 bank_id);
-extern s32 func_001A76F8(s32 *handle);
+extern void EgMenu_InitActionTimeline(void *attach_slot, u32 *cursor_ptr);
+extern s32 EgWorld_ReloadSoundHandleBank(s32 *handle_out, u32 *buf, u32 bank_id);
+extern s32 EgWorld_StopAndReleaseSoundHandle(s32 *handle);
 extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 sfx_id, s32 param_a, s32 param_b, s32 volume, s32 pan);
-extern s32 func_001A9670(s32 wait_flag);
+extern s32 EgWorld_PollAndReleaseActiveVoice(s32 wait_flag);
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
 extern u32 Memory_AlignUp(u32 address, s32 alignment);
-extern void func_001B06B8(s32 channel, u32 buffer_addr, s32 mode, s32 transfer_size);
+extern void EgUtil_StartCdRead(s32 channel, void *dst_buf, s32 mode, s32 transfer_size);
 extern s32 EgUtil_PollCdStream(s32 channel);
 extern s32 sceGsSyncPath(s32 mode, s32 timeout);
 extern char *strcat(char *dst, const char *src);
@@ -355,14 +355,6 @@ static inline void egmenu_w9_kick_dmac_d2(u32 madr_phys, u32 qwc) {
     *EGMENU_W9_GIF_D2_QWC = qwc;
     *EGMENU_W9_GIF_D2_MADR = madr_phys;
     *EGMENU_W9_GIF_D2_CHCR = EGMENU_W9_DMAC_CHCR_ACTIVE;
-}
-
-static inline u32 egmenu_w9_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
-static inline void *egmenu_w9_u32_to_ptr(u32 addr) {
-    return (void *)(uintptr_t)addr;
 }
 
 static inline u32 egmenu_w9_ptr_word_diff(u32 end_addr, const void *start) {
@@ -396,8 +388,8 @@ static inline void *egmenu_w9_packet_after_header(u32 *packet_cursor) {
 }
 
 static inline void egmenu_w9_set_slot_callbacks(EgMenuW9EquipSlot *slot) {
-    slot->cb_124 = func_0010EF58;
-    slot->cb_12c = func_00108D08;
+    slot->cb_124 = EgBoot_TransformProjectClipVerts;
+    slot->cb_12c = EgBoot_LightClampVerts;
     slot->cb_130 = EgBoot_SubmitMeshGifTextured;
     slot->cb_128 = 0U;
 }

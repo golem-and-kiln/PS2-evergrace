@@ -316,31 +316,31 @@ extern void EgField_UpdateAndResolveCollisions(struct EgFieldActor *actor, struc
 extern void EgBoot_SubmitMeshGifTextured(void);
 
 /* Unnamed callees */
-extern s32 func_001030E8(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 s0);
-extern void func_00108D08(void);
-extern s32 func_0010B338(u8 *arg);
-extern void func_0010EF58(void);
-extern s32 func_0011E170(void *rig, s32 kind, s32 item_id, s32 slot_idx);
-extern s32 func_0011E458(EgFieldW7EquipSlot *slot, void *rig, s32 kind, const EgFieldW7Vec4 *p0, const EgFieldW7Vec4 *p1, const EgFieldW7Vec4 *scale);
-extern void func_00123EC0(s32 mode);
-extern void func_00124CF8(s32 mode);
-extern void func_001253E8(void);
-extern void func_001253F8(void);
-extern void func_00125B78(s32 mode);
-extern void func_0012BC38(EgFieldW7ActorBody *actor);
-extern void func_0016E840(void);
-extern s32 func_0016E850(void);
-extern void func_0016FFA8(void *attach_slot, u32 *cursor_ptr);
-extern s32 func_00192818(const u8 *text_a, const u8 *text_b, s32 x, s32 y, s32 line_h, s32 flag, s32 count);
-extern s32 func_00194458(void);
-extern s32 func_00195960(void);
-extern s32 func_001A7688(s32 *handle_out, u32 *buf, u32 bank_id);
-extern s32 func_001A76F8(s32 *handle);
-extern s32 func_001A8CC8(void);
-extern s32 func_001A9670(s32 wait_flag);
-extern s32 func_001A8658(void *vec, s32 sfx_handle, s32 bank_id, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8);
-extern f32 func_001B0380(f32 a, f32 b);
-extern f32 func_001B03C0(f32 a, f32 b);
+extern s32 EgBoot_CopyGsVramImage(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 s0);
+extern void EgBoot_LightClampVerts(void);
+extern s32 EgBoot_SubmitSpriteOverlayGif(u8 *arg);
+extern void EgBoot_TransformProjectClipVerts(void);
+extern s32 EgCore_InitDrawSlot(void *rig, s32 kind, s32 item_id, s32 slot_idx);
+extern s32 EgCore_InitEntitySlot(EgFieldW7EquipSlot *slot, void *rig, s32 kind, const EgFieldW7Vec4 *p0, const EgFieldW7Vec4 *p1, const EgFieldW7Vec4 *scale);
+extern void EgField_UpdatePlayerActionState(s32 mode);
+extern void EgField_DispatchPlayerStateAndRootMotion(s32 mode);
+extern void EgField_ProcessPlayerCollision(void);
+extern void EgField_UpdateLockOnTargets(void);
+extern void EgField_FindTargetEntity(s32 mode);
+extern void EgField_ProcessActorCollision(EgFieldW7ActorBody *actor);
+extern void EgMenu_RebuildPlayer0BaseEquipSlots(void);
+extern s32 EgMenu_RebuildPlayer1BaseEquipSlots(void);
+extern void EgMenu_InitActionTimeline(void *attach_slot, u32 *cursor_ptr);
+extern s32 EgAnim_DrawTextGrid(const u8 *text_a, const u8 *text_b, s32 x, s32 y, s32 line_h, s32 flag, s32 count);
+extern s32 EgAnim_RecalcPartyEquipStats(void);
+extern s32 EgAnim_UpdateStatusTimersAndRegen(void);
+extern s32 EgWorld_ReloadSoundHandleBank(s32 *handle_out, u32 *buf, u32 bank_id);
+extern s32 EgWorld_StopAndReleaseSoundHandle(s32 *handle);
+extern s32 EgWorld_StopBgmStream(void);
+extern s32 EgWorld_PollAndReleaseActiveVoice(s32 wait_flag);
+extern s32 EgWorld_PlaySoundEffectAtPos(void *vec, s32 sfx_handle, s32 bank_id, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8);
+extern f32 EgUtil_AngleSignedDiff(f32 a, f32 b);
+extern f32 EgUtil_AngleAbsDiff(f32 a, f32 b);
 
 /* Lifted functions */
 void EgField_UpdatePlayerAndSceneFrame(void);
@@ -574,9 +574,9 @@ static inline void egfield_w7_set_equip_callbacks(EgFieldW7EquipSlot *slot, cons
     slot->anim_state = src->anim_state;
     slot->fade_ctrl = src->fade_ctrl;
     slot->render_data = src->render_data;
-    slot->cb_124 = func_0010EF58;
+    slot->cb_124 = EgBoot_TransformProjectClipVerts;
     slot->cb_128 = 0U;
-    slot->cb_12c = func_00108D08;
+    slot->cb_12c = EgBoot_LightClampVerts;
     slot->cb_130 = EgBoot_SubmitMeshGifTextured;
 }
 

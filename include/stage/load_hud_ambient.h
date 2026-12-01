@@ -164,11 +164,11 @@ extern void EgField_UpdateAndResolveCollisions(
     f32 diameter,
     f32 step_height
 );
-extern void func_0014DAF0(EgStageW11EntityNode1B0 *entity);
+extern void EgScript_UpdateActorBoundsAndCollision(EgStageW11EntityNode1B0 *entity);
 extern void Memory_ZeroWords(void *dst, s32 word_count);
-extern s32 func_001BBF98(void);
+extern s32 EgUtil_InitMemoryCard(void);
 extern u32 Memory_AlignUp(u32 value, u32 alignment);
-extern void func_001B06B8(s32 channel, u32 buf_addr, u32 offset, u32 size);
+extern void EgUtil_StartCdRead(s32 channel, u32 buf_addr, u32 offset, u32 size);
 extern void EgMenu_DrawTransitionScreen(s32 wait_mode);
 extern s32 EgUtil_PollCdStream(s32 channel);
 extern void *EgField_UploadTexAndClut(void *tex_header);

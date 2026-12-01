@@ -127,7 +127,7 @@ s32 EgUtil_TransferSoundBankToSpu(s32 slot_index, s32 mode) {
     s32 sent;
 
     slot->reserved_1a = (s8)mode;
-    sent = func_001B6698(1, 0x90, (s32)(s8)mode, 0, slot->addr_08, slot->base_addr, slot->size_14);
+    sent = EgUtil_SendSoundRpcCmd(1, 0x90, (s32)(s8)mode, 0, slot->addr_08, slot->base_addr, slot->size_14);
     return ((u32)sent == slot->size_14) ? 0 : -1;
 }
 
@@ -142,13 +142,13 @@ void EgUtil_SendSoundStreamSlot(s32 stream_idx) {
     if ((u32)stream_idx < EGUTIL_W12_STREAM_SLOT_COUNT) {
         mgr->stream_cmd_buf = mgr->stream_slots[stream_idx];
     }
-    func_001B6698(1, 0x40070, &mgr->stream_cmd_buf);
+    EgUtil_SendSoundRpcCmd(1, 0x40070, &mgr->stream_cmd_buf);
 }
 
 u32 MovieOut_GetReadSlot(const EgUtilW12MovieRingState *ring_state) {
     s32 read_idx;
 
-    if (func_001B37B0(ring_state) != 0) {
+    if (MovieOut_IsEmpty(ring_state) != 0) {
         return 0U;
     }
 
@@ -169,7 +169,7 @@ s32 EgUtil_SetAuxSoundSlotParam(s32 aux_slot, s32 param) {
         return -1;
     }
 
-    return (func_001B6698(1, 0x2030, aux->param_c, param) == 0) ? 0 : -1;
+    return (EgUtil_SendSoundRpcCmd(1, 0x2030, aux->param_c, param) == 0) ? 0 : -1;
 }
 
 s32 EgUtil_InitMemoryCard(void) {
@@ -221,7 +221,7 @@ s32 EgUtil_ResumeAuxSoundSlot(s32 aux_slot) {
         return -1;
     }
 
-    return (func_001B6698(1, 0x2060, aux->param_c) == 0) ? 0 : -1;
+    return (EgUtil_SendSoundRpcCmd(1, 0x2060, aux->param_c) == 0) ? 0 : -1;
 }
 
 s32 EgUtil_StartCdSeek(s32 file_idx, u32 sector_offset) {
@@ -265,7 +265,7 @@ s32 EgUtil_StopAuxSoundSlot(s32 aux_slot) {
         return -1;
     }
 
-    return (func_001B6698(1, 0x2040, aux->param_c) == 0) ? 0 : -1;
+    return (EgUtil_SendSoundRpcCmd(1, 0x2040, aux->param_c) == 0) ? 0 : -1;
 }
 
 s32 EgUtil_PauseAuxSoundSlot(s32 aux_slot) {
@@ -280,7 +280,7 @@ s32 EgUtil_PauseAuxSoundSlot(s32 aux_slot) {
         return -1;
     }
 
-    return (func_001B6698(1, 0x2050, aux->param_c) == 0) ? 0 : -1;
+    return (EgUtil_SendSoundRpcCmd(1, 0x2050, aux->param_c) == 0) ? 0 : -1;
 }
 
 s32 EgUtil_FreeSoundStreamSlot(s32 stream_idx) {
@@ -339,7 +339,7 @@ s32 EgUtil_SetSoundSlotVolume(s32 slot_index, s32 volume) {
         return -1;
     }
 
-    func_001B6698(1, 0x1060, (s32)slot->slot_id, clamped_vol);
+    EgUtil_SendSoundRpcCmd(1, 0x1060, (s32)slot->slot_id, clamped_vol);
     return 0;
 }
 

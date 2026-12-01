@@ -113,18 +113,15 @@ extern EgWorldW6PromptUv g_egworld_w6_prompt_uv_left_b;
 extern EgWorldW6PromptUv g_egworld_w6_prompt_uv_right_a;
 extern EgWorldW6PromptUv g_egworld_w6_prompt_uv_right_b;
 
-extern void *PoolAlpha_AllocSlot(void);
-extern void EgWorld_UpdateParticleQuadTask(EgWorldW6ParticleQuadTask *task);
-extern void EgWorld_AudioResetAux(s32 bgm_id);
-extern void EgWorld_StopAllMcAudio(s32 voice_id);
-extern void EgWorld_FreeVoiceHandle(s32 sound_handle);
-extern void EgWorld_StopActiveBgm(void);
-extern void EgWorld_ClearSoundChannels(void);
-extern void EgWorld_PlaySfx(s32 category, s32 sfx_id, s32 volume);
+extern void EgWorld_SetMainSoundBanksVolume(s32 bgm_id);
+extern void EgWorld_FreeSoundStreamSlot(s32 voice_id);
+extern void EgWorld_ReleaseChannelSlot(s32 sound_handle);
+extern void EgWorld_StopBgmStream(void);
+extern void EgWorld_ResetChannelSlots(void);
 extern void EgUtil_SetChannelMode(s32 ch, s32 mode, s32 arg);
-extern s32 EgWorld_McGetCommandResult(void);
 extern s32 EgUtil_QueueCardProbe(s32 slot_index, s32 mode);
-extern void EgWorld_SpawnTextStrip(
+extern void EgEquip_UpdateLockedTarget(s32 flag);
+extern void EgCore_EmitDmaTexSprite(
     const EgWorldW6PromptDesc *desc,
     const EgWorldW6PromptUv *uv,
     s32 pos_x,

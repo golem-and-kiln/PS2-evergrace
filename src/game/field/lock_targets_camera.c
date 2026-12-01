@@ -341,7 +341,7 @@ void EgField_UpdateLockOnTargets(void) {
         if (dist_xz_b <= node->radius_208 + g_egfield_w9_target_detect_extra_a) {
             max_dy = node->half_height_204 + player->base_y_2a8;
             if (dy <= max_dy && -max_dy <= dy) {
-                cam_yaw_diff = func_001B03C0(yaw, g_egmenu_fx_zero_vec.y);
+                cam_yaw_diff = EgUtil_AngleAbsDiff(yaw, g_egmenu_fx_zero_vec.y);
                 if (cam_yaw_diff < best_cam_diff) {
                     best_cam_diff = cam_yaw_diff;
                     best_cam_pitch = pitch;
@@ -369,7 +369,7 @@ void EgField_UpdateLockOnTargets(void) {
             continue;
         }
 
-        yaw_diff = func_001B03C0(yaw, player->rot.y);
+        yaw_diff = EgUtil_AngleAbsDiff(yaw, player->rot.y);
         if (node->rig->info->range_mode_134 == 0U) {
             yaw_limit = (f32)g_egfield_camera_ptr->info->target_fov_4e * g_egfield_w9_target_fov_scale;
         } else {
@@ -415,7 +415,7 @@ void EgField_UpdateLockOnTargets(void) {
             if (dist_a <= root->body_radius_2ac + g_egfield_w9_target_detect_extra_b) {
                 max_dy = root->base_y_2a8 + player->base_y_2a8;
                 if (dy <= max_dy && -max_dy <= dy) {
-                    cam_yaw_diff = func_001B03C0(yaw, g_egfield_env_matrices.cam_rot.y);
+                    cam_yaw_diff = EgUtil_AngleAbsDiff(yaw, g_egfield_env_matrices.cam_rot.y);
                     if (cam_yaw_diff < best_cam_diff) {
                         best_cam_diff = cam_yaw_diff;
                         best_cam_pitch = pitch;
@@ -428,7 +428,7 @@ void EgField_UpdateLockOnTargets(void) {
             if (dist_b <= player->body_radius_2ac + root->body_radius_2ac + 500.0f) {
                 max_dy = root->base_y_2a8 + player->base_y_2a8;
                 if (dy <= max_dy && -max_dy <= dy) {
-                    yaw_diff = func_001B03C0(yaw, player->rot.y);
+                    yaw_diff = EgUtil_AngleAbsDiff(yaw, player->rot.y);
                     if (yaw_diff <= g_egfield_w9_target_root_fov_limit && yaw_diff < best_yaw_diff) {
                         best_yaw_diff = yaw_diff;
                         if (dist_b < best_dist) {
@@ -588,8 +588,8 @@ void EgField_UpdateCameraAndSky(s32 reset_mode) {
                                                  10.0f);
                 }
 
-                yaw_diff_x = func_001B0380(g_egfield_spawn_pos.rot.x, g_egfield_env_matrices.cam_rot.x);
-                yaw_diff_y = func_001B0380(g_egfield_spawn_pos.rot.y, g_egfield_env_matrices.cam_rot.y);
+                yaw_diff_x = EgUtil_AngleSignedDiff(g_egfield_spawn_pos.rot.x, g_egfield_env_matrices.cam_rot.x);
+                yaw_diff_y = EgUtil_AngleSignedDiff(g_egfield_spawn_pos.rot.y, g_egfield_env_matrices.cam_rot.y);
 
                 if (slot_12 == 0) {
                     if (g_egfield_spawn_pos.state_2a0 > 0) {
@@ -618,7 +618,7 @@ void EgField_UpdateCameraAndSky(s32 reset_mode) {
                     if (g_egfield_player_status.cam_target_flag_e2 != 0U) {
                         g_egfield_stage_work_a.rot.y = g_egfield_env_matrices.cam_rot.y;
                     } else {
-                        f32 diff_val = func_001B03C0(g_egfield_w9_cam_yaw_diff_base, yaw_diff_y);
+                        f32 diff_val = EgUtil_AngleAbsDiff(g_egfield_w9_cam_yaw_diff_base, yaw_diff_y);
                         g_egfield_stage_work_a.rot.y = g_egfield_spawn_pos.rot.y;
                         if (diff_val < g_egfield_w9_cam_yaw_diff_limit) {
                             g_egfield_stage_work_a.rot.y = g_egfield_env_matrices.cam_rot.y;
@@ -690,7 +690,7 @@ void EgField_UpdateCameraAndSky(s32 reset_mode) {
 
                 {
                     f32 signed_yaw = (0.0f < yaw_diff_y) ? yaw_diff_y : -yaw_diff_y;
-                    f32 yaw_err = g_egfield_w9_cam_yaw_bias_base - func_001B03C0(g_egfield_w9_cam_yaw_bias_base, signed_yaw);
+                    f32 yaw_err = g_egfield_w9_cam_yaw_bias_base - EgUtil_AngleAbsDiff(g_egfield_w9_cam_yaw_bias_base, signed_yaw);
 
                     if (slot_12 == 0) {
                         f32 scale = (0.0f <= yaw_diff_y) ? 1800.0f : -1800.0f;
@@ -732,7 +732,7 @@ void EgField_UpdateCameraAndSky(s32 reset_mode) {
                                              0.5f,
                                              20.0f);
                 if (g_egfield_stage_work_a.active_flag == 0U && slot_12 != 0) {
-                    func_001AFCA8(&g_egfield_stage_work_a.follow_target,
+                    EgWorld_ClampedLerpStepVec3Towards(&g_egfield_stage_work_a.follow_target,
                                   &g_egfield_stage_work_a.follow_offset,
                                   g_egfield_w9_cam_follow_vec_ratio,
                                   g_egfield_w9_cam_follow_rot_min,

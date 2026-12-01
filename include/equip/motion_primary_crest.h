@@ -101,9 +101,16 @@ typedef struct EgEquipEffectSlot {
 } EgEquipEffectSlot;
 
 typedef struct EgEquipEntityRecord {
-    u8 padding_00[0xB4];
-    u8 primary_flag;
-    u8 secondary_flag;
+    u8 padding_00[0x6B];
+    u8 flag_6b;
+    u8 padding_6c[0x48];
+    union {
+        struct {
+            u8 primary_flag;
+            u8 secondary_flag;
+        };
+        u16 flag_b4;
+    };
     u8 padding_b6[0x3A];
 } EgEquipEntityRecord;
 
@@ -113,16 +120,16 @@ typedef struct EgEquipFlagState {
     u32 secondary_flags[4];
 } EgEquipFlagState;
 
-extern EgEquipFlagState g_egequip_flag_state;
+extern EgEquipFlagState g_egcore_hud_overlay;
 extern EgEquipEffectSlot g_egequip_effect_slots[16];
-extern EgEquipEntityRecord g_egequip_entity_records[];
+extern EgEquipEntityRecord g_egcore_model_specs[];
 extern f32 g_egequip_speed_multiplier;
 extern f32 g_egequip_scale_step;
 extern s32 g_egequip_active_count;
 
-void func_0013BAD0(EgEquipEntity *entity, EgEquipMotionState *motion, s32 mode);
-void func_001AF4D0(EgEquipTransform *transform, f32 target_angle, f32 rate);
-f32 func_001B02F8(f32 angle);
+s32 EgEquip_ApplyActionRootMotionAndAdvance(void *entity, void *motion, s32 play_anim);
+f32 EgWorld_StepWrappedAngle(void *angle_or_transform, f32 target_angle, f32 rate);
+f32 EgUtil_WrapAngle(f32 angle);
 s32 rand(void);
 
 void EgEquip_UpdateEntityVisualScale(EgEquipEntity *entity, const EgEquipScaleConfig *config);

@@ -156,14 +156,14 @@ void EgUtil_SetFontColor(const EgUtilW13FontColor *color) {
 
 void EgUtil_EnableSoundSystem(void) {
     if (g_egutil_slot_table->flag_4d6 != 1U) {
-        func_001B6698(1, 0x40);
+        EgUtil_SendSoundRpcCmd(1, 0x40);
         g_egutil_slot_table->flag_4d6 = 1U;
     }
 }
 
 void EgUtil_DisableSoundSystem(void) {
     if (g_egutil_slot_table->flag_4d6 != 0U) {
-        func_001B6698(1, 0x50);
+        EgUtil_SendSoundRpcCmd(1, 0x50);
         g_egutil_slot_table->flag_4d6 = 0U;
     }
 }
@@ -181,7 +181,7 @@ s32 EgUtil_FindFreeSoundSlot(void) {
 }
 
 s32 EgUtil_QuerySoundTransferStatus(s32 mode) {
-    return func_001B6698(1, 0x80, mode, 0);
+    return EgUtil_SendSoundRpcCmd(1, 0x80, mode, 0);
 }
 
 s32 EgUtil_StartAuxSoundSlot(s32 aux_slot) {
@@ -192,16 +192,16 @@ s32 EgUtil_StartAuxSoundSlot(s32 aux_slot) {
     }
 
     mgr = g_egutil_slot_table;
-    return func_001B6698(1, 0x2010, mgr->aux_slots[aux_slot].param_c);
+    return EgUtil_SendSoundRpcCmd(1, 0x2010, mgr->aux_slots[aux_slot].param_c);
 }
 
 s32 EgUtil_SetAuxSoundSlotVolume(s32 aux_slot, s32 volume) {
     const EgUtilW13SoundMgr *mgr = g_egutil_slot_table;
     s32 clamped_vol = (s32)(s16)volume;
 
-    return func_001B6698(1, 0x1060, mgr->aux_slots[aux_slot].param_c, clamped_vol);
+    return EgUtil_SendSoundRpcCmd(1, 0x1060, mgr->aux_slots[aux_slot].param_c, clamped_vol);
 }
 
 s32 EgUtil_StartSoundStreamEx(s32 handle, s32 param_a, s32 param_b) {
-    return (func_001B6698(1, 0x30C0, handle, param_a, param_b) == 0) ? handle : -1;
+    return (EgUtil_SendSoundRpcCmd(1, 0x30C0, handle, param_a, param_b) == 0) ? handle : -1;
 }

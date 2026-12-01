@@ -4,23 +4,23 @@
 void EgActor_UpdateStrafeMotion(EgActorFighter *entity, EgActorFighterAi *ai_state) {
     f32 signed_diff;
 
-    signed_diff = func_001B0380(
+    signed_diff = EgUtil_AngleSignedDiff(
         ai_state->target_metrics.target_yaw + g_egactor_strafe_yaw_probe_offset,
-        g_egactor_player_yaw);
+        g_egcore_hud_default_scale);
     if (signed_diff < 0.0f) {
-        func_001AF4D0(
+        EgWorld_StepWrappedAngle(
             &entity->yaw,
             ai_state->target_metrics.target_yaw - g_egactor_strafe_left_yaw_offset,
             entity->archetype->params->turn_rate_strafe * g_egactor_strafe_left_turn_scale);
     } else {
-        func_001AF4D0(
+        EgWorld_StepWrappedAngle(
             &entity->yaw,
             ai_state->target_metrics.target_yaw + g_egactor_strafe_right_yaw_offset,
             entity->archetype->params->turn_rate_strafe * g_egactor_strafe_right_turn_scale);
     }
 
     ai_state->anim_id = (ai_state->target_metrics.target_dist < g_egactor_strafe_fast_dist) ? 4 : 5;
-    func_00120920(entity, ai_state->anim_id, 1);
+    EgField_UpdateEntityAnim(entity, ai_state->anim_id, 1);
 
     entity->pos_x -= entity->motion_ctrl->delta->forward * sinf(entity->yaw);
     entity->pos_z -= entity->motion_ctrl->delta->forward * CRT__cosf(entity->yaw);
@@ -34,7 +34,7 @@ void EgActor_UpdateWarpBehindPlayer(EgActorFighter *entity, EgActorFighterAi *ai
     f32 scale;
 
     ai_state->anim_id = 0;
-    func_00120920(entity, 0, 1);
+    EgField_UpdateEntityAnim(entity, 0, 1);
 
     ai_state->aux_state.warp_timer++;
     warp_timer = ai_state->aux_state.warp_timer;
@@ -43,7 +43,7 @@ void EgActor_UpdateWarpBehindPlayer(EgActorFighter *entity, EgActorFighterAi *ai
             ai_state->aux_state.warp_timer = 0;
             ai_state->action_active = 0;
         }
-        func_001AF4D0(
+        EgWorld_StepWrappedAngle(
             &entity->yaw,
             ai_state->target_metrics.target_yaw,
             entity->archetype->params->turn_rate_warp * g_egactor_warp_turn_scale);
@@ -58,9 +58,9 @@ void EgActor_UpdateWarpBehindPlayer(EgActorFighter *entity, EgActorFighterAi *ai
         entity->scale_z = scale;
         entity->scale_y = scale;
         if (ai_state->aux_state.warp_timer == 12U) {
-            entity->pos_x = g_egactor_player_coord.pos_x - (sinf(g_egactor_player_coord.yaw) * g_egactor_warp_behind_dist);
-            entity->pos_z = g_egactor_player_coord.pos_z - (CRT__cosf(g_egactor_player_coord.yaw) * g_egactor_warp_behind_dist);
-            entity->yaw = g_egactor_player_coord.yaw;
+            entity->pos_x = g_egfield_spawn_pos.pos_x - (sinf(g_egfield_spawn_pos.yaw) * g_egactor_warp_behind_dist);
+            entity->pos_z = g_egfield_spawn_pos.pos_z - (CRT__cosf(g_egfield_spawn_pos.yaw) * g_egactor_warp_behind_dist);
+            entity->yaw = g_egfield_spawn_pos.yaw;
         }
     } else {
         ai_state->invuln_flag = 1;
@@ -75,8 +75,8 @@ void EgActor_UpdateHoverFlight(EgActorFighter *entity, EgActorFighterAi *ai_stat
     f32 target_y;
 
     ai_state->anim_id = 4;
-    func_00120920(entity, 4, 1);
-    func_001AF4D0(&entity->yaw, ai_state->target_metrics.target_yaw, g_egactor_hover_turn_step);
+    EgField_UpdateEntityAnim(entity, 4, 1);
+    EgWorld_StepWrappedAngle(&entity->yaw, ai_state->target_metrics.target_yaw, g_egactor_hover_turn_step);
 
     entity->pos_x -= entity->motion_ctrl->delta->forward * sinf(entity->yaw);
     entity->pos_z -= entity->motion_ctrl->delta->forward * CRT__cosf(entity->yaw);
@@ -108,7 +108,7 @@ void EgActor_UpdateBoundedWarpBehindPlayer(EgActorFighter *entity, EgActorFighte
 
     ai_state->anim_id = 0;
     ai_state->invuln_flag = 1;
-    func_00120920(entity, 0, 1);
+    EgField_UpdateEntityAnim(entity, 0, 1);
 
     ai_state->aux_state.warp_timer++;
     warp_timer = ai_state->aux_state.warp_timer;
@@ -117,7 +117,7 @@ void EgActor_UpdateBoundedWarpBehindPlayer(EgActorFighter *entity, EgActorFighte
             ai_state->aux_state.warp_timer = 0;
             ai_state->action_active = 0;
         }
-        func_001AF4D0(
+        EgWorld_StepWrappedAngle(
             &entity->yaw,
             ai_state->target_metrics.target_yaw,
             entity->archetype->params->turn_rate_warp * g_egactor_bounded_warp_turn_scale);
@@ -131,8 +131,8 @@ void EgActor_UpdateBoundedWarpBehindPlayer(EgActorFighter *entity, EgActorFighte
         entity->scale_z = scale;
         entity->scale_y = scale;
         if (ai_state->aux_state.warp_timer == 12U) {
-            entity->pos_x = g_egactor_player_coord.pos_x - (sinf(g_egactor_player_coord.yaw) * g_egactor_bounded_warp_behind_dist);
-            entity->pos_z = g_egactor_player_coord.pos_z - (CRT__cosf(g_egactor_player_coord.yaw) * g_egactor_bounded_warp_behind_dist);
+            entity->pos_x = g_egfield_spawn_pos.pos_x - (sinf(g_egfield_spawn_pos.yaw) * g_egactor_bounded_warp_behind_dist);
+            entity->pos_z = g_egfield_spawn_pos.pos_z - (CRT__cosf(g_egfield_spawn_pos.yaw) * g_egactor_bounded_warp_behind_dist);
             if (entity->pos_x < g_egactor_bounded_warp_min_x) {
                 entity->pos_x = g_egactor_bounded_warp_min_x;
             } else if (entity->pos_x > g_egactor_bounded_warp_max_x) {
@@ -143,7 +143,7 @@ void EgActor_UpdateBoundedWarpBehindPlayer(EgActorFighter *entity, EgActorFighte
             } else if (entity->pos_z > g_egactor_bounded_warp_max_z) {
                 entity->pos_z = g_egactor_bounded_warp_max_z;
             }
-            entity->yaw = g_egactor_player_coord.yaw;
+            entity->yaw = g_egfield_spawn_pos.yaw;
         }
     } else {
         scale = (ai_state->base_scale * (f32)(s32)(ai_state->aux_state.warp_timer - 12U)) / 12.0f;
@@ -159,7 +159,7 @@ void EgActor_UpdateLeapAttackFast(EgActorFighter *entity, EgActorFighterAi *ai_s
     switch (ai_state->sub_phase) {
         case 0:
             ai_state->anim_id = 28;
-            func_00120920(entity, 28, 0);
+            EgField_UpdateEntityAnim(entity, 28, 0);
             motion_ctrl = entity->motion_ctrl;
             if (motion_ctrl->current_anim == 28 && motion_ctrl->frame >= motion_ctrl->frame_count) {
                 ai_state->vel_y = 400.0f;
@@ -169,14 +169,14 @@ void EgActor_UpdateLeapAttackFast(EgActorFighter *entity, EgActorFighterAi *ai_s
             break;
 
         case 1:
-            func_001AF4D0(
+            EgWorld_StepWrappedAngle(
                 &entity->yaw,
                 ai_state->target_metrics.target_yaw,
                 entity->archetype->params->turn_rate_strafe * g_egactor_leap_fast_ascend_turn_scale);
             entity->pos_x += sinf(entity->yaw) * 80.0f;
             entity->pos_z += CRT__cosf(entity->yaw) * 80.0f;
             ai_state->anim_id = 28;
-            func_00120920(entity, 28, 0);
+            EgField_UpdateEntityAnim(entity, 28, 0);
             ai_state->vel_y -= 20.0f;
             entity->pos_y -= ai_state->vel_y;
             if (ai_state->vel_y < 0.0f) {
@@ -186,7 +186,7 @@ void EgActor_UpdateLeapAttackFast(EgActorFighter *entity, EgActorFighterAi *ai_s
             break;
 
         case 100:
-            func_001AF4D0(
+            EgWorld_StepWrappedAngle(
                 &entity->yaw,
                 ai_state->target_metrics.target_yaw,
                 entity->archetype->params->turn_rate_strafe * g_egactor_leap_fast_finish_turn_scale);
@@ -207,7 +207,7 @@ void EgActor_UpdateLeapAttackSlow(EgActorFighter *entity, EgActorFighterAi *ai_s
     switch (ai_state->sub_phase) {
         case 0:
             ai_state->anim_id = 28;
-            func_00120920(entity, 28, 0);
+            EgField_UpdateEntityAnim(entity, 28, 0);
             motion_ctrl = entity->motion_ctrl;
             if (motion_ctrl->current_anim == 28 && motion_ctrl->frame >= motion_ctrl->frame_count) {
                 ai_state->vel_y = 300.0f;
@@ -217,14 +217,14 @@ void EgActor_UpdateLeapAttackSlow(EgActorFighter *entity, EgActorFighterAi *ai_s
             break;
 
         case 1:
-            func_001AF4D0(
+            EgWorld_StepWrappedAngle(
                 &entity->yaw,
                 ai_state->target_metrics.target_yaw,
                 entity->archetype->params->turn_rate_strafe * g_egactor_leap_slow_ascend_turn_scale);
             entity->pos_x += sinf(entity->yaw) * 50.0f;
             entity->pos_z += CRT__cosf(entity->yaw) * 50.0f;
             ai_state->anim_id = 28;
-            func_00120920(entity, 28, 0);
+            EgField_UpdateEntityAnim(entity, 28, 0);
             ai_state->vel_y -= 10.0f;
             entity->pos_y -= ai_state->vel_y;
             if (ai_state->vel_y < 0.0f) {
@@ -234,7 +234,7 @@ void EgActor_UpdateLeapAttackSlow(EgActorFighter *entity, EgActorFighterAi *ai_s
             break;
 
         case 100:
-            func_001AF4D0(
+            EgWorld_StepWrappedAngle(
                 &entity->yaw,
                 ai_state->target_metrics.target_yaw,
                 entity->archetype->params->turn_rate_strafe * g_egactor_leap_slow_finish_turn_scale);
@@ -259,7 +259,7 @@ f32 EgActor_CalcSpecialActionWeight(EgActorFighter *entity, EgActorFighterAi *ai
     f32 partner_dist;
 
     local_entity = entity;
-    if (g_egactor_stage_mode == 7 && ai_state->target_metrics.target_dist < g_egactor_special_stage_dist_limit) {
+    if (g_egequip_global_action_mode == 7 && ai_state->target_metrics.target_dist < g_egactor_special_stage_dist_limit) {
         rand_bias = (f32)rand() * g_egactor_special_stage_rand_scale * EG_ACTOR_INV_RAND_MAX;
         if (ai_state->target_metrics.target_dist > g_egactor_special_stage_dist_limit) {
             return rand_bias + g_egactor_special_far_bias;
@@ -270,7 +270,7 @@ f32 EgActor_CalcSpecialActionWeight(EgActorFighter *entity, EgActorFighterAi *ai
                rand_bias + g_egactor_special_stage_near_bias;
     }
 
-    target_coord = func_0018A0B8(&local_entity, 0);
+    target_coord = EgRender_FindNthNearestActor(&local_entity, 0);
     if (target_coord != NULL) {
         delta_x = target_coord->pos_x - local_entity->pos_x;
         delta_z = target_coord->pos_z - local_entity->pos_z;
@@ -304,7 +304,7 @@ f32 EgActor_CalcSpecialActionWeight(EgActorFighter *entity, EgActorFighterAi *ai
 s32 EgActor_StepAiDecisionTick(EgActorFighter *entity, EgActorFighterAi *ai_state) {
     u8 action_state;
 
-    func_001395C8(entity, &g_egactor_player_coord, &ai_state->target_metrics);
+    EgEquip_ComputeTargetGeometry(entity, &g_egfield_spawn_pos, &ai_state->target_metrics);
     if (ai_state->action_state == 0 && ai_state->action_active != 0) {
         return 0;
     }
@@ -312,7 +312,7 @@ s32 EgActor_StepAiDecisionTick(EgActorFighter *entity, EgActorFighterAi *ai_stat
         ai_state->action_state = 14;
         return 0;
     }
-    if (func_0013B480(entity, ai_state, entity->archetype->params->aggro_flag) != 0) {
+    if (EgEquip_ProcessActorDamageReaction(entity, ai_state, entity->archetype->params->aggro_flag) != 0) {
         ai_state->action_active = 1;
         return 0;
     }
@@ -325,7 +325,7 @@ s32 EgActor_StepAiDecisionTick(EgActorFighter *entity, EgActorFighterAi *ai_stat
         return 0;
     }
 
-    func_00139708(entity, &g_egactor_player_coord, ai_state, &ai_state->target_metrics);
+    EgEquip_ComputeEvadePoint(entity, &g_egfield_spawn_pos, ai_state, &ai_state->target_metrics);
     if (ai_state->cooldown_timer != 0) {
         ai_state->cooldown_timer--;
     }
@@ -354,7 +354,7 @@ s32 EgActor_StepAiDecisionTick(EgActorFighter *entity, EgActorFighterAi *ai_stat
 s32 EgActor_StepBossAiDecisionTick(EgActorFighter *entity, EgActorFighterAi *ai_state) {
     u8 action_state;
 
-    func_001395C8(entity, &g_egactor_player_coord, &ai_state->target_metrics);
+    EgEquip_ComputeTargetGeometry(entity, &g_egfield_spawn_pos, &ai_state->target_metrics);
     if (ai_state->action_state == 0 && ai_state->action_active != 0) {
         return 0;
     }
@@ -375,7 +375,7 @@ s32 EgActor_StepBossAiDecisionTick(EgActorFighter *entity, EgActorFighterAi *ai_
         }
     }
 
-    if (func_0013B480(entity, ai_state, entity->archetype->params->aggro_flag) != 0) {
+    if (EgEquip_ProcessActorDamageReaction(entity, ai_state, entity->archetype->params->aggro_flag) != 0) {
         ai_state->action_active = 1;
         return 0;
     }
@@ -388,7 +388,7 @@ s32 EgActor_StepBossAiDecisionTick(EgActorFighter *entity, EgActorFighterAi *ai_
         return 0;
     }
 
-    func_00139708(entity, &g_egactor_player_coord, ai_state, &ai_state->target_metrics);
+    EgEquip_ComputeEvadePoint(entity, &g_egfield_spawn_pos, ai_state, &ai_state->target_metrics);
     if (ai_state->cooldown_timer != 0) {
         ai_state->cooldown_timer--;
     }
@@ -421,11 +421,11 @@ f32 EgActor_CalcArenaTurnWeight(EgActorFighter *entity) {
 
     neg_x_offset = -(entity->pos_x + g_egactor_arena_x_center_offset);
     rand_bias = (f32)rand() * g_egactor_arena_turn_rand_scale * EG_ACTOR_INV_RAND_MAX;
-    angle_diff = func_001B03C0(g_egactor_arena_angle_limit, entity->yaw);
+    angle_diff = EgUtil_AngleAbsDiff(g_egactor_arena_angle_limit, entity->yaw);
     if (angle_diff > g_egactor_arena_angle_limit) {
         return (neg_x_offset / g_egactor_arena_far_turn_div) + rand_bias + g_egactor_arena_far_turn_bias;
     }
-    angle_diff = func_001B03C0(g_egactor_arena_angle_limit, entity->yaw);
+    angle_diff = EgUtil_AngleAbsDiff(g_egactor_arena_angle_limit, entity->yaw);
     return (((angle_diff / g_egactor_arena_angle_limit) * neg_x_offset) / g_egactor_arena_near_turn_div) +
            rand_bias + g_egactor_arena_near_turn_bias;
 }
@@ -434,11 +434,11 @@ f32 EgActor_CalcApproachAttackWeight(EgActorFighter *entity, EgActorFighterAi *a
     f32 angle_factor;
     f32 rand_bias;
 
-    if (func_001B03C0(ai_state->target_metrics.target_yaw, entity->yaw) > g_egactor_approach_angle_limit) {
+    if (EgUtil_AngleAbsDiff(ai_state->target_metrics.target_yaw, entity->yaw) > g_egactor_approach_angle_limit) {
         angle_factor = 0.0f;
     } else {
         angle_factor = (g_egactor_approach_angle_limit -
-                        func_001B03C0(ai_state->target_metrics.target_yaw, entity->yaw)) /
+                        EgUtil_AngleAbsDiff(ai_state->target_metrics.target_yaw, entity->yaw)) /
                        g_egactor_approach_angle_limit;
     }
 
@@ -454,11 +454,11 @@ f32 EgActor_CalcCloseRangeAttackWeight(EgActorFighter *entity, EgActorFighterAi 
     f32 angle_factor;
     f32 rand_bias;
 
-    if (func_001B03C0(ai_state->target_metrics.target_yaw, entity->yaw) > g_egactor_close_angle_limit) {
+    if (EgUtil_AngleAbsDiff(ai_state->target_metrics.target_yaw, entity->yaw) > g_egactor_close_angle_limit) {
         angle_factor = 0.0f;
     } else {
         angle_factor = (g_egactor_close_angle_limit -
-                        func_001B03C0(ai_state->target_metrics.target_yaw, entity->yaw)) /
+                        EgUtil_AngleAbsDiff(ai_state->target_metrics.target_yaw, entity->yaw)) /
                        g_egactor_close_angle_limit;
     }
 

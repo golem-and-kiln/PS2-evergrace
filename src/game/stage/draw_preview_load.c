@@ -11,17 +11,17 @@ static void egstage_w10_finish_single_equip_load(
     u16 item_u16 = (u16)cfg->item_id;
     s16 item_s16 = cfg->item_id;
 
-    func_0011E170(&cfg->rig_slot, 3, (s32)item_s16, 0);
+    EgCore_InitDrawSlot(&cfg->rig_slot, 3, (s32)item_s16, 0);
     if ((u32)(item_u16 - 0x45U) >= 2U) {
         EgCore_ScrollModelUvCoords(&cfg->rig_slot, 0, (s32)(state_flag << 2));
     }
     cfg->rig_slot.anim_ptr_30 = egstage_w10_ptr_from_addr(cfg->slot_slice_ptrs[0]);
     cfg->rig_slot.tex_ptr_24 = g_eganim_slot_list[cfg->item_id];
     Memory_ZeroWords(&cfg->entity, 0x88);
-    func_0011E458(&cfg->entity, &cfg->rig_slot, 3, pos, rot, scale);
-    cfg->entity.cb_124 = func_0010EF58;
+    EgCore_InitEntitySlot(&cfg->entity, &cfg->rig_slot, 3, pos, rot, scale);
+    cfg->entity.cb_124 = EgBoot_TransformProjectClipVerts;
     cfg->entity.cb_128 = NULL;
-    cfg->entity.cb_12c = func_00108D08;
+    cfg->entity.cb_12c = EgBoot_LightClampVerts;
     cfg->entity.cb_130 = EgBoot_SubmitMeshGifTextured;
 }
 
@@ -57,7 +57,7 @@ static s32 egstage_w10_step_single_equip_load(
                 u32 cd_off = egstage_w10_read_u32_at(g_egfield_w7_equip_mesh_table_ptr, tbl_off);
                 u32 cd_size = egstage_w10_read_u32_at(g_egfield_w7_equip_mesh_table_ptr, tbl_off + 4U);
 
-                func_001B06B8(6, pool_cursor, cd_off, cd_size);
+                EgUtil_StartCdRead(6, pool_cursor, cd_off, cd_size);
                 cfg->step = 3;
                 break;
             }
@@ -100,7 +100,7 @@ static s32 egstage_w10_step_single_equip_load(
                 u32 cd_off = egstage_w10_read_u32_at(g_egfield_w7_equip_mesh_table_ptr, tbl_off);
                 u32 cd_size = egstage_w10_read_u32_at(g_egfield_w7_equip_mesh_table_ptr, tbl_off + 4U);
 
-                func_001B06B8(6, g_egcore_draw_pool_cursor, cd_off, cd_size);
+                EgUtil_StartCdRead(6, g_egcore_draw_pool_cursor, cd_off, cd_size);
                 Memory_ZeroWords(&cfg->rig_slot, 0x10);
                 cfg->step = 5;
                 break;
@@ -185,17 +185,17 @@ static void egstage_w10_finish_set_equip_load(
 ) {
     s32 item_id;
 
-    func_0011E170(&cfg->rig_slot, 4, (s32)cfg->item_id, 0);
+    EgCore_InitDrawSlot(&cfg->rig_slot, 4, (s32)cfg->item_id, 0);
     EgCore_ScrollModelUvCoords(&cfg->rig_slot, 0, (s32)(state_flag << 2));
     item_id = (s32)cfg->item_id;
     cfg->flag_06 = 0U;
     cfg->rig_slot.anim_ptr_30 = egstage_w10_ptr_from_addr(cfg->slot_slice_ptrs[0]);
     cfg->rig_slot.tex_ptr_24 = g_egscript_inventory_blocks[0][item_id / 10][item_id % 10];
     Memory_ZeroWords(&cfg->entity, 0x6C);
-    func_0011E458(&cfg->entity, &cfg->rig_slot, 4, pos, rot, scale);
-    cfg->entity.cb_124 = func_0010EF58;
+    EgCore_InitEntitySlot(&cfg->entity, &cfg->rig_slot, 4, pos, rot, scale);
+    cfg->entity.cb_124 = EgBoot_TransformProjectClipVerts;
     cfg->entity.cb_128 = NULL;
-    cfg->entity.cb_12c = func_00108D08;
+    cfg->entity.cb_12c = EgBoot_LightClampVerts;
     cfg->entity.cb_130 = EgBoot_SubmitMeshGifTextured;
 }
 
@@ -238,7 +238,7 @@ static s32 egstage_w10_step_set_equip_load(
                     u32 base_off = egstage_w10_read_u32_at(g_egfield_w7_equip_mesh_table_ptr, tbl_off);
                     u32 cd_size = egstage_w10_read_u32_at(g_egfield_w7_equip_mesh_table_ptr, tbl_off + 4U);
 
-                    func_001B06B8(7, pool_cursor, base_off + cd_size * (u32)slot_idx, cd_size);
+                    EgUtil_StartCdRead(7, pool_cursor, base_off + cd_size * (u32)slot_idx, cd_size);
                     cfg->step = (s8)((u8)cfg->step + 1U);
                 }
                 break;
@@ -259,7 +259,7 @@ static s32 egstage_w10_step_set_equip_load(
                 u32 cd_off = egstage_w10_read_u32_at(g_egfield_w7_equip_mesh_table_ptr, tbl_off);
                 u32 cd_size = egstage_w10_read_u32_at(g_egfield_w7_equip_mesh_table_ptr, tbl_off + 4U);
 
-                func_001B06B8(7, g_egcore_draw_pool_cursor, cd_off, cd_size);
+                EgUtil_StartCdRead(7, g_egcore_draw_pool_cursor, cd_off, cd_size);
                 Memory_ZeroWords(&cfg->rig_slot, 0x10);
                 cfg->step = 0xB;
                 break;
@@ -411,7 +411,7 @@ static void egstage_w10_draw_help_arrows(
     const EgStageW10HelpPanel *panel
 ) {
     if (panel->text_box.state == 0U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[15],
             0x1A - (s32)submenu->anim_x_393,
@@ -426,7 +426,7 @@ static void egstage_w10_draw_help_arrows(
     if ((panel->text_box.state == 2U) &&
         ((panel->cursor == 0U) || (panel->cursor == 5U) || (panel->cursor == 8U))) {
         if (panel->page != 0U) {
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egmenu_w7_hud_tex0_base,
                 &g_egcombat_w6_hud_glyph_table[17],
                 0x1EF,
@@ -436,7 +436,7 @@ static void egstage_w10_draw_help_arrows(
                 0x1D4C0
             );
         } else {
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egmenu_w7_hud_tex0_base,
                 &g_egcombat_w6_hud_glyph_table[18],
                 0x1EF,
@@ -533,7 +533,7 @@ static void egstage_w10_append_registered_prefix(char *line_buf, u8 cat_type) {
     u8 slot_item = g_egcore_party_status.side_equip_slots[party_idx][cat_type];
 
     line_buf[0] = g_egmenu_w9_str_empty[0];
-    if (func_0014EEE8((s32)cat_type, (s32)slot_item, 2) != 0) {
+    if (EgScript_GetOrSetSlotBrokenFlag((s32)cat_type, (s32)slot_item, 2) != 0) {
         strcat(line_buf, g_egstage_w10_str_item_registered);
     }
 }
@@ -631,7 +631,7 @@ void EgStage_UpdateAndDrawItemMenu(EgStageW10SubMenu *submenu) {
 
     if (item->refresh_pending != 0U) {
         if (EgCombat_UpdateAllRenderSlots(0) != 0) {
-            func_0016E820();
+            EgMenu_RebuildPlayer0FullEquipSlots();
             EgAnim_RecalcPartyEquipStats();
             item->refresh_pending = 0U;
         }
@@ -662,7 +662,7 @@ void EgStage_UpdateAndDrawItemMenu(EgStageW10SubMenu *submenu) {
     egstage_w10_reset_gif_cursor();
 
     if (submenu->menu_state == 3U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[15],
             0x1A - (s32)submenu->anim_x_393,
@@ -678,7 +678,7 @@ void EgStage_UpdateAndDrawItemMenu(EgStageW10SubMenu *submenu) {
     if (eq_row >= rel_row) {
         s32 hl_y0 = ((eq_row - rel_row) * 0x18) + 0x64;
         s32 hl_y1 = ((eq_row - rel_row) * 0x18) + 0x74;
-        func_0011AAA0(
+        EgCore_EmitDmaShadedAlphaQuad(
             0x73,
             hl_y0,
             0x69,
@@ -714,7 +714,7 @@ void EgStage_UpdateAndDrawItemMenu(EgStageW10SubMenu *submenu) {
     if ((submenu->equip.fade_wait != 0U) && (submenu->equip.slot_category == 7U)) {
         u32 party_idx;
 
-        func_00163620();
+        EgMenu_ResetPlayerRigEffects();
         party_idx = g_egcore_party_status.flags_00 & 1U;
         FadeSlot_Allocate(
             7,

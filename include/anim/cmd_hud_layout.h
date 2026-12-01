@@ -131,22 +131,22 @@ typedef struct EgAnimEffectInstance {
 } EgAnimEffectInstance;
 
 extern EgAnimHudMenuLayout *g_eganim_hud_menu_layout;
-extern EgAnimVecBank g_eganim_vec_bank;
+extern EgAnimVecBank g_egfield_env_matrices;
 extern EgAnimStreamMonitor g_eganim_stream_monitor;
 extern u8 g_eganim_overlay_bank_slots[2][8];
 extern EgAnimCameraRigTail g_eganim_camera_rig_tail;
-extern EgAnimAreaDescriptor g_eganim_area_descriptor;
-extern s32 g_eganim_scene_mode;
-extern s32 g_eganim_scene_area;
-extern s32 g_eganim_scene_sub_area;
+extern EgAnimAreaDescriptor g_egcore_hud_overlay;
+extern s32 g_egequip_reward_table;
+extern s32 g_egcombat_prev_menu_state;
+extern s32 g_egequip_locked_target_id;
 extern s32 g_eganim_scene_slot;
 extern s32 g_eganim_default_area;
 extern EgAnimEffectDescriptor g_eganim_effect_descriptor;
-extern EgAnimSpawnSlot g_eganim_spawn_slots[0x15E];
-extern EgAnimEffectInstance g_eganim_effect_instances[0x15E];
-extern u32 g_eganim_default_owner_tag;
-extern u32 g_eganim_effect_dispatch[];
-extern void *g_eganim_effect_context;
+extern EgAnimSpawnSlot g_egmenu_task_entities[0x15E];
+extern EgAnimEffectInstance g_egmenu_tasks[0x15E];
+extern u32 g_egequip_default_state_id;
+extern u32 *g_egmenu_default_task_cb;
+extern u8 g_egfield_spawn_pos[];
 
 void EgAnim_LayoutHudMenuGrid(void);
 s32 EgAnim_CmdLoadPrimaryVec3(EgAnimMotionChannel *channel, EgAnimScriptCommand *command);

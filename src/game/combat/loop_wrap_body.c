@@ -43,7 +43,7 @@ s32 EgCombat_RunTitleOverlayLoop(void) {
             g_egcombat_title_overlay.running = enable_state;
             g_egcombat_title_overlay.sub_state = 0U;
             g_egcombat_title_overlay.tail_flag = 0U;
-            EgCombat_InitOverlayPayload(&g_egcombat_title_overlay.payload);
+            EgScript_RebuildEquipSlotList(&g_egcombat_title_overlay.payload);
         }
     }
 
@@ -51,58 +51,58 @@ s32 EgCombat_RunTitleOverlayLoop(void) {
         return 0;
     }
 
-    EgCombat_BeginScenePass();
-    EgCombat_ResetEffects();
+    EgWorld_AdvanceAllActiveChannelFlags();
+    EgCore_ClearHudTempBuffer();
 
-    g_egcombat_title_overlay.saved_frame_counter = g_egcombat_frame_counter;
+    g_egcombat_title_overlay.saved_frame_counter = g_egequip_default_state_id;
     g_egcombat_title_overlay.saved_mode = g_egcombat_display_mode;
-    g_egcombat_frame_counter = 0U;
+    g_egequip_default_state_id = 0U;
 
     while (1) {
-        EgCombat_PollInput(0);
-        EgCombat_StepAudio();
+        EgBoot_SyncAndSwapDisplayBuffers(0);
+        EgWorld_PollPadInputsAndSyncSlots();
         if (g_egcombat_title_overlay.active == 0U) {
             break;
         }
-        EgCombat_StepTitleOverlay(&g_egcombat_title_overlay);
-        EgCombat_BeginDisplayList();
-        EgCombat_ClearViewport(1);
-        EgCombat_SubmitOverlaySprites();
-        EgCombat_FlushOverlayBuffer(&g_egcombat_title_overlay.buf_a, 1);
-        EgCombat_FlushOverlayBuffer(&g_egcombat_title_overlay.buf_b, 1);
-        EgCombat_RenderOverlayParticles();
+        EgCombat_UpdateEquipSlotMenu(&g_egcombat_title_overlay);
+        EgUtil_NextCounter();
+        EgBoot_StepAndRenderFrame(1);
+        EgMenu_UpdateTitleEquipOverlay();
+        EgCombat_UpdateAndDrawTextBox(&g_egcombat_title_overlay.buf_a, 1);
+        EgCombat_UpdateAndDrawTextBox(&g_egcombat_title_overlay.buf_b, 1);
+        EgAnim_ResetDrawQueueCount();
         FlushCache(0);
-        while ((g_egcombat_dmac_d2_chcr & EGCOMBAT_DMAC_CHCR_STR) != 0U) {
+        while ((EGCOMBAT_DMAC_D2_CHCR & EGCOMBAT_DMAC_CHCR_STR) != 0U) {
         }
-        EgCombat_KickDmaTransfer();
+        EgWorld_UpdateSoundChannels();
         sceGsSyncPath(0, 0);
-        g_egcombat_frame_counter += 1U;
+        g_egequip_default_state_id += 1U;
     }
 
-    EgCombat_BeginScenePass();
+    EgWorld_AdvanceAllActiveChannelFlags();
     g_egcombat_title_overlay.running = 0U;
     sceGsSyncPath(0, 0);
-    EgCombat_CleanupSceneBuffer(&g_egcombat_scene_state);
-    EgCombat_ReleaseSceneTextures(&g_egcombat_scene_state);
-    g_egcombat_frame_counter = g_egcombat_title_overlay.saved_frame_counter;
+    EgRender_ClearObjectSlots(&g_egfield_spawn_pos);
+    EgRender_AssignObjectSlots(&g_egfield_spawn_pos);
+    g_egequip_default_state_id = g_egcombat_title_overlay.saved_frame_counter;
 
     return 0;
 }
 
 s32 EgCombat_RunCameraPreviewLoop(void) {
-    s32 menu_state = g_egcombat_menu_state;
+    s32 menu_state = g_egequip_reward_table;
     s32 prev_state;
     s32 flag_a;
     s32 flag_b;
 
     if (menu_state == 0x11 || menu_state == 0x12) {
-        s32 pair_index = ((g_egcombat_story_flags & 1U) == 0U) ? 1 : 0;
+        s32 pair_index = ((g_egcore_party_status & 1U) == 0U) ? 1 : 0;
 
-        g_egcombat_selected_stage_code = g_egcombat_stage_config.pair_values[pair_index];
+        g_egcore_overlay_timer = g_egcore_hud_overlay.pair_values[pair_index];
     }
 
     if (menu_state == 0x24) {
-        EgCombat_FadeScreenTransition(3, g_egcombat_screen_base_y + EGCOMBAT_TRANSITION_VRAM_OFFSET, EGCOMBAT_TRANSITION_VRAM_STRIDE);
+        EgWorld_LoadCdArchive(3, g_egboot_main_heap_ptr + EGCOMBAT_TRANSITION_VRAM_OFFSET, EGCOMBAT_TRANSITION_VRAM_STRIDE);
         g_egcombat_prev_menu_state = 0x66;
         return 1;
     }
@@ -119,58 +119,58 @@ s32 EgCombat_RunCameraPreviewLoop(void) {
         return 0;
     }
 
-    flag_a = EgCombat_CheckFlag(0x10, 1);
-    flag_b = EgCombat_CheckFlag(0x1D, 0);
+    flag_a = FlagTable_GetBit(0x10, 1);
+    flag_b = FlagTable_GetBit(0x1D, 0);
 
-    if (g_egcombat_menu_state == 0x10 && flag_a == 0) {
+    if (g_egequip_reward_table == 0x10 && flag_a == 0) {
         return 0;
     }
-    if (g_egcombat_menu_state == 0x1D && flag_b == 0) {
+    if (g_egequip_reward_table == 0x1D && flag_b == 0) {
         return 0;
     }
 
-    g_egcombat_camera_cfg.scale_a = 128.0f;
-    g_egcombat_camera_cfg.scale_b = 2.0f;
-    g_egcombat_camera_cfg.mode = 0x44;
-    g_egcombat_camera_cfg.enabled = 1U;
-    g_egcombat_camera_cfg.vec_a[0] = 0U;
-    g_egcombat_camera_cfg.vec_a[1] = 0U;
-    g_egcombat_camera_cfg.vec_a[2] = 0U;
-    g_egcombat_camera_cfg.vec_a[3] = 0U;
-    g_egcombat_camera_cfg.vec_c[0] = 0U;
-    g_egcombat_camera_cfg.vec_c[1] = 0U;
-    g_egcombat_camera_cfg.vec_c[2] = 0U;
-    g_egcombat_camera_cfg.vec_b[0] = 0U;
-    g_egcombat_camera_cfg.vec_b[1] = 0U;
-    g_egcombat_camera_cfg.vec_b[2] = 0U;
+    g_egscript_overlay_config.scale_a = 128.0f;
+    g_egscript_overlay_config.scale_b = 2.0f;
+    g_egscript_overlay_config.mode = 0x44;
+    g_egscript_overlay_config.enabled = 1U;
+    g_egscript_overlay_config.vec_a[0] = 0U;
+    g_egscript_overlay_config.vec_a[1] = 0U;
+    g_egscript_overlay_config.vec_a[2] = 0U;
+    g_egscript_overlay_config.vec_a[3] = 0U;
+    g_egscript_overlay_config.vec_c[0] = 0U;
+    g_egscript_overlay_config.vec_c[1] = 0U;
+    g_egscript_overlay_config.vec_c[2] = 0U;
+    g_egscript_overlay_config.vec_b[0] = 0U;
+    g_egscript_overlay_config.vec_b[1] = 0U;
+    g_egscript_overlay_config.vec_b[2] = 0U;
 
     sceGsSyncPath(0, 0);
-    EgCombat_BeginScenePass();
+    EgWorld_AdvanceAllActiveChannelFlags();
     g_egcombat_submenu.phase = 0U;
     g_egcombat_submenu.lock_flag = 0U;
-    EgCombat_SetMenuMode(0xE);
+    EgMenu_UploadVramTextures(0xE);
 
     while (1) {
-        EgCombat_PollInput(0);
-        EgCombat_StepAudio();
+        EgBoot_SyncAndSwapDisplayBuffers(0);
+        EgWorld_PollPadInputsAndSyncSlots();
         if (g_egcombat_submenu.phase == 0xFU) {
             break;
         }
-        EgCombat_BeginDisplayList();
-        EgCombat_UpdateCameraPreview(&g_egcombat_submenu, flag_a, flag_b);
-        if (g_egcombat_camera_cfg.enabled != 0U) {
-            EgCombat_RenderPreviewPass();
+        EgUtil_NextCounter();
+        EgMenu_UpdateMemCardDialog(&g_egcombat_submenu, flag_a, flag_b);
+        if (g_egscript_overlay_config.enabled != 0U) {
+            EgBoot_DispatchOverlayCmd();
         }
-        EgCombat_KickDmaTransfer();
+        EgWorld_UpdateSoundChannels();
         FlushCache(0);
-        while ((g_egcombat_dmac_d2_chcr & EGCOMBAT_DMAC_CHCR_STR) != 0U) {
+        while ((EGCOMBAT_DMAC_D2_CHCR & EGCOMBAT_DMAC_CHCR_STR) != 0U) {
         }
         sceGsSyncPath(0, 0);
-        g_egcombat_frame_counter += 1U;
+        g_egequip_default_state_id += 1U;
     }
 
     g_egcombat_submenu.flag_3b3 = 0U;
-    g_egcombat_camera_cfg.enabled = 0U;
+    g_egscript_overlay_config.enabled = 0U;
     g_egcombat_submenu.flag_398 = 0U;
     g_egcombat_submenu.field_3a0 = 0;
     g_egcombat_submenu.flag_3a3 = 0U;
@@ -183,59 +183,59 @@ s32 EgCombat_RunCameraPreviewLoop(void) {
 void EgCombat_RunPromptModalLoop(s32 panel_type) {
     EgCombatPromptTask *task;
 
-    g_egcombat_slot_pool = EgCombat_AllocAlignedBuffer(g_egcombat_screen_span, 0x10);
-    g_egcombat_camera_cfg.flags &= ~EGCOMBAT_CAMERA_FLAG_LOCKED;
+    g_egcombat_slot_pool = Memory_AlignUp(g_egcore_draw_pool_cursor, 0x10);
+    g_egscript_overlay_config.flags &= ~EGCOMBAT_CAMERA_FLAG_LOCKED;
     EgCombat_ClearSlotPoolFlags();
     task = EgCombat_CreatePromptTask(panel_type);
 
     while (task->sub_state == 0) {
         s32 fb_base;
 
-        EgCombat_PollInput(0);
-        EgCombat_StepAudio();
+        EgBoot_SyncAndSwapDisplayBuffers(0);
+        EgWorld_PollPadInputsAndSyncSlots();
         EgCombat_DecayColorSlotPeaks();
-        EgCombat_ResetAudioStreams();
-        EgCombat_SyncSceneState();
+        EgRender_ProcessScriptSlots();
+        EgBoot_UpdateFogMipAndOverlayState();
 
         if (task->extra_state == 0) {
-            EgCombat_PrepareMenuResources(&g_egcombat_scene_state, 0x24, 1);
+            EgField_UpdateEntityAnim(&g_egfield_spawn_pos, 0x24, 1);
         }
 
-        EgCombat_InitMenuGraphics();
-        EgCombat_LoadMenuSprites();
-        EgCombat_ResetSpriteQueue();
-        EgCombat_KickDmaTransfer();
-        EgCombat_BeginDisplayList();
-        EgCombat_ClearParticleBuffers();
-        EgCombat_InitMenuCamera();
-        EgCombat_UpdateMenuTextures();
-        EgCombat_PrepareRenderPass();
-        EgCombat_ResetRenderQueue();
-        EgCombat_ClearViewport(0);
-        EgCombat_SubmitHudGeometry();
+        EgEquip_UpdateAllActors();
+        EgAnim_StepStreamMonitor();
+        EgWorld_StepStageAudioSync();
+        EgWorld_UpdateSoundChannels();
+        EgUtil_NextCounter();
+        EgCore_ClearTransientTaskSlots();
+        EgMenu_ProcessDrawPackets();
+        EgEquip_SyncAttachedEffectActors();
+        EgEquip_UpdateTargetsAndEffects();
+        EgMenu_UpdateAllTasks();
+        EgBoot_StepAndRenderFrame(0);
+        EgAnim_ProcessDrawQueue();
         sceGsSyncPath(0, 0);
-        EgCombat_DispatchDrawList(0x47, 1, 5, 0x80, 1, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 5, 0x80, 1, 0, 0, 1, 3);
 
-        if (g_egcombat_buffer_index != 0) {
-            fb_base = (s32)(g_egcombat_gs_dispenv.dispfb1 & 0x1FFU);
+        if (g_egcore_display_env_flag != 0) {
+            fb_base = (s32)(g_egcore_display_env.dispfb1 & 0x1FFU);
         } else {
-            fb_base = (s32)(g_egcombat_gs_dispenv.dispfb2 & 0x1FFU);
+            fb_base = (s32)(g_egcore_display_env.dispfb2 & 0x1FFU);
         }
-        EgCombat_SetupFrameBuffer(0x4E, fb_base, 0x31, 0);
+        EgBoot_WriteGsRegPacked24(0x4E, fb_base, 0x31, 0);
 
-        EgCombat_CopyVramRect(g_egcombat_vram_slots.slot_a, 0x1E40, 0, 0, 0x700, 0x20, 0);
-        EgCombat_CopyVramRect(g_egcombat_vram_slots.slot_b, 0x21C0, 0, 0, 0x100, 0x20, 0);
-        EgCombat_CopyVramRect(g_egcombat_vram_slots.slot_c, 0x1A40, 0, 0, 0x800, 0x20, 0);
-        EgCombat_FlushModalDraws();
-        EgCombat_CommitSceneFrame();
-        g_egcombat_frame_counter += 1U;
+        EgBoot_UploadGsTexture(g_egscript_vram_texture_handles.slot_a, 0x1E40, 0, 0, 0x700, 0x20, 0);
+        EgBoot_UploadGsTexture(g_egscript_vram_texture_handles.slot_b, 0x21C0, 0, 0, 0x100, 0x20, 0);
+        EgBoot_UploadGsTexture(g_egscript_vram_texture_handles.slot_c, 0x1A40, 0, 0, 0x800, 0x20, 0);
+        EgMenu_UpdateAndDrawSlotPool();
+        EgAnim_RenderStreamOverlay();
+        g_egequip_default_state_id += 1U;
         sceGsSyncPath(0, 0);
     }
 
     if (task != NULL) {
         task->header_bytes[1] = 1U;
     }
-    g_egcombat_camera_cfg.flags |= EGCOMBAT_CAMERA_FLAG_LOCKED;
+    g_egscript_overlay_config.flags |= EGCOMBAT_CAMERA_FLAG_LOCKED;
 }
 
 s32 EgCombat_UpdateAllRenderSlots(s32 param) {
@@ -244,22 +244,22 @@ s32 EgCombat_UpdateAllRenderSlots(s32 param) {
 
     for (i = 0; i < EGCOMBAT_RENDER_SLOT_COUNT; i++) {
         EgCombatRenderSlot *slot = &g_egcombat_render_slots[i];
-        u32 saved_span = g_egcombat_screen_span;
-        u32 saved_offset_y = g_egcombat_screen_offset_y;
+        u32 saved_span = g_egcore_draw_pool_cursor;
+        u32 saved_offset_y = g_egcore_draw_slice_cursor;
 
-        g_egcombat_screen_span = slot->start_x;
-        g_egcombat_screen_offset_y = slot->start_y;
+        g_egcore_draw_pool_cursor = slot->start_x;
+        g_egcore_draw_slice_cursor = slot->start_y;
         if (slot->free_flag == 0) {
-            if (EgCombat_UpdateRenderSlot(slot, param) != 0) {
+            if (EgMenu_LoadEquipSlotModel(slot, param) != 0) {
                 slot->free_flag = 1;
             } else {
                 all_done = 0;
             }
         }
-        slot->start_x = g_egcombat_screen_span;
-        slot->start_y = g_egcombat_screen_offset_y;
-        g_egcombat_screen_span = saved_span;
-        g_egcombat_screen_offset_y = saved_offset_y;
+        slot->start_x = g_egcore_draw_pool_cursor;
+        slot->start_y = g_egcore_draw_slice_cursor;
+        g_egcore_draw_pool_cursor = saved_span;
+        g_egcore_draw_slice_cursor = saved_offset_y;
 
         if (all_done == 0) {
             break;
@@ -274,9 +274,9 @@ void EgCombat_AdvanceUnitScript(EgCombatUnit *unit, s32 slot_index, s32 step_cou
     s32 remaining = step_count - 1;
     s32 step;
 
-    EgCombat_PrepareUnitAction(unit);
+    EgCore_UpdateModelMatrixAndQuad(unit);
     while (remaining > 0) {
-        EgCombat_StepUnitAction(unit, 1);
+        EgField_CancelActiveEntityAction(unit, 1);
         remaining -= 1;
     }
 

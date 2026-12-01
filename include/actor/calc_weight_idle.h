@@ -78,10 +78,10 @@ typedef struct {
 
 extern EgActorGroupTable *g_egactor_group_table;
 extern EgActorSlotEntry g_egactor_slot_entries[];
-extern EgActorEntity g_egactor_entities[EG_ACTOR_ENTITY_COUNT];
-extern u32 g_egactor_world_object_count;
-extern EgActorWorldObject *g_egactor_world_objects;
-extern EgActorTransform g_egactor_player_transform;
+extern EgActorEntity g_egboot_static_nodes_1b0[EG_ACTOR_ENTITY_COUNT];
+extern u32 g_egboot_entity_b_count;
+extern EgActorWorldObject *g_egboot_entity_b_list;
+extern EgActorTransform g_egfield_spawn_pos;
 extern f32 g_egactor_search_radius_sq;
 extern f32 g_egactor_mirror_origin_x;
 extern f32 g_egactor_far_dist_limit;
@@ -106,10 +106,10 @@ extern f32 g_egactor_aggro_high_bias_b;
 extern f32 g_egactor_aggro_low_bias_b;
 
 extern s32 rand(void);
-extern void func_00120920(EgActorEntity *entity, u32 action_id, s32 flags);
-extern s32 func_0013BD40(EgActorEntity *entity, EgActorAiState *ai_state, f64 interval);
-extern s32 func_0013BE30(EgActorEntity *entity, EgActorAiState *ai_state, s32 mode);
-extern s32 func_0013BF50(EgActorEntity *entity, EgActorAiState *ai_state, f64 interval);
+extern void EgField_UpdateEntityAnim(EgActorEntity *entity, u32 action_id, s32 flags);
+extern s32 EgEquip_StepPrimaryMotion(EgActorEntity *entity, EgActorAiState *ai_state, f64 interval);
+extern s32 EgEquip_UpdateTimedMotion(EgActorEntity *entity, EgActorAiState *ai_state, s32 mode);
+extern s32 EgEquip_ApplyDefaultMotionStep(EgActorEntity *entity, EgActorAiState *ai_state, f64 interval);
 
 s32 EgActor_FindSlotResult(s32 group_index, s32 slot_index);
 s32 EgActor_HasActiveTargetId(s32 target_id);

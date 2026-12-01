@@ -712,8 +712,9 @@ static void eganim_w14_update_bg_scroll_textures(EgAnimW14InputLatch *latch) {
         u32 rows = (u32)scroll << 1;
         u32 src_off = (0x200U - rows) << 7;
         for (i = 0; i < 4; i++) {
+            const u8 *src = (const u8 *)latch->tex_ptrs_1bf0[i + 1] + src_off;
             EgAnim_EnqueueTexUpload(
-                eganim_w14_ptr_to_u32(latch->tex_ptrs_1bf0[i + 1]) + src_off,
+                (u32)(uintptr_t)src,
                 s_tbp_list[i],
                 0,
                 0,
@@ -728,7 +729,7 @@ static void eganim_w14_update_bg_scroll_textures(EgAnimW14InputLatch *latch) {
         s16 rem = (s16)(0x200U - rows);
         for (i = 0; i < 4; i++) {
             EgAnim_EnqueueTexUpload(
-                eganim_w14_ptr_to_u32(latch->tex_ptrs_1bf0[i + 1]),
+                (u32)(uintptr_t)latch->tex_ptrs_1bf0[i + 1],
                 s_tbp_list[i],
                 0,
                 (s16)rows,
@@ -1028,8 +1029,9 @@ void EgAnim_UpdateStatusPreviewMenu(void) {
         case 8:
             if (latch->byte_1c1c != 0U) {
                 u32 row_off = (0x80U - (u32)latch->byte_1c1c) << 7;
+                const u8 *src = (const u8 *)latch->tex_ptrs_1bf0[0] + row_off;
                 EgAnim_EnqueueTexUpload(
-                    eganim_w14_ptr_to_u32(latch->tex_ptrs_1bf0[0]) + row_off,
+                    (u32)(uintptr_t)src,
                     0x2740,
                     0,
                     0,
@@ -1038,7 +1040,7 @@ void EgAnim_UpdateStatusPreviewMenu(void) {
                 );
             }
             EgAnim_EnqueueTexUpload(
-                eganim_w14_ptr_to_u32(latch->fill_buf_1c04),
+                (u32)(uintptr_t)latch->fill_buf_1c04,
                 0x2740,
                 0,
                 0,

@@ -95,14 +95,10 @@ extern s32 EgUtil_McQueueGetDir(s32 port, s32 slot, const char *path, u32 dir_mo
 extern s32 EgUtil_McQueueCmd6(s32 port, s32 slot, const char *path, u32 param_b4, u32 mode);
 extern s32 EgUtil_McQueueCmd12(s32 port, s32 slot, const char *path, u32 param_b4, u32 mode);
 extern s32 EgUtil_QueueCardOpD(s32 port, s32 slot, u32 param);
-extern s32 func_001BBD20(void);
-extern s32 func_001BC0B8(void);
-extern s32 func_001BC0C8(void);
-extern void func_001AE118(u8 *save_buffer);
-
-static inline u32 eg_w11_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
+extern s32 EgUtil_StepMemoryCard(void);
+extern s32 EgUtil_GetCardDirEntryCount(void);
+extern s32 EgUtil_GetCardErrorCode(void);
+extern void EgWorld_ApplyAutoLoadChunks(u8 *save_buffer);
 
 static inline u32 eg_w11_mc_port_get_flags(const EgWorldW11McPortInfo *info) {
     u32 val;

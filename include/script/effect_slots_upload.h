@@ -54,18 +54,18 @@ extern EgScriptRenderContext g_egscript_render_ctx_c;
 extern u32 g_egscript_vram_extra_texture_handle;
 
 extern s32 rand(void);
-extern void func_001AF378(f32 *current_value, f32 target_value, f32 step);
-extern void func_001AF400(f32 *velocity, f32 target_vel, f32 min_step, f32 max_step);
-extern s32 func_001AF460(
+extern void EgWorld_StepFloatTowards(f32 *current_value, f32 target_value, f32 step);
+extern void EgWorld_LerpStepFloatTowards(f32 *velocity, f32 target_vel, f32 min_step, f32 max_step);
+extern s32 EgWorld_LerpStepFloatClamped(
     f32 *current_value,
     f32 target_value,
     f32 min_delta,
     f32 max_delta,
     f32 velocity
 );
-extern void func_0011E170(EgScriptRenderContext *ctx, s32 mode, s32 param_a, s32 param_b);
-extern void func_001A7688(u64 *entry_ptr, u32 buffer_addr, u32 tag);
-extern void func_001A9670(s32 channel);
+extern void EgCore_InitDrawSlot(EgScriptRenderContext *ctx, s32 mode, s32 param_a, s32 param_b);
+extern void EgWorld_ReloadSoundHandleBank(u64 *entry_ptr, u32 buffer_addr, u32 tag);
+extern void EgWorld_PollAndReleaseActiveVoice(s32 channel);
 
 void EgScript_UpdateCombatEffectSlots(void);
 void EgScript_UploadSceneVramResources(void);

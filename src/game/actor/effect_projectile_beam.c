@@ -130,7 +130,7 @@ static void eg_actor_step_beam_anim(
             return;
         }
         if ((frame_counter % (u32)step_interval) == 0u) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, cur_anim);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, cur_anim);
         }
     }
 }
@@ -150,7 +150,7 @@ static EgActorHitEntry *eg_actor_spawn_hit_auto(
         EgActorInvItem *inv = g_egscript_inventory_blocks[((u32)equip_id + 0x2BCu) * 2u + party_idx];
 
         task->hit_flag = 1u;
-        hit = func_001702B0(
+        hit = EgActor_AllocDrawPacket(
             entity,
             inv->param_41,
             inv->param_44,
@@ -167,7 +167,7 @@ static EgActorHitEntry *eg_actor_spawn_hit_auto(
         EgActorSubParam *sub = task->sub_param;
 
         task->hit_flag = 1u;
-        hit = func_001702B0(
+        hit = EgActor_AllocDrawPacket(
             entity,
             sub->hit_param_15,
             sub->hit_param_16,
@@ -204,7 +204,7 @@ static EgActorHitEntry *eg_actor_spawn_beam_hit(
         cb = EgEquip_HandleAttackHitReaction;
     }
 
-    hit = func_001702B0(
+    hit = EgActor_AllocDrawPacket(
         entity,
         hit_param_a,
         (u16)(hit_param_b | param->hit_flag_byte),
@@ -499,7 +499,7 @@ void EgActor_UpdateAimedProjectileEffect(EgActorEntity *entity, EgActorTask *tas
             }
         }
         if (do_step != 0) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, cur_anim);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, cur_anim);
         }
         next_frame = payload->frame_counter + 1u;
         payload->frame_counter = next_frame;
@@ -739,7 +739,7 @@ void EgActor_UpdateOrbitingProjectileEffect(EgActorEntity *entity, EgActorTask *
         }
 
         if (do_step != 0) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, cur_anim);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, cur_anim);
         }
     }
 }
@@ -850,7 +850,7 @@ s32 EgActor_SpawnAttachedEffect(
         return -1;
     }
 
-    func_0011E458(free_entity, &g_egscript_render_slot_pool[render_idx], 5, &spawn_pos, &scale_vec, &rot_vec);
+    EgCore_InitEntitySlot(free_entity, &g_egscript_render_slot_pool[render_idx], 5, &spawn_pos, &scale_vec, &rot_vec);
 
     free_entity->anim_frame = free_entity->data_ptr->header_byte;
     free_task->callback = g_egactor_w7_callback_2ebdec;
@@ -998,7 +998,7 @@ void EgActor_UpdateHomingProjectileEffect(EgActorEntity *entity, EgActorTask *ta
             }
         }
         if (do_step != 0) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, cur_anim);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, cur_anim);
         }
     }
 

@@ -274,27 +274,27 @@ extern void EgWorld_PollPadInputsAndSyncSlots(void);
 extern void EgWorld_ApplyRemappedTables(s32 mode);
 extern void EgWorld_LoadCdArchive(s32 entry_index, void *buffer, s32 buffer_size);
 
-extern void func_00100A90(void);
-extern void func_00100E38(s32 mode);
-extern void func_00106778(EgBootW10SceneNode *node, s32 mode, void (*callback)(void));
-extern void func_001084A0(void *node, s32 mode);
-extern void func_00136F60(void);
-extern void func_00138520(void);
-extern void func_00151DC0(s32 mode);
-extern void func_001520B0(void);
-extern void func_00153B70(void);
-extern void func_00163760(void);
-extern void func_0018A6E8(void);
-extern void func_0018C3A0(void);
-extern void func_00191FA8(void);
-extern void func_00193B48(void);
-extern void func_001A7160(void *table_ptr);
-extern s32 func_001A71B8(void);
-extern s32 func_001A76F8(s32 *handle);
-extern void func_001A9A80(void);
-extern void func_001A9B00(void);
-extern void func_001AEED8(void);
-extern void func_001B0620(void);
+extern void EgBoot_UpdateFrameScene(void);
+extern void EgBoot_StepAndRenderFrame(s32 mode);
+extern void EgBoot_DispatchNodeRender(EgBootW10SceneNode *node, s32 mode, void (*callback)(void));
+extern void EgBoot_RenderNodeShadowPass(void *node, s32 mode);
+extern void EgEquip_UpdateTargetsAndEffects(void);
+extern void EgEquip_UpdateAllActors(void);
+extern void EgStage_LoadHudTextures(s32 mode);
+extern void EgStage_ClearSaveChunkB(void);
+extern void EgStage_ResetMenuAndHudState(void);
+extern void EgMenu_ClearTitleOverlay(void);
+extern void EgRender_TickAmbientSlotPool(void);
+extern void EgRender_UpdateAmbientParticles(void);
+extern void EgAnim_StepStreamMonitor(void);
+extern void EgAnim_ResetDrawQueueCount(void);
+extern void EgWorld_RestoreBanksAndStopSoundHandle(void *table_ptr);
+extern s32 EgWorld_StepStageAudioSync(void);
+extern s32 EgWorld_StopAndReleaseSoundHandle(s32 *handle);
+extern void EgWorld_InitPadPortsAndSync(void);
+extern void EgWorld_ResetPadAndPendingState(void);
+extern void EgWorld_EnsurePartyArchiveLoaded(void);
+extern void EgUtil_StartSystemTimer(void);
 
 /* Static inline helpers to keep .c free of raw pointer casts */
 static inline u32 *egboot_w10_u8_to_u32_ptr(u8 *ptr) {
@@ -303,10 +303,6 @@ static inline u32 *egboot_w10_u8_to_u32_ptr(u8 *ptr) {
 
 static inline EgBootW10Qword *egboot_w10_gif_buf(u32 buf_idx) {
     return (EgBootW10Qword *)(void *)g_egcore_gif_buffers[buf_idx];
-}
-
-static inline u32 egboot_w10_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
 }
 
 static inline u32 egboot_w10_qwc_diff(const EgBootW10Qword *end_ptr, const EgBootW10Qword *base_ptr) {

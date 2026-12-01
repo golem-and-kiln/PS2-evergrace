@@ -91,14 +91,35 @@ struct EgWorldSequenceTask {
     EgWorldSequenceBody body;
 };
 
-extern u32 g_egworld_system_flags;
-extern s32 g_egworld_default_weights[16];
-extern EgWorldQueuedItem g_egworld_queued_items[4];
+typedef struct EgWorldPlayerStatus {
+    u32 flags;
+    u8 reserved_04[0x78];
+    u8 byte_7c;
+    u8 byte_7d;
+    u8 byte_7e;
+    u8 byte_7f;
+    u8 byte_80;
+    u8 byte_81;
+    u8 reserved_82;
+    u8 byte_83;
+    u8 byte_84;
+    u8 byte_85;
+    u8 byte_86;
+    u8 byte_87;
+    u8 byte_88;
+    u8 byte_89;
+    u8 reserved_8a;
+    u8 byte_8b;
+} EgWorldPlayerStatus;
+
+extern EgWorldPlayerStatus g_egcore_party_status;
+extern s32 g_egscript_gs_packet_table[16];
+extern EgWorldQueuedItem g_egequip_alert_entries[4];
 extern EgWorldChannelSlot g_egworld_channel_slots[65];
 extern EgWorldPendingEntry g_egworld_pending_entries[32];
-extern EgWorldFlagContext *g_egworld_flag_context;
-extern s32 g_egworld_pending_lock;
-extern s32 g_egworld_queued_item_count;
+extern EgWorldFlagContext *g_eganim_texture_bank;
+extern s32 g_egrender_command_pending;
+extern s32 g_egequip_alert_entry_count;
 extern s32 g_egworld_slot_value_00;
 extern s32 g_egworld_slot_value_01;
 extern s32 g_egworld_slot_value_02;

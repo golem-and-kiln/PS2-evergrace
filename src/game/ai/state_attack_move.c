@@ -86,7 +86,7 @@ void EgAi_UpdateStrafeMoveState(EgAiW7Actor *actor, EgAiW7State *state) {
     max_step = g_egai_w7_strafe_turn_max;
     min_step = g_egai_w7_strafe_turn_min;
     EgWorld_LerpStepWrappedAngleClamped(&actor->yaw, state->target_yaw, actor->params->config->turn_rate * scale, min_step, max_step);
-    diff = func_001B0380(g_egcore_hud_default_scale, state->target_yaw + max_step);
+    diff = EgUtil_AngleSignedDiff(g_egcore_hud_default_scale, state->target_yaw + max_step);
     if (0.0f < diff) {
         EgWorld_LerpStepWrappedAngleClamped(&state->move_angle, state->target_yaw + g_egai_w7_strafe_angle_left, actor->params->config->turn_rate * scale, min_step, max_step);
         actor->pos_x += sinf(state->move_angle) * 50.0f;
@@ -187,7 +187,7 @@ void EgAi_UpdateCircleMoveState(EgAiW7Actor *actor, EgAiW7State *state) {
 
     bias = g_egai_w7_circle_angle_bias;
     prev_yaw = actor->yaw;
-    diff = func_001B0380(g_egfield_spawn_pos.yaw, state->target_yaw + bias);
+    diff = EgUtil_AngleSignedDiff(g_egfield_spawn_pos.yaw, state->target_yaw + bias);
     if (g_egai_w7_circle_pos_thresh < diff) {
         f32 scale_a;
 
@@ -196,7 +196,7 @@ void EgAi_UpdateCircleMoveState(EgAiW7Actor *actor, EgAiW7State *state) {
     } else {
         f32 diff_neg;
 
-        diff_neg = func_001B0380(g_egfield_spawn_pos.yaw, state->target_yaw + bias);
+        diff_neg = EgUtil_AngleSignedDiff(g_egfield_spawn_pos.yaw, state->target_yaw + bias);
         if (diff_neg < g_egai_w7_circle_neg_thresh) {
             f32 scale_b;
 
@@ -207,7 +207,7 @@ void EgAi_UpdateCircleMoveState(EgAiW7Actor *actor, EgAiW7State *state) {
 
     actor->pos_x += sinf(actor->yaw) * 100.0f;
     actor->pos_z += CRT__cosf(actor->yaw) * 100.0f;
-    yaw_delta = func_001B0380(actor->yaw, prev_yaw);
+    yaw_delta = EgUtil_AngleSignedDiff(actor->yaw, prev_yaw);
     turn_rate = actor->params->config->turn_rate;
     if ((turn_rate * 0.5f) < yaw_delta) {
         anim_id = 2;
@@ -362,7 +362,7 @@ void EgAi_LoadAndInitStageTables(void) {
     s32 slot_idx;
 
     stage_buf = g_egai_w7_stage_data_buf_ptr;
-    func_001B06B8(0, egai_w7_ptr_to_u32(stage_buf), 0, 0x1D0);
+    EgUtil_StartCdRead(0, stage_buf, 0, 0x1D0);
     EgUtil_PollCdStream(1);
 
     g_egfield_w7_equip_mesh_table_ptr = stage_buf;
@@ -385,7 +385,7 @@ void EgAi_LoadAndInitStageTables(void) {
             s16 slot_id;
 
             slot_id = egai_w7_read_s16(cursor);
-            g_eganim_slot_list[slot_id] = egai_w7_ptr_to_u32(cursor);
+            g_eganim_slot_list[slot_id] = (u32)(uintptr_t)cursor;
             cursor += 0x150;
         }
     }
@@ -417,8 +417,8 @@ void EgAi_LoadAndInitStageTables(void) {
             slot_group = (s32)blk->slot_group;
             if (PackedLookup_FindValueIndex(slot_group, linear / 100, linear % 100) != -1) {
                 g_egscript_inventory_blocks[(linear * 2) + slot_group] = blk;
-                blk->ptr_a_addr = egai_w7_ptr_to_u32(item_blob + blk->offset_a);
-                blk->ptr_b_addr = egai_w7_ptr_to_u32(item_blob + blk->offset_b);
+                blk->ptr_a_addr = (u32)(uintptr_t)(item_blob + blk->offset_a);
+                blk->ptr_b_addr = (u32)(uintptr_t)(item_blob + blk->offset_b);
             }
             cursor += 0x60;
         }

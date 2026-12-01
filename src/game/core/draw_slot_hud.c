@@ -164,7 +164,7 @@ void EgCore_InitDrawSlot(EgCoreW11DrawSlot *slot, s32 mode, s32 item_id, s32 slo
     part_count = desc->part_count_alt;
     for (idx = 0U; idx < part_count; idx++) {
         if ((desc->part_flags[idx] & 2U) == 0U) {
-            func_0011F158(slot, desc, mode, (s32)idx);
+            EgCore_AllocDrawPartSlice(slot, desc, mode, (s32)idx);
         } else {
             EgField_ComputeRigBounds(slot, desc, (s32)idx);
         }

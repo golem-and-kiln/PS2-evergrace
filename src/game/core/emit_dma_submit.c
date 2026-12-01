@@ -61,7 +61,7 @@ void EgCore_SubmitBlendModePacket(void) {
     pkt[18] = 0x4EU;
     pkt[19] = 0U;
 
-    EgCore_SubmitGifDmaSized(pkt, 5);
+    EgCore_SendGifPacketWords(pkt, 5);
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
 }
 
@@ -87,7 +87,7 @@ void EgCore_SubmitZBufMaskClearPacket(void) {
     pkt[10] = 0x4EU;
     pkt[11] = 0U;
 
-    EgCore_SubmitGifDmaSized(pkt, 3);
+    EgCore_SendGifPacketWords(pkt, 3);
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
 }
 
@@ -144,12 +144,12 @@ void EgCore_RefreshHudAndTriggerEffect(void) {
 
     slot_id = g_egcore_hud_overlay.slot_ids[g_egcore_party_status.active_side & 1U];
     if (slot_id != 0xFFU) {
-        func_00102E88(g_egscript_vram_texture_handles[4], 0x21C0, 0, 0, 0x100, 0x20, 0);
-        func_00102E88(g_egscript_vram_texture_handles[5], 0x1A40, 0, 0, 0x800, 0x20, 0);
+        EgBoot_UploadGsTexture(g_egscript_vram_texture_handles[4], 0x21C0, 0, 0, 0x100, 0x20, 0);
+        EgBoot_UploadGsTexture(g_egscript_vram_texture_handles[5], 0x1A40, 0, 0, 0x800, 0x20, 0);
         slot_id = g_egcore_hud_overlay.slot_ids[g_egcore_party_status.active_side & 1U];
-        func_0014F2A0(slot_id);
+        EgScript_DrawSlotItemIcons(slot_id);
     }
-    func_001A7800();
+    EgWorld_ClearEquipAlertCount();
 }
 
 void EgCore_ClearHudTempBuffer(void) {

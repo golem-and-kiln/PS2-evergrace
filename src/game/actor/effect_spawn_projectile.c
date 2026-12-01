@@ -364,7 +364,7 @@ s32 EgActor_SpawnProjectileEffectTask(
         task->work_buf_id = work_idx;
     }
 
-    func_0011E458(entity_slot, &g_egscript_render_slot_pool[entry_idx], 5, &local_pos, &local_rot, &local_scale);
+    EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_idx], 5, &local_pos, &local_rot, &local_scale);
 
     if ((g_egscript_render_slot_pool[entry_idx].flags_01 & 1U) != 0U) {
         EgCore_UpdateModelMatrixAndQuad(entity_slot, 0);

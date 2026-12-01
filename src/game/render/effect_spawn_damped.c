@@ -220,7 +220,7 @@ static EgRenderW9HitEntry *eg_render_w9_spawn_triggered_hit(
         cb = EgEquip_HandleAttackHitReaction;
     }
 
-    hit = func_001702B0(
+    hit = EgActor_AllocDrawPacket(
         entity,
         hit_param_a,
         (u16)(hit_param_b | (u32)param->hit_flag_byte),
@@ -282,7 +282,7 @@ static void eg_render_w9_step_anim(
         return;
     }
     if ((frame % step_u) == 0u) {
-        entity->anim_frame = (u8)func_0010A8B0(entity, (u32)entity->anim_frame);
+        entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, (u32)entity->anim_frame);
     }
 }
 
@@ -624,7 +624,7 @@ s32 EgRender_SpawnDampedVelocityEffect(
         task->work_buf_index = work_idx;
     }
 
-    func_0011E458(entity, &g_egscript_render_slot_pool[pool_idx], 5, &pos, &rot, &scale);
+    EgCore_InitEntitySlot(entity, &g_egscript_render_slot_pool[pool_idx], 5, &pos, &rot, &scale);
 
     if ((g_egscript_render_slot_pool[pool_idx].flags_01 & 1u) != 0u) {
         EgCore_UpdateModelMatrixAndQuad(entity);
@@ -1110,7 +1110,7 @@ void EgRender_UpdateEmitterEffect(EgRenderW9Entity *entity, EgRenderW9Task *task
         EgCore_AllocTaskSlot64(entity, &entity->pos, NULL, &color_vec, 1u, 0u, scale);
     } else {
         f32 emit_jitter = (phase_idx == 2) ? 0.0f : param->jitter_68;
-        func_001884D0(
+        EgRender_SpawnEmitterTask(
             entity,
             0,
             1,

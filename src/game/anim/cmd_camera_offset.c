@@ -22,15 +22,15 @@ u32 EgAnim_LookupMappingId(const u16 *target_key, s32 slot_index) {
 }
 
 void EgAnim_ApplyDefaultOverlayStyle(void) {
-    u32 updated_flags = g_eganim_overlay_style.flags;
+    u32 updated_flags = g_egcore_party_status.flags;
 
     updated_flags |= 0x0EU;
     updated_flags &= ~0x30U;
     updated_flags |= 0x50U;
-    g_eganim_overlay_style.flags = (u8)updated_flags;
-    g_eganim_overlay_style.channel_b = 0xFFU;
-    g_eganim_overlay_style.channel_g = 0xC8U;
-    g_eganim_overlay_style.channel_r = 0xFFU;
+    g_egcore_party_status.flags = (u8)updated_flags;
+    g_egcore_party_status.channel_b = 0xFFU;
+    g_egcore_party_status.channel_g = 0xC8U;
+    g_egcore_party_status.channel_r = 0xFFU;
 }
 
 s32 EgAnim_CmdClearPauseFlag(EgAnimMotionChannel *channel, EgAnimScriptCommand *command) {
@@ -49,7 +49,7 @@ s32 EgAnim_CmdSetPlayModeTwo(EgAnimMotionChannel *channel, EgAnimScriptCommand *
 
 s32 EgAnim_CmdStoreByteParam(EgAnimMotionChannel *channel, EgAnimScriptCommand *command) {
     (void)channel;
-    g_eganim_command_byte = command->args[0].as_u8;
+    g_egscript_gs_upload_state = command->args[0].as_u8;
     command->active = 0;
     return 0;
 }
@@ -65,18 +65,18 @@ s32 EgAnim_CmdTestEventMask(EgAnimMotionChannel *channel, EgAnimScriptCommand *c
 
 s32 EgAnim_CmdResetCameraOffset(EgAnimMotionChannel *channel, EgAnimScriptCommand *command) {
     (void)channel;
-    g_eganim_camera_offset.enabled = 0;
+    g_egfield_stage_work_b.enabled = 0;
     command->active = 0;
-    g_eganim_camera_offset.secondary_value = 0.0f;
-    g_eganim_camera_offset.primary_value = 0.0f;
+    g_egfield_stage_work_b.secondary_value = 0.0f;
+    g_egfield_stage_work_b.primary_value = 0.0f;
     return 0;
 }
 
 s32 EgAnim_CmdSetCameraOffset(EgAnimMotionChannel *channel, EgAnimScriptCommand *command) {
     (void)channel;
     command->active = 0;
-    g_eganim_camera_offset.primary_value = command->args[0].as_f32;
-    g_eganim_camera_offset.secondary_value = command->args[1].as_f32;
+    g_egfield_stage_work_b.primary_value = command->args[0].as_f32;
+    g_egfield_stage_work_b.secondary_value = command->args[1].as_f32;
     return 0;
 }
 
@@ -101,12 +101,12 @@ s32 EgAnim_CmdSwapSharedFloat(EgAnimMotionChannel *channel, EgAnimScriptCommand 
 
 void EgAnim_BindCommandWaitStep(EgAnimMotionTask *task) {
     if (task->payload.command->active != 0) {
-        task->step_fn = EgAnim_StepCommandWait;
+        task->step_fn = EgAnim_UpdateCommandWaitFade;
     }
 }
 
 void EgAnim_ClearStepIfChildFinished(EgAnimMotionTask *task) {
-    if (task->payload.linked_task->step_fn == EgAnim_ChildFinishedStep) {
+    if (task->payload.linked_task->step_fn == EgWorld_FinishWindowTaskB) {
         task->step_fn = NULL;
     }
 }

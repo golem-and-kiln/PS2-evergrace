@@ -12,13 +12,13 @@ s32 EgMenu_SpawnBurstEffect(s32 effect_id, s32 attach_node, EgMenuFxBurstParam *
     f32 rand_sample;
 
     for (slot_index = 0; slot_index < EG_MENU_FX_ENTITY_COUNT; slot_index++) {
-        if (g_egmenu_fx_entities[slot_index].data_ptr == NULL &&
-            g_egmenu_fx_tasks[slot_index].alloc_tag != g_egmenu_fx_active_id) {
+        if (g_egmenu_task_entities[slot_index].data_ptr == NULL &&
+            g_egmenu_tasks[slot_index].alloc_tag != g_egequip_default_state_id) {
             if (burst_param == NULL) {
                 return -1;
             }
-            entity_slot = &g_egmenu_fx_entities[slot_index];
-            task_slot = &g_egmenu_fx_tasks[slot_index];
+            entity_slot = &g_egmenu_task_entities[slot_index];
+            task_slot = &g_egmenu_tasks[slot_index];
             task_slot->param = burst_param;
             task_slot->slot_id = (s16)slot_index;
             break;
@@ -32,7 +32,7 @@ s32 EgMenu_SpawnBurstEffect(s32 effect_id, s32 attach_node, EgMenuFxBurstParam *
     if (attach_node == 0xFF) {
         spawn_pos = parent_entity->pos;
     } else {
-        EgMenu_GetAttachTransform(parent_entity, parent_entity->data_ptr, attach_node, &spawn_pos, &spawn_rot);
+        EgCore_EvalEntityPartTransformA(parent_entity, parent_entity->data_ptr, attach_node, &spawn_pos, &spawn_rot);
     }
 
     spawn_rot = g_egmenu_fx_zero_vec;
@@ -43,31 +43,31 @@ s32 EgMenu_SpawnBurstEffect(s32 effect_id, s32 attach_node, EgMenuFxBurstParam *
 
     if (parent_entity->entity_type == 0) {
         for (entry_index = 0; entry_index < EG_MENU_FX_TABLE_COUNT; entry_index++) {
-            if (g_egmenu_fx_slot_flags[entry_index] != -1 &&
-                g_egmenu_fx_effect_table[entry_index].effect_id == effect_id) {
-                EgMenu_InitEntityEffect(entity_slot, &g_egmenu_fx_effect_table[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
+            if (g_egactor_lookup_table_b[entry_index] != -1 &&
+                g_egscript_render_slot_pool[entry_index].effect_id == effect_id) {
+                EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
                 break;
             }
         }
     } else {
         for (entry_index = 0; entry_index < EG_MENU_FX_TABLE_COUNT; entry_index++) {
-            if (g_egmenu_fx_slot_flags[entry_index] != -1 &&
-                g_egmenu_fx_effect_table[entry_index].effect_id == effect_id &&
-                (u8)g_egmenu_fx_slot_flags[entry_index] < 2) {
-                EgMenu_InitEntityEffect(entity_slot, &g_egmenu_fx_effect_table[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
+            if (g_egactor_lookup_table_b[entry_index] != -1 &&
+                g_egscript_render_slot_pool[entry_index].effect_id == effect_id &&
+                (u8)g_egactor_lookup_table_b[entry_index] < 2) {
+                EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
                 break;
             }
         }
     }
 
     if (entry_index >= EG_MENU_FX_TABLE_COUNT) {
-        EgMenu_ReleaseEffectSlot(task_slot->slot_id);
+        Entity_ResetSlot(task_slot->slot_id);
         return -1;
     }
 
     entity_slot->slot_id = task_slot->slot_id;
     entity_slot->first_data_byte = entity_slot->data_ptr->header_byte;
-    task_slot->last_active_id = g_egmenu_fx_active_id;
+    task_slot->last_active_id = g_egequip_default_state_id;
     task_slot->flag_active_ext = 0;
     entity_slot->alpha = 0.0f;
     task_slot->callback = g_egmenu_fx_burst_callback;
@@ -78,10 +78,10 @@ s32 EgMenu_SpawnBurstEffect(s32 effect_id, s32 attach_node, EgMenuFxBurstParam *
         task_slot->parent_entity = parent_entity;
         task_slot->payload.burst.saved_pos = parent_entity->pos;
     } else {
-        task_slot->parent_entity = &g_egmenu_fx_fallback_entity;
-        task_slot->payload.burst.saved_pos = g_egmenu_fx_fallback_entity.pos;
+        task_slot->parent_entity = &g_egfield_spawn_pos;
+        task_slot->payload.burst.saved_pos = g_egfield_spawn_pos.pos;
         for (entry_index = 0; entry_index < EG_MENU_FX_SUB_COUNT; entry_index++) {
-            if (parent_entity->data_ptr == g_egmenu_fx_sub_entities[entry_index].data_ptr) {
+            if (parent_entity->data_ptr == g_egfield_equip_slots[entry_index].data_ptr) {
                 task_slot->sub_index = (s16)entry_index;
                 break;
             }
@@ -117,7 +117,7 @@ void EgMenu_UpdateTrailEffect(EgMenuFxEntity *entity, EgMenuFxTask *task) {
     s32 i;
 
     if (g_egmenu_fx_trail_state.active_slot_id != entity->slot_id) {
-        EgMenu_ReleaseEffectSlot(entity->slot_id);
+        Entity_ResetSlot(entity->slot_id);
         return;
     }
 
@@ -136,7 +136,7 @@ void EgMenu_UpdateTrailEffect(EgMenuFxEntity *entity, EgMenuFxTask *task) {
         s32 max_sample;
 
         if (task->payload.trail.step + 1 == task->payload.trail.max_step) {
-            EgMenu_SampleSubSlotPos(&g_egmenu_fx_sub_entities[0], g_egmenu_fx_sub_entities[0].data_ptr, 0, &pos_a, NULL);
+            EgCore_EvalEntityPartTransformB(&g_egfield_equip_slots[0], g_egfield_equip_slots[0].data_ptr, 0, &pos_a, NULL);
             point_count = g_egmenu_fx_trail_state.point_count;
             g_egmenu_fx_trail_state.ctrl_x_a[point_count] = pos_a.x;
             g_egmenu_fx_trail_state.ctrl_y_a[point_count] = pos_a.y;
@@ -146,8 +146,8 @@ void EgMenu_UpdateTrailEffect(EgMenuFxEntity *entity, EgMenuFxTask *task) {
             g_egmenu_fx_trail_state.ctrl_z_b[point_count] = pos_a.z;
             g_egmenu_fx_trail_state.point_count = point_count + 1;
         } else {
-            EgMenu_SampleSubSlotPos(&g_egmenu_fx_sub_entities[0], g_egmenu_fx_sub_entities[0].data_ptr, 0, &pos_a, NULL);
-            EgMenu_SampleSubSlotPos(&g_egmenu_fx_sub_entities[0], g_egmenu_fx_sub_entities[0].data_ptr, 1, &pos_b, NULL);
+            EgCore_EvalEntityPartTransformB(&g_egfield_equip_slots[0], g_egfield_equip_slots[0].data_ptr, 0, &pos_a, NULL);
+            EgCore_EvalEntityPartTransformB(&g_egfield_equip_slots[0], g_egfield_equip_slots[0].data_ptr, 1, &pos_b, NULL);
             point_count = g_egmenu_fx_trail_state.point_count;
             g_egmenu_fx_trail_state.ctrl_x_a[point_count] = pos_a.x;
             g_egmenu_fx_trail_state.ctrl_y_a[point_count] = pos_a.y;
@@ -161,20 +161,20 @@ void EgMenu_UpdateTrailEffect(EgMenuFxEntity *entity, EgMenuFxTask *task) {
         max_sample = (g_egmenu_fx_trail_state.point_count - 1) * 4;
         for (i = 0; i <= max_sample; i++) {
             f32 sample_pos = (f32)i;
-            g_egmenu_fx_trail_state.points_a[i].x = EgMenu_EvalTrailSpline(&g_egmenu_fx_spline_ctx, g_egmenu_fx_trail_state.ctrl_x_a, g_egmenu_fx_trail_state.point_count, sample_pos);
-            g_egmenu_fx_trail_state.points_a[i].y = EgMenu_EvalTrailSpline(&g_egmenu_fx_spline_ctx, g_egmenu_fx_trail_state.ctrl_y_a, g_egmenu_fx_trail_state.point_count, sample_pos);
-            g_egmenu_fx_trail_state.points_a[i].z = EgMenu_EvalTrailSpline(&g_egmenu_fx_spline_ctx, g_egmenu_fx_trail_state.ctrl_z_a, g_egmenu_fx_trail_state.point_count, sample_pos);
+            g_egmenu_fx_trail_state.points_a[i].x = EgMenu_LagrangeInterpolate(&g_egmenu_step_float_lut, g_egmenu_fx_trail_state.ctrl_x_a, g_egmenu_fx_trail_state.point_count, sample_pos);
+            g_egmenu_fx_trail_state.points_a[i].y = EgMenu_LagrangeInterpolate(&g_egmenu_step_float_lut, g_egmenu_fx_trail_state.ctrl_y_a, g_egmenu_fx_trail_state.point_count, sample_pos);
+            g_egmenu_fx_trail_state.points_a[i].z = EgMenu_LagrangeInterpolate(&g_egmenu_step_float_lut, g_egmenu_fx_trail_state.ctrl_z_a, g_egmenu_fx_trail_state.point_count, sample_pos);
             g_egmenu_fx_trail_state.points_a[i].w = 1.0f;
-            g_egmenu_fx_trail_state.points_b[i].x = EgMenu_EvalTrailSpline(&g_egmenu_fx_spline_ctx, g_egmenu_fx_trail_state.ctrl_x_b, g_egmenu_fx_trail_state.point_count, sample_pos);
-            g_egmenu_fx_trail_state.points_b[i].y = EgMenu_EvalTrailSpline(&g_egmenu_fx_spline_ctx, g_egmenu_fx_trail_state.ctrl_y_b, g_egmenu_fx_trail_state.point_count, sample_pos);
-            g_egmenu_fx_trail_state.points_b[i].z = EgMenu_EvalTrailSpline(&g_egmenu_fx_spline_ctx, g_egmenu_fx_trail_state.ctrl_z_b, g_egmenu_fx_trail_state.point_count, sample_pos);
+            g_egmenu_fx_trail_state.points_b[i].x = EgMenu_LagrangeInterpolate(&g_egmenu_step_float_lut, g_egmenu_fx_trail_state.ctrl_x_b, g_egmenu_fx_trail_state.point_count, sample_pos);
+            g_egmenu_fx_trail_state.points_b[i].y = EgMenu_LagrangeInterpolate(&g_egmenu_step_float_lut, g_egmenu_fx_trail_state.ctrl_y_b, g_egmenu_fx_trail_state.point_count, sample_pos);
+            g_egmenu_fx_trail_state.points_b[i].z = EgMenu_LagrangeInterpolate(&g_egmenu_step_float_lut, g_egmenu_fx_trail_state.ctrl_z_b, g_egmenu_fx_trail_state.point_count, sample_pos);
             g_egmenu_fx_trail_state.points_b[i].w = 1.0f;
         }
     }
 
     task->payload.trail.step += 1;
     if (task->payload.trail.step >= task->payload.trail.max_step * 4 + 12) {
-        EgMenu_ReleaseEffectSlot(task->slot_id);
+        Entity_ResetSlot(task->slot_id);
         g_egmenu_fx_trail_state.active_slot_id = -1;
     }
 }
@@ -191,7 +191,7 @@ void EgMenu_UpdateScaleEffect(EgMenuFxEntity *entity, EgMenuFxTask *task) {
     (void)local_vec;
 
     if (parent_entity->entity_type == 3 && task->active == 0) {
-        if (g_egmenu_fx_actor_slots[parent_entity->slot_id].active_id == g_egmenu_fx_active_id) {
+        if (g_egcore_model_specs[parent_entity->slot_id].active_id == g_egequip_default_state_id) {
             task->active = 1;
         }
     }
@@ -209,7 +209,7 @@ void EgMenu_UpdateScaleEffect(EgMenuFxEntity *entity, EgMenuFxTask *task) {
             entity->pos.z += delta_pos.z;
             task->payload.scale.saved_pos = parent_entity->pos;
         } else {
-            EgMenu_GetAttachTransform(parent_entity, task->payload.scale.parent_data_ptr, attach_mode, &entity->pos, NULL);
+            EgCore_EvalEntityPartTransformA(parent_entity, task->payload.scale.parent_data_ptr, attach_mode, &entity->pos, NULL);
         }
     }
 
@@ -262,7 +262,7 @@ void EgMenu_UpdateScaleEffect(EgMenuFxEntity *entity, EgMenuFxTask *task) {
     }
 
     if (cur_timer > scale_param->fade_in_frames + scale_param->hold_frames + scale_param->fade_out_frames) {
-        EgMenu_ReleaseEffectSlot(task->slot_id);
+        Entity_ResetSlot(task->slot_id);
         return;
     }
 
@@ -272,9 +272,9 @@ void EgMenu_UpdateScaleEffect(EgMenuFxEntity *entity, EgMenuFxTask *task) {
     entity->scale.w = 1.0f;
 
     if (scale_param->finish_mode == 1) {
-        EgMenu_UpdateEntityEffect(entity, 1);
-    } else if (EgMenu_UpdateEntityEffect(entity, 0) == 1) {
-        EgMenu_ReleaseEffectSlot(task->slot_id);
+        EgField_CancelActiveEntityAction(entity, 1);
+    } else if (EgField_CancelActiveEntityAction(entity, 0) == 1) {
+        Entity_ResetSlot(task->slot_id);
     }
 }
 
@@ -288,13 +288,13 @@ s32 EgMenu_SpawnOffsetEffect(s32 effect_id, s32 attach_node, EgMenuFxOffsetParam
     s32 entry_index;
 
     for (slot_index = 0; slot_index < EG_MENU_FX_ENTITY_COUNT; slot_index++) {
-        if (g_egmenu_fx_entities[slot_index].data_ptr == NULL &&
-            g_egmenu_fx_tasks[slot_index].alloc_tag != g_egmenu_fx_active_id) {
+        if (g_egmenu_task_entities[slot_index].data_ptr == NULL &&
+            g_egmenu_tasks[slot_index].alloc_tag != g_egequip_default_state_id) {
             if (effect_param == NULL) {
                 return -1;
             }
-            entity_slot = &g_egmenu_fx_entities[slot_index];
-            task_slot = &g_egmenu_fx_tasks[slot_index];
+            entity_slot = &g_egmenu_task_entities[slot_index];
+            task_slot = &g_egmenu_tasks[slot_index];
             task_slot->slot_id = (s16)slot_index;
             task_slot->param = effect_param;
             break;
@@ -306,9 +306,9 @@ s32 EgMenu_SpawnOffsetEffect(s32 effect_id, s32 attach_node, EgMenuFxOffsetParam
     }
 
     if (parent_entity->entity_type == 0) {
-        task_slot->parent_entity = &g_egmenu_fx_fallback_entity;
+        task_slot->parent_entity = &g_egfield_spawn_pos;
         for (entry_index = 0; entry_index < EG_MENU_FX_SUB_COUNT; entry_index++) {
-            if (parent_entity->data_ptr == g_egmenu_fx_sub_entities[entry_index].data_ptr) {
+            if (parent_entity->data_ptr == g_egfield_equip_slots[entry_index].data_ptr) {
                 task_slot->sub_index = (s16)entry_index;
                 break;
             }
@@ -320,7 +320,7 @@ s32 EgMenu_SpawnOffsetEffect(s32 effect_id, s32 attach_node, EgMenuFxOffsetParam
     if (attach_node == 0xFF) {
         spawn_pos = task_slot->parent_entity->pos;
     } else {
-        EgMenu_GetAttachTransform(task_slot->parent_entity, parent_entity->data_ptr, attach_node, &spawn_pos, NULL);
+        EgCore_EvalEntityPartTransformA(task_slot->parent_entity, parent_entity->data_ptr, attach_node, &spawn_pos, NULL);
     }
 
     switch (effect_param->rot_mode) {
@@ -346,32 +346,32 @@ s32 EgMenu_SpawnOffsetEffect(s32 effect_id, s32 attach_node, EgMenuFxOffsetParam
 
     if (parent_entity->entity_type == 0) {
         for (entry_index = 0; entry_index < EG_MENU_FX_TABLE_COUNT; entry_index++) {
-            if (g_egmenu_fx_slot_flags[entry_index] != -1 &&
-                g_egmenu_fx_effect_table[entry_index].effect_id == effect_id) {
-                EgMenu_InitEntityEffect(entity_slot, &g_egmenu_fx_effect_table[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
+            if (g_egactor_lookup_table_b[entry_index] != -1 &&
+                g_egscript_render_slot_pool[entry_index].effect_id == effect_id) {
+                EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
                 break;
             }
         }
     } else {
         for (entry_index = 0; entry_index < EG_MENU_FX_TABLE_COUNT; entry_index++) {
-            if (g_egmenu_fx_slot_flags[entry_index] != -1 &&
-                g_egmenu_fx_effect_table[entry_index].effect_id == effect_id &&
-                (u8)g_egmenu_fx_slot_flags[entry_index] < 2) {
-                EgMenu_InitEntityEffect(entity_slot, &g_egmenu_fx_effect_table[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
+            if (g_egactor_lookup_table_b[entry_index] != -1 &&
+                g_egscript_render_slot_pool[entry_index].effect_id == effect_id &&
+                (u8)g_egactor_lookup_table_b[entry_index] < 2) {
+                EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
                 break;
             }
         }
     }
 
     if (entry_index >= EG_MENU_FX_TABLE_COUNT) {
-        EgMenu_ReleaseEffectSlot(task_slot->slot_id);
+        Entity_ResetSlot(task_slot->slot_id);
         return -1;
     }
 
     entity_slot->alpha = 0.0f;
     entity_slot->pos.y -= 1000.0f;
     entity_slot->first_data_byte = entity_slot->data_ptr->header_byte;
-    task_slot->last_active_id = g_egmenu_fx_active_id;
+    task_slot->last_active_id = g_egequip_default_state_id;
     task_slot->callback = g_egmenu_fx_offset_callback;
     task_slot->flag_active_ext = 0;
     task_slot->aux_state = 0;
@@ -396,13 +396,13 @@ s32 EgMenu_SpawnAnchoredEffect(s32 effect_id, s32 attach_node, EgMenuFxAnchoredP
     s32 entry_index;
 
     for (slot_index = 0; slot_index < EG_MENU_FX_ENTITY_COUNT; slot_index++) {
-        if (g_egmenu_fx_entities[slot_index].data_ptr == NULL &&
-            g_egmenu_fx_tasks[slot_index].alloc_tag != g_egmenu_fx_active_id) {
+        if (g_egmenu_task_entities[slot_index].data_ptr == NULL &&
+            g_egmenu_tasks[slot_index].alloc_tag != g_egequip_default_state_id) {
             if (effect_param == NULL) {
                 return -1;
             }
-            entity_slot = &g_egmenu_fx_entities[slot_index];
-            task_slot = &g_egmenu_fx_tasks[slot_index];
+            entity_slot = &g_egmenu_task_entities[slot_index];
+            task_slot = &g_egmenu_tasks[slot_index];
             task_slot->slot_id = (s16)slot_index;
             task_slot->param = effect_param;
             break;
@@ -414,10 +414,10 @@ s32 EgMenu_SpawnAnchoredEffect(s32 effect_id, s32 attach_node, EgMenuFxAnchoredP
     }
 
     if (parent_entity->entity_type == 0) {
-        anchor_entity = &g_egmenu_fx_fallback_entity;
+        anchor_entity = &g_egfield_spawn_pos;
         task_slot->parent_entity = anchor_entity;
         for (entry_index = 0; entry_index < EG_MENU_FX_SUB_COUNT; entry_index++) {
-            if (parent_entity->data_ptr == g_egmenu_fx_sub_entities[entry_index].data_ptr) {
+            if (parent_entity->data_ptr == g_egfield_equip_slots[entry_index].data_ptr) {
                 task_slot->sub_index = (s16)entry_index;
                 break;
             }
@@ -434,12 +434,12 @@ s32 EgMenu_SpawnAnchoredEffect(s32 effect_id, s32 attach_node, EgMenuFxAnchoredP
     } else if (attach_node == 0xFC) {
         spawn_pos = g_egmenu_fx_target_pos;
     } else if (attach_node == 0xFD) {
-        spawn_pos.x = g_egmenu_fx_camera_state->offset.x + g_egmenu_fx_target_pos.x;
-        spawn_pos.y = g_egmenu_fx_camera_state->offset.y + g_egmenu_fx_target_pos.y;
-        spawn_pos.z = g_egmenu_fx_camera_state->offset.z + g_egmenu_fx_target_pos.z;
+        spawn_pos.x = g_egmenu_state_counter->offset.x + g_egmenu_fx_target_pos.x;
+        spawn_pos.y = g_egmenu_state_counter->offset.y + g_egmenu_fx_target_pos.y;
+        spawn_pos.z = g_egmenu_state_counter->offset.z + g_egmenu_fx_target_pos.z;
         task_slot->payload.anchored.target_pos = g_egmenu_fx_target_pos;
     } else {
-        EgMenu_GetAttachTransform(task_slot->parent_entity, parent_entity->data_ptr, attach_node, &spawn_pos, NULL);
+        EgCore_EvalEntityPartTransformA(task_slot->parent_entity, parent_entity->data_ptr, attach_node, &spawn_pos, NULL);
     }
 
     switch (effect_param->rot_mode) {
@@ -465,25 +465,25 @@ s32 EgMenu_SpawnAnchoredEffect(s32 effect_id, s32 attach_node, EgMenuFxAnchoredP
 
     if (parent_entity->entity_type == 0) {
         for (entry_index = 0; entry_index < EG_MENU_FX_TABLE_COUNT; entry_index++) {
-            if (g_egmenu_fx_slot_flags[entry_index] != -1 &&
-                g_egmenu_fx_effect_table[entry_index].effect_id == effect_id) {
-                EgMenu_InitEntityEffect(entity_slot, &g_egmenu_fx_effect_table[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
+            if (g_egactor_lookup_table_b[entry_index] != -1 &&
+                g_egscript_render_slot_pool[entry_index].effect_id == effect_id) {
+                EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
                 break;
             }
         }
     } else {
         for (entry_index = 0; entry_index < EG_MENU_FX_TABLE_COUNT; entry_index++) {
-            if (g_egmenu_fx_slot_flags[entry_index] != -1 &&
-                g_egmenu_fx_effect_table[entry_index].effect_id == effect_id &&
-                (u8)g_egmenu_fx_slot_flags[entry_index] < 2) {
-                EgMenu_InitEntityEffect(entity_slot, &g_egmenu_fx_effect_table[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
+            if (g_egactor_lookup_table_b[entry_index] != -1 &&
+                g_egscript_render_slot_pool[entry_index].effect_id == effect_id &&
+                (u8)g_egactor_lookup_table_b[entry_index] < 2) {
+                EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
                 break;
             }
         }
     }
 
     if (entry_index >= EG_MENU_FX_TABLE_COUNT) {
-        EgMenu_ReleaseEffectSlot(task_slot->slot_id);
+        Entity_ResetSlot(task_slot->slot_id);
         return -1;
     }
 
@@ -494,7 +494,7 @@ s32 EgMenu_SpawnAnchoredEffect(s32 effect_id, s32 attach_node, EgMenuFxAnchoredP
     task_slot->flag_active_ext = 0;
     task_slot->locked = 0;
     task_slot->active = 0;
-    task_slot->last_active_id = g_egmenu_fx_active_id;
+    task_slot->last_active_id = g_egequip_default_state_id;
     task_slot->payload.anchored.attach_node = attach_node;
     task_slot->payload.anchored.parent_data_ptr = parent_entity->data_ptr;
     task_slot->payload.anchored.timer = 0;
@@ -509,7 +509,7 @@ void EgMenu_ClearOwnerEffects(EgMenuFxEntity *query_entity, EgMenuFxEntityData *
     s32 k;
 
     for (i = 0; i < EG_MENU_FX_ENTITY_COUNT; i++) {
-        EgMenuFxEntity *entity_slot = &g_egmenu_fx_entities[i];
+        EgMenuFxEntity *entity_slot = &g_egmenu_task_entities[i];
         s16 slot_id = entity_slot->slot_id;
 
         if (entity_slot->data_ptr == NULL) {
@@ -518,32 +518,32 @@ void EgMenu_ClearOwnerEffects(EgMenuFxEntity *query_entity, EgMenuFxEntityData *
         }
 
         {
-            EgMenuFxTask *task_slot = &g_egmenu_fx_tasks[slot_id];
+            EgMenuFxTask *task_slot = &g_egmenu_tasks[slot_id];
             EgMenuFxEntity *parent_entity = task_slot->parent_entity;
             s32 should_mark = 0;
 
             if (parent_entity->data_ptr == NULL ||
                 (parent_entity->entity_type == 5 &&
-                 g_egmenu_fx_tasks[parent_entity->slot_id].parent_entity->data_ptr == NULL)) {
+                 g_egmenu_tasks[parent_entity->slot_id].parent_entity->data_ptr == NULL)) {
                 mark_flags[slot_id] = 1;
                 continue;
             }
 
             if (query_entity->entity_type == 0) {
                 if (parent_entity->entity_type == 0) {
-                    if (parent_entity == &g_egmenu_fx_fallback_entity) {
-                        should_mark = (g_egmenu_fx_sub_entities[task_slot->sub_index].data_ptr == target_data);
+                    if (parent_entity == &g_egfield_spawn_pos) {
+                        should_mark = (g_egfield_equip_slots[task_slot->sub_index].data_ptr == target_data);
                     } else {
-                        should_mark = (g_egmenu_fx_aux_sub_entities[task_slot->sub_index].data_ptr == target_data);
+                        should_mark = (g_egmenu_alt_sub_entities[task_slot->sub_index].data_ptr == target_data);
                     }
                 } else if (parent_entity->entity_type == 5) {
-                    EgMenuFxTask *parent_task = &g_egmenu_fx_tasks[parent_entity->slot_id];
+                    EgMenuFxTask *parent_task = &g_egmenu_tasks[parent_entity->slot_id];
                     EgMenuFxEntity *grandparent_entity = parent_task->parent_entity;
                     if (grandparent_entity->entity_type == 0) {
-                        if (grandparent_entity == &g_egmenu_fx_fallback_entity) {
-                            should_mark = (g_egmenu_fx_sub_entities[parent_task->sub_index].data_ptr == target_data);
+                        if (grandparent_entity == &g_egfield_spawn_pos) {
+                            should_mark = (g_egfield_equip_slots[parent_task->sub_index].data_ptr == target_data);
                         } else {
-                            should_mark = (g_egmenu_fx_aux_sub_entities[parent_task->sub_index].data_ptr == target_data);
+                            should_mark = (g_egmenu_alt_sub_entities[parent_task->sub_index].data_ptr == target_data);
                         }
                     }
                 }
@@ -551,14 +551,14 @@ void EgMenu_ClearOwnerEffects(EgMenuFxEntity *query_entity, EgMenuFxEntityData *
                 if (parent_entity->entity_type == 3) {
                     should_mark = (parent_entity->data_ptr == target_data);
                 } else if (parent_entity->entity_type == 5) {
-                    EgMenuFxEntity *grandparent_entity = g_egmenu_fx_tasks[parent_entity->slot_id].parent_entity;
+                    EgMenuFxEntity *grandparent_entity = g_egmenu_tasks[parent_entity->slot_id].parent_entity;
                     if (grandparent_entity->entity_type == 3) {
                         should_mark = (grandparent_entity->data_ptr == target_data);
                     }
                 }
             } else {
                 if (parent_entity->entity_type == 5) {
-                    EgMenuFxEntity *grandparent_entity = g_egmenu_fx_tasks[parent_entity->slot_id].parent_entity;
+                    EgMenuFxEntity *grandparent_entity = g_egmenu_tasks[parent_entity->slot_id].parent_entity;
                     if (grandparent_entity->entity_type == query_entity->entity_type) {
                         should_mark = (grandparent_entity->data_ptr == target_data);
                     }
@@ -575,8 +575,8 @@ void EgMenu_ClearOwnerEffects(EgMenuFxEntity *query_entity, EgMenuFxEntityData *
         if (mark_flags[i] == 1) {
             for (j = 0; j < EG_MENU_FX_ENTITY_COUNT; j++) {
                 if (i != j &&
-                    g_egmenu_fx_entities[j].data_ptr != NULL &&
-                    g_egmenu_fx_tasks[j].parent_entity == &g_egmenu_fx_entities[i]) {
+                    g_egmenu_task_entities[j].data_ptr != NULL &&
+                    g_egmenu_tasks[j].parent_entity == &g_egmenu_task_entities[i]) {
                     mark_flags[j] = 1;
                 }
             }
@@ -584,23 +584,23 @@ void EgMenu_ClearOwnerEffects(EgMenuFxEntity *query_entity, EgMenuFxEntityData *
     }
 
     for (i = 0; i < EG_MENU_FX_ENTITY_COUNT; i++) {
-        if (mark_flags[i] == 1 && g_egmenu_fx_entities[i].data_ptr != NULL) {
-            EgMenu_ReleaseEffectSlot(i);
+        if (mark_flags[i] == 1 && g_egmenu_task_entities[i].data_ptr != NULL) {
+            Entity_ResetSlot(i);
         }
     }
 
     for (k = 0; k < EG_MENU_FX_ENTITY_COUNT; k++) {
         for (i = 0; i < EG_MENU_FX_ENTITY_COUNT; i++) {
-            if (g_egmenu_fx_entities[i].data_ptr != NULL &&
-                g_egmenu_fx_tasks[i].parent_entity->data_ptr == NULL) {
-                EgMenu_ReleaseEffectSlot(i);
+            if (g_egmenu_task_entities[i].data_ptr != NULL &&
+                g_egmenu_tasks[i].parent_entity->data_ptr == NULL) {
+                Entity_ResetSlot(i);
             }
         }
     }
 
     for (i = 0; i < EG_MENU_FX_ALT_ENTITY_COUNT; i++) {
-        if (g_egmenu_fx_alt_entities[i].data_ptr != NULL) {
-            EgMenu_ReleaseAltSlot(i);
+        if (g_egmenu_entities[i].data_ptr != NULL) {
+            EgMenu_ResetRenderSlot(i);
         }
     }
 }
@@ -616,14 +616,14 @@ s32 EgMenu_SpawnSubtypeEffect(s32 effect_id, s32 attach_node, EgMenuFxSubtypePar
     s32 entry_index;
 
     for (slot_index = 0; slot_index < EG_MENU_FX_ENTITY_COUNT; slot_index++) {
-        if (g_egmenu_fx_entities[slot_index].data_ptr == NULL &&
-            g_egmenu_fx_tasks[slot_index].alloc_tag != g_egmenu_fx_active_id) {
+        if (g_egmenu_task_entities[slot_index].data_ptr == NULL &&
+            g_egmenu_tasks[slot_index].alloc_tag != g_egequip_default_state_id) {
             if (effect_param == NULL) {
                 return -1;
             }
-            entity_slot = &g_egmenu_fx_entities[slot_index];
-            task_slot = &g_egmenu_fx_tasks[slot_index];
-            task_slot->last_active_id = g_egmenu_fx_active_id;
+            entity_slot = &g_egmenu_task_entities[slot_index];
+            task_slot = &g_egmenu_tasks[slot_index];
+            task_slot->last_active_id = g_egequip_default_state_id;
             task_slot->slot_id = (s16)slot_index;
             task_slot->locked = (effect_param->lock_mode == 1) ? 1 : 0;
             task_slot->param = effect_param;
@@ -636,9 +636,9 @@ s32 EgMenu_SpawnSubtypeEffect(s32 effect_id, s32 attach_node, EgMenuFxSubtypePar
     }
 
     if (parent_entity->entity_type == 0) {
-        task_slot->parent_entity = &g_egmenu_fx_fallback_entity;
+        task_slot->parent_entity = &g_egfield_spawn_pos;
         for (entry_index = 0; entry_index < EG_MENU_FX_SUB_COUNT; entry_index++) {
-            if (parent_entity->data_ptr == g_egmenu_fx_sub_entities[entry_index].data_ptr) {
+            if (parent_entity->data_ptr == g_egfield_equip_slots[entry_index].data_ptr) {
                 task_slot->sub_index = (s16)entry_index;
                 break;
             }
@@ -651,7 +651,7 @@ s32 EgMenu_SpawnSubtypeEffect(s32 effect_id, s32 attach_node, EgMenuFxSubtypePar
         spawn_pos = task_slot->parent_entity->pos;
         spawn_aux = parent_entity->rot;
     } else {
-        EgMenu_GetAttachTransform(task_slot->parent_entity, parent_entity->data_ptr, attach_node, &spawn_pos, &spawn_aux);
+        EgCore_EvalEntityPartTransformA(task_slot->parent_entity, parent_entity->data_ptr, attach_node, &spawn_pos, &spawn_aux);
     }
 
     switch (effect_param->rot_mode) {
@@ -681,25 +681,25 @@ s32 EgMenu_SpawnSubtypeEffect(s32 effect_id, s32 attach_node, EgMenuFxSubtypePar
 
     if (parent_entity->entity_type == 0) {
         for (entry_index = 0; entry_index < EG_MENU_FX_TABLE_COUNT; entry_index++) {
-            if (g_egmenu_fx_slot_flags[entry_index] != -1 &&
-                g_egmenu_fx_effect_table[entry_index].effect_id == effect_id) {
-                EgMenu_InitEntityEffect(entity_slot, &g_egmenu_fx_effect_table[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
+            if (g_egactor_lookup_table_b[entry_index] != -1 &&
+                g_egscript_render_slot_pool[entry_index].effect_id == effect_id) {
+                EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
                 break;
             }
         }
     } else {
         for (entry_index = 0; entry_index < EG_MENU_FX_TABLE_COUNT; entry_index++) {
-            if (g_egmenu_fx_slot_flags[entry_index] != -1 &&
-                g_egmenu_fx_effect_table[entry_index].effect_id == effect_id &&
-                (u8)g_egmenu_fx_slot_flags[entry_index] < 2) {
-                EgMenu_InitEntityEffect(entity_slot, &g_egmenu_fx_effect_table[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
+            if (g_egactor_lookup_table_b[entry_index] != -1 &&
+                g_egscript_render_slot_pool[entry_index].effect_id == effect_id &&
+                (u8)g_egactor_lookup_table_b[entry_index] < 2) {
+                EgCore_InitEntitySlot(entity_slot, &g_egscript_render_slot_pool[entry_index], 5, &spawn_pos, &spawn_rot, &spawn_scale);
                 break;
             }
         }
     }
 
     if (entry_index >= EG_MENU_FX_TABLE_COUNT) {
-        EgMenu_ReleaseEffectSlot(task_slot->slot_id);
+        Entity_ResetSlot(task_slot->slot_id);
         return -1;
     }
 
@@ -719,7 +719,7 @@ s32 EgMenu_SpawnSubtypeEffect(s32 effect_id, s32 attach_node, EgMenuFxSubtypePar
                 break;
             default:
                 task_slot->subtype_offset = 0;
-                EgMenu_ReleaseEffectSlot(task_slot->slot_id);
+                Entity_ResetSlot(task_slot->slot_id);
                 return -1;
         }
     }

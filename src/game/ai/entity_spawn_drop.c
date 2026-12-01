@@ -16,14 +16,14 @@ void EgAi_UpdateEntityOrbitBobAndSpawn(EgAiEntity *entity, EgAiState *state) {
     EgAiVec3 *entity_pos = egai_w6_entity_pos_vec3(entity);
     EgWorld_StepVec3Towards(egai_w6_state_pos_d0(state), entity_pos, 120.0f);
 
-    angle_diff = func_001B0380(state->angle_14, g_egfield_spawn_pos.yaw_24);
+    angle_diff = EgUtil_AngleSignedDiff(state->angle_14, g_egfield_spawn_pos.yaw_24);
     if (g_egai_w6_orbit_pos_thresh < angle_diff) {
         target_angle = entity->rot_20.y + g_egai_w6_orbit_pos_angle_off;
         radius = g_egai_w6_orbit_pos_radius;
         state->pos_d0.x = g_egfield_spawn_pos.x + (sinf(target_angle) * radius);
         state->pos_d0.z = g_egfield_spawn_pos.z + (CRT__cosf(target_angle) * radius);
     } else {
-        angle_diff = func_001B0380(state->angle_14, g_egfield_spawn_pos.yaw_24);
+        angle_diff = EgUtil_AngleSignedDiff(state->angle_14, g_egfield_spawn_pos.yaw_24);
         if (angle_diff < g_egai_w6_orbit_neg_thresh) {
             target_angle = entity->rot_20.y - g_egai_w6_orbit_neg_angle_off;
             radius = g_egai_w6_orbit_neg_radius;
@@ -46,14 +46,14 @@ void EgAi_UpdateEntityOrbitBobAndSpawn(EgAiEntity *entity, EgAiState *state) {
         state->angle_14,
         entity->model_data_110->config_24->turn_rate_74 * g_egai_w6_orbit_turn_scale);
 
-    particle = func_001702B0(
+    particle = EgActor_AllocDrawPacket(
         entity,
         0,
         0x9040,
         10,
         &entity->pos_00,
         &entity->rot_20,
-        func_0013ECF8,
+        EgEquip_HandleAttackHitReaction,
         420.0f);
     if (particle != NULL) {
         particle->flag_35 = 0;
@@ -69,7 +69,7 @@ void EgAi_UpdateEntityDeathAndPhase(EgAiEntity *entity, EgAiState *state) {
 
     if (entity->model_data_110->config_24->death_skip_137 != 0) {
         if (state->phase_09 == 9) {
-            func_0013E2B8(entity, state, 1, 0);
+            EgEquip_TryBreakOrStealTarget(entity, state, 1, 0);
             EgEquip_IncrementActiveCount(entity);
         }
         EgWorld_ReleaseEntitySound(entity);
@@ -78,7 +78,7 @@ void EgAi_UpdateEntityDeathAndPhase(EgAiEntity *entity, EgAiState *state) {
         if (entity->model_data_110->config_24->keep_y_136 == 0) {
             entity->pos_00.y = entity->u_1a4.saved_y_1a4;
         }
-        func_0013E1D0(entity, state);
+        EgEquip_FlushMissingVoice(entity, state);
         return;
     }
 
@@ -97,7 +97,7 @@ void EgAi_UpdateEntityDeathAndPhase(EgAiEntity *entity, EgAiState *state) {
         entity->color_104 = 128.0f;
     } else if (anim->state_04 == 1 && anim->frame_06 >= anim->duration_08) {
         if (state->phase_09 == 9) {
-            func_0013E1D0(entity, state);
+            EgEquip_FlushMissingVoice(entity, state);
         }
         EgWorld_ReleaseEntitySound(entity);
         for (i = 0; i < EG_AI_W6_DYNAMIC_ENTITY_COUNT; i++) {
@@ -108,7 +108,7 @@ void EgAi_UpdateEntityDeathAndPhase(EgAiEntity *entity, EgAiState *state) {
                 break;
             }
         }
-        func_001382C8(entity);
+        EgEquip_InitActorByPattern(entity);
         entity->prev_pos_10 = entity->pos_00;
         entity->active_211 = 1;
         entity->scale_30.x = 1.0f;
@@ -137,7 +137,7 @@ void EgAi_UpdateEntityDeathAndPhase(EgAiEntity *entity, EgAiState *state) {
     if (state->phase_09 == 9) {
         anim = entity->anim_118;
         if (anim->frame_06 == (anim->duration_08 >> 1)) {
-            func_0013E2B8(entity, state, 1, 0);
+            EgEquip_TryBreakOrStealTarget(entity, state, 1, 0);
             EgEquip_IncrementActiveCount(entity);
         }
     }
@@ -387,7 +387,7 @@ void EgAi_CollectDropReward(EgAiEntity *entity) {
     group = item_id / 1000;
     sub_id = (item_id / 10) % 100;
 
-    func_001A8470(&g_egfield_spawn_pos, g_egfield_warp_sound_handle, 7, -1, 0, 0x3F, -1, -1, 0);
+    EgWorld_PlaySoundEffectAtTarget(&g_egfield_spawn_pos, g_egfield_warp_sound_handle, 7, -1, 0, 0x3F, -1, -1, 0);
 
     if (group == 9) {
         EgCore_AddOverlayPoints((s32)entity->model_data_110->item_id_02 % 1000);
@@ -505,7 +505,7 @@ void EgAi_UpdateAllDynamicEntities(void) {
 
                 ent->state_byte_1a2++;
                 if (ent->state_byte_1a2 == 0x3C) {
-                    func_0014DBB8(ent);
+                    EgScript_ResetActorStatePreserveId(ent);
                 }
                 if (ent->state_byte_1a2 == 0x1E) {
                     EgAi_CollectDropReward(ent);
@@ -524,7 +524,7 @@ void EgAi_UpdateAllDynamicEntities(void) {
             }
             ent->state_byte_1a2++;
             if (ent->state_byte_1a2 == 0x0C) {
-                func_0014DBB8(ent);
+                EgScript_ResetActorStatePreserveId(ent);
             }
             continue;
         }
@@ -546,7 +546,7 @@ void EgAi_UpdateAllDynamicEntities(void) {
         if (ent->model_data_110->item_id_02 >= 0x1F40) {
             ent->rot_20.y = EgUtil_WrapAngle(ent->rot_20.y + g_egai_w6_spin_yaw_step);
         }
-        func_0014DAF0(ent);
+        EgScript_UpdateActorBoundsAndCollision(ent);
 
         bounce = ent->bounce_1a3;
         if (bounce == 0) {
@@ -591,7 +591,7 @@ void EgAi_UpdateAllDynamicEntities(void) {
                 ent->alpha_flag_13f = 1;
             }
             if (ent->color_100 == 24.0f) {
-                func_0014DBB8(ent);
+                EgScript_ResetActorStatePreserveId(ent);
             }
         } else if ((bounce & 1U) != 0U) {
             v_vel = ent->u_1a4.bounce.bounce_vel_1a6;
@@ -616,7 +616,7 @@ void EgAi_UpdateAllDynamicEntities(void) {
                 if (cfg != NULL && cfg->flag_25 != 0) {
                     ent->bounce_1a3 = 0;
                 } else {
-                    func_0014DBB8(ent);
+                    EgScript_ResetActorStatePreserveId(ent);
                 }
                 continue;
             }
@@ -629,7 +629,7 @@ void EgAi_UpdateAllDynamicEntities(void) {
                 if (cfg != NULL && cfg->flag_25 != 0) {
                     ent->bounce_1a3 = 0;
                 } else {
-                    func_0014DBB8(ent);
+                    EgScript_ResetActorStatePreserveId(ent);
                 }
                 continue;
             }
@@ -699,7 +699,7 @@ s32 EgAi_SpawnDynamicEntity(EgAiEntity *owner, s32 entity_id, s32 force_replace)
     egai_w6_set_draw_slice_slot_pool(slot_idx);
 
     if (entity_id / 1000 == 9) {
-        func_0011E458(ent, &g_egai_w6_entity_tmpl_hi[tmpl_idx], 4, owner, 0, 0);
+        EgCore_InitEntitySlot(ent, &g_egai_w6_entity_tmpl_hi[tmpl_idx], 4, owner, 0, 0);
         if (owner->type_141 == 2) {
             ent->sfx_id_157 = owner->drop_sfx_a_1e7;
             ent->reward_flag_158 = owner->drop_flag_a_1e8;
@@ -708,7 +708,7 @@ s32 EgAi_SpawnDynamicEntity(EgAiEntity *owner, s32 entity_id, s32 force_replace)
             ent->reward_flag_158 = owner->drop_flag_b_1f8;
         }
     } else {
-        func_0011E458(ent, &g_egai_w6_entity_tmpl_lo[tmpl_idx], 4, owner, 0, 0);
+        EgCore_InitEntitySlot(ent, &g_egai_w6_entity_tmpl_lo[tmpl_idx], 4, owner, 0, 0);
         ent->scale_30.x = 512.0f;
         ent->scale_30.z = 512.0f;
         ent->scale_30.y = 512.0f;
@@ -779,7 +779,7 @@ s32 EgAi_TrySpawnChestOrDrop(EgAiEntity *owner, s32 entity_id) {
     if (entity_id / 1000 == 8) {
         cfg = g_egscript_inventory_blocks[((entity_id / 10) * 2) + (entity_id % 10)];
         if (cfg->flag_25 == 0) {
-            res = func_0014E1E0(entity_id, 0, 2);
+            res = EgAi_UpdateSlotEntryCount(entity_id, 0, 2);
             if (res != 0) {
                 return res;
             }
@@ -790,29 +790,29 @@ s32 EgAi_TrySpawnChestOrDrop(EgAiEntity *owner, s32 entity_id) {
         cfg = g_egscript_inventory_blocks[((entity_id / 10) * 2) + (entity_id % 10)];
         kind = cfg->item_kind_03;
         if (kind == 1) {
-            res = func_0014E1E0(entity_id + 10, 0, 2);
+            res = EgAi_UpdateSlotEntryCount(entity_id + 10, 0, 2);
             if (res != 0) {
                 return res;
             }
-            res = func_0014E1E0(entity_id + 20, 0, 2);
+            res = EgAi_UpdateSlotEntryCount(entity_id + 20, 0, 2);
             if (res != 0) {
                 return res;
             }
         } else if (kind == 2) {
-            res = func_0014E1E0(entity_id - 10, 0, 2);
+            res = EgAi_UpdateSlotEntryCount(entity_id - 10, 0, 2);
             if (res != 0) {
                 return res;
             }
-            res = func_0014E1E0(entity_id + 10, 0, 2);
+            res = EgAi_UpdateSlotEntryCount(entity_id + 10, 0, 2);
             if (res != 0) {
                 return res;
             }
         } else if (kind == 3) {
-            res = func_0014E1E0(entity_id - 20, 0, 2);
+            res = EgAi_UpdateSlotEntryCount(entity_id - 20, 0, 2);
             if (res != 0) {
                 return res;
             }
-            res = func_0014E1E0(entity_id - 10, 0, 2);
+            res = EgAi_UpdateSlotEntryCount(entity_id - 10, 0, 2);
             if (res != 0) {
                 return res;
             }
@@ -857,7 +857,7 @@ s32 EgAi_TrySpawnChestOrDrop(EgAiEntity *owner, s32 entity_id) {
 
     saved_cursor = g_egcore_draw_slice_cursor;
     egai_w6_set_draw_slice_slot_pool(slot_idx);
-    func_0011E458(ent, &g_egai_w6_entity_tmpl_hi[tmpl_idx], 4, owner, 0, 0);
+    EgCore_InitEntitySlot(ent, &g_egai_w6_entity_tmpl_hi[tmpl_idx], 4, owner, 0, 0);
 
     if (owner->type_141 == 2) {
         ent->sfx_id_157 = owner->drop_sfx_a_1e7;
@@ -903,7 +903,7 @@ void EgAi_LoadPartyStageResources(void) {
     u32 data_by_kind[EG_AI_W6_KIND_ARRAY_LEN];
     u32 alt_by_kind[EG_AI_W6_ALT_ARRAY_LEN];
     s32 i;
-    u32 aligned;
+    u8 *aligned;
     u32 *pack1;
     u32 *pkt;
     s32 count;
@@ -912,9 +912,9 @@ void EgAi_LoadPartyStageResources(void) {
     u32 width_param;
     s32 tag;
     void *next_p;
-    u32 tex_dst;
+    u8 *tex_dst;
     s32 used;
-    u32 pool_addr;
+    u32 *pool_buf;
     u8 *asset_p;
     EgAiRenderSlot *slot_ptr;
     u32 *hdr;
@@ -926,15 +926,15 @@ void EgAi_LoadPartyStageResources(void) {
     }
 
     aligned = egai_w6_align_slice_cursor(0U);
-    g_egscript_render_slot_pool = egai_w6_addr_to_ptr(aligned);
-    Memory_ZeroWords(egai_w6_ptr_to_u32_ptr(aligned), 0x500U);
+    g_egscript_render_slot_pool = aligned;
+    Memory_ZeroWords((u32 *)(void *)aligned, 0x500U);
 
     aligned = egai_w6_align_slice_cursor(0x1400U);
-    pack1 = egai_w6_ptr_to_u32_ptr(aligned);
-    func_001B06B8(3, aligned, 0, 0x200);
+    pack1 = (u32 *)(void *)aligned;
+    EgUtil_StartCdRead(3, pack1, 0, 0x200);
     EgUtil_PollCdStream(1);
 
-    pkt = egai_w6_bytes_to_u32_ptr(EgField_AdvancePacketChainA(egai_w6_pool_bytes_offset(pack1, 0x10), pack1[0]));
+    pkt = (u32 *)EgField_AdvancePacketChainA(pack1 + 4, pack1[0]);
     count = (s32)pkt[0];
     pkt += 4;
 
@@ -947,27 +947,27 @@ void EgAi_LoadPartyStageResources(void) {
 
         if (pkt_type == 5U) {
             tag = EgScript_AllocSlotTag(0);
-            next_p = EgField_OffsetTexPacketChain(egai_w6_pool_bytes_offset(pkt, 0x10), 0U, (u32)((tag << 2) - 0x20), pkt[0]);
+            next_p = EgField_OffsetTexPacketChain(pkt + 4, 0U, (u32)((tag << 2) - 0x20), pkt[0]);
             if (tag < 0x38) {
-                pkt = egai_w6_bytes_to_u32_ptr(EgField_AdvancePacketChainA(next_p, pkt[0]));
+                pkt = (u32 *)EgField_AdvancePacketChainA(next_p, pkt[0]);
             } else {
-                pkt = egai_w6_bytes_to_u32_ptr(EgField_AdvancePacketChainB(next_p, pkt[0]));
+                pkt = (u32 *)EgField_AdvancePacketChainB(next_p, pkt[0]);
             }
             tag_by_kind[kind] = tag;
             tex_dst = egai_w6_align_slice_cursor(0U);
-            data_by_kind[kind] = tex_dst;
-            used = EgBoot_DownloadGsTexture(egai_w6_addr_to_ptr(tex_dst), 0x1E40, 0, 0, (s32)(width_param << 6), 0x20, 0);
+            data_by_kind[kind] = (u32)(uintptr_t)tex_dst;
+            used = EgBoot_DownloadGsTexture(tex_dst, 0x1E40, 0, 0, (s32)(width_param << 6), 0x20, 0);
             egai_w6_advance_slice_cursor(used);
         } else if (pkt_type == 9U) {
-            pkt = egai_w6_bytes_to_u32_ptr(EgField_AdvancePacketChainA(egai_w6_pool_bytes_offset(pkt, 0x10), pkt[0]));
-            alt_by_kind[kind] = egai_w6_ptr_to_u32(g_egcore_draw_slice_cursor);
+            pkt = (u32 *)EgField_AdvancePacketChainA(pkt + 4, pkt[0]);
+            alt_by_kind[kind] = (u32)(uintptr_t)g_egcore_draw_slice_cursor;
             used = EgBoot_DownloadGsTexture(g_egcore_draw_slice_cursor, 0x1E40, 0, 0, (s32)(width_param << 6), 0x20, 0);
             egai_w6_advance_slice_cursor(used);
         }
     }
 
-    pool_addr = egai_w6_align_pool_cursor();
-    func_001B06B8(3, pool_addr, 0x200, 0x160);
+    pool_buf = egai_w6_align_pool_cursor();
+    EgUtil_StartCdRead(3, pool_buf, 0x200, 0x160);
     EgUtil_PollCdStream(1);
 
     asset_p = EgMenu_InitAssetTables(egai_w6_pool_cursor_bytes(), 0);
@@ -976,66 +976,66 @@ void EgAi_LoadPartyStageResources(void) {
     egai_w6_set_pool_cursor_from_bytes(asset_p);
     asset_p = EgMenu_InitAssetTables(asset_p, 2);
 
-    count = (s32)(*egai_w6_bytes_to_u32_ptr(asset_p));
+    count = (s32)(*(u32 *)(void *)asset_p);
     egai_w6_set_pool_cursor_from_bytes(asset_p + 0x10);
 
     for (i = 0; i < count; i++) {
         hdr = g_egcore_draw_pool_cursor;
         kind = hdr[0];
-        egai_w6_set_pool_cursor_from_bytes(egai_w6_pool_bytes_offset(hdr, 0x10));
+        g_egcore_draw_pool_cursor = hdr + 4;
 
         tag = tag_by_kind[kind];
         if (tag == -1) {
             tag = EgScript_AllocSlotTag(0);
         }
         slot_ptr = egai_w6_render_slot_at(tag);
-        func_0011E170(slot_ptr, 5, (s32)kind, tag);
+        EgCore_InitDrawSlot(slot_ptr, 5, (s32)kind, tag);
         EgCore_ScrollModelUvCoords(slot_ptr, 0, (tag << 2) - 0x20);
         g_egactor_lookup_table_a[kind] = (u8)tag;
         slot_ptr->tex_ptr_30 = data_by_kind[kind];
-        slot_ptr->pool_ptr_24 = egai_w6_ptr_to_u32(g_egcore_draw_pool_cursor);
-        egai_w6_set_pool_cursor_from_bytes(egai_w6_pool_cursor_bytes() + 0x10);
+        slot_ptr->pool_ptr_24 = (u32)(uintptr_t)g_egcore_draw_pool_cursor;
+        g_egcore_draw_pool_cursor += 4;
     }
 
-    func_0011E170(&g_egai_w6_render_ctx_base[0], 7, 0, 0);
+    EgCore_InitDrawSlot(&g_egai_w6_render_ctx_base[0], 7, 0, 0);
 
     hdr = g_egcore_draw_pool_cursor;
     count = (s32)hdr[0];
-    egai_w6_set_pool_cursor_from_bytes(egai_w6_pool_bytes_offset(hdr, 0x10));
+    g_egcore_draw_pool_cursor = hdr + 4;
     Memory_ZeroWords(egai_w6_tmpl_u32_ptr(&g_egai_w6_entity_tmpl_lo[0]), 0x40U);
     for (i = 0; i < count; i++) {
-        func_0011E170(&g_egai_w6_entity_tmpl_lo[i], 4, i + 0x2328, 0);
+        EgCore_InitDrawSlot(&g_egai_w6_entity_tmpl_lo[i], 4, i + 0x2328, 0);
     }
 
     hdr = g_egcore_draw_pool_cursor;
     count = (s32)hdr[0];
-    egai_w6_set_pool_cursor_from_bytes(egai_w6_pool_bytes_offset(hdr, 0x10));
+    g_egcore_draw_pool_cursor = hdr + 4;
     Memory_ZeroWords(egai_w6_tmpl_u32_ptr(&g_egai_w6_particle_tmpl[0]), 0x40U);
     for (i = 0; i < count; i++) {
-        func_0011E170(&g_egai_w6_particle_tmpl[i], 8, i, 0);
+        EgCore_InitDrawSlot(&g_egai_w6_particle_tmpl[i], 8, i, 0);
     }
 
     hdr = g_egcore_draw_pool_cursor;
     count = (s32)hdr[0];
-    egai_w6_set_pool_cursor_from_bytes(egai_w6_pool_bytes_offset(hdr, 0x10));
+    g_egcore_draw_pool_cursor = hdr + 4;
     Memory_ZeroWords(egai_w6_presets_u32_ptr(&g_egrender_effect_presets[0]), 0x20U);
     for (i = 0; i < count; i++) {
-        func_0011E170(&g_egrender_effect_presets[i], 9, i, 0);
+        EgCore_InitDrawSlot(&g_egrender_effect_presets[i], 9, i, 0);
         g_egrender_effect_presets[i].tex_data_30 = alt_by_kind[i];
         g_egrender_effect_presets[i].anim_slot_24 = g_eganim_slot_list[i + 0x45];
         hdr = g_egcore_draw_pool_cursor;
         if (hdr[0] == 0U) {
             g_egrender_effect_presets[i].data_ptr_28 = 0U;
         } else {
-            g_egrender_effect_presets[i].data_ptr_28 = egai_w6_ptr_to_u32(egai_w6_pool_bytes_offset(hdr, 0x10));
+            g_egrender_effect_presets[i].data_ptr_28 = (u32)(uintptr_t)(hdr + 4);
         }
-        egai_w6_set_pool_cursor_from_bytes(egai_w6_pool_bytes_offset(hdr, (s32)((hdr[0] << 2) + 0x10U)));
+        g_egcore_draw_pool_cursor = hdr + 4 + hdr[0];
     }
 
     hdr = g_egcore_draw_pool_cursor;
     bank_size = hdr[3];
     g_eganim_texture_bank = hdr;
-    egai_w6_set_pool_cursor_from_bytes(egai_w6_pool_bytes_offset(hdr, (s32)bank_size));
+    egai_w6_set_pool_cursor_from_bytes(((u8 *)(void *)hdr) + bank_size);
 }
 
 void EgAi_InitPartyRenderPipeline(s32 mode) {
@@ -1061,8 +1061,8 @@ void EgAi_InitPartyRenderPipeline(s32 mode) {
             EgMenu_DrawTransitionScreen(2);
         }
 
-        func_0016E840();
-        func_00194458();
+        EgMenu_RebuildPlayer0BaseEquipSlots();
+        EgAnim_RecalcPartyEquipStats();
         g_egai_w6_render_pipeline_ready = 1;
     } else if (mode == 1) {
         alt_idx = (g_egcore_party_status.flags & 1U) ^ 1U;
@@ -1083,6 +1083,6 @@ void EgAi_InitPartyRenderPipeline(s32 mode) {
             EgMenu_DrawTransitionScreen(0);
         }
 
-        func_0016E850();
+        EgMenu_RebuildPlayer1BaseEquipSlots();
     }
 }

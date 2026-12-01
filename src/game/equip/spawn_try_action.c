@@ -67,7 +67,7 @@ void EgEquip_ResetActorModelState(EgEquipW7Actor *actor) {
     if (actor->slot_link->script_data_28 != NULL) {
         EgEquipW7AnimCtrl *anim_ctrl;
 
-        func_0016FFA8(&actor->script_stream_1e0, actor->slot_link->script_data_28);
+        EgMenu_InitActionTimeline(&actor->script_stream_1e0, actor->slot_link->script_data_28);
         anim_ctrl = actor->anim_ctrl;
         EgCombat_AdvanceUnitScript(
             actor,
@@ -115,7 +115,7 @@ void EgEquip_SpawnActorByTemplateId(s32 spawn_id, f32 pos_x, f32 pos_y, f32 pos_
     actor = &g_egboot_static_nodes_220[slot_idx];
     motion = &g_egcore_model_specs[slot_idx];
     g_egcore_draw_slice_cursor = g_egequip_work_buffer_ptrs[slot_idx];
-    func_0011E458(actor, &g_egactor_spawn_templates[offset_idx], 3, 0, 0, 0);
+    EgCore_InitEntitySlot(actor, &g_egactor_spawn_templates[offset_idx], 3, 0, 0, 0);
     g_egcore_draw_slice_cursor = saved_cursor;
 
     actor->record_index = (s16)slot_idx;
@@ -152,7 +152,7 @@ void EgEquip_SpawnActorByTemplateId(s32 spawn_id, f32 pos_x, f32 pos_y, f32 pos_
 
     EgField_UpdateAndResolveCollisions(actor, &actor->push_work_1a0, actor->vel_208, actor->vel_204);
     actor->pos.y = actor->push_work_1a0.y;
-    func_001382C8(actor);
+    EgEquip_InitActorByPattern(actor);
     eg_w7_copy_spawn_offset(&actor->spawn_offset_1f0, &g_egactor_spawn_offsets[offset_idx], 4U);
 
     actor->field_143 = 0U;
@@ -343,7 +343,7 @@ void EgEquip_TrySpawnActiveLayerActor(void) {
         probe_pos.z += spawn_radius * CRT__cosf(offset_angle);
         probe_dir.y = atan2f(probe_pos.x - g_egfield_spawn_pos.base.pos.x, probe_pos.z - g_egfield_spawn_pos.base.pos.z);
 
-        if (func_00131C18(&g_egfield_spawn_pos.base, &probe_dir, (spawn_radius * 3.0f) * 0.5f, 0, 0, 0) == 0) {
+        if (EgEquip_ProbeSegmentAgainstWorld(&g_egfield_spawn_pos.base, &probe_dir, (spawn_radius * 3.0f) * 0.5f, 0, 0, 0) == 0) {
             break;
         }
     }
@@ -364,7 +364,7 @@ void EgEquip_TrySpawnActiveLayerActor(void) {
             s32 probe_failed;
 
             g_egcore_draw_slice_cursor = g_egequip_work_buffer_ptrs[slot_idx];
-            func_0011E458(actor, &g_egactor_spawn_templates[primary_slot], 3, 0, 0, 0);
+            EgCore_InitEntitySlot(actor, &g_egactor_spawn_templates[primary_slot], 3, 0, 0, 0);
             g_egcore_draw_slice_cursor = saved_cursor;
 
             actor->layer_mask_148 = 1U << ((g_egequip_w7_active_layer_id - 1U) & 31U);
@@ -430,7 +430,7 @@ void EgEquip_TrySpawnActiveLayerActor(void) {
             }
 
             actor->pos.y = actor->push_work_1a0.y - actor->slot_link->descriptor->y_offset_128;
-            func_001382C8(actor);
+            EgEquip_InitActorByPattern(actor);
             eg_w7_copy_spawn_offset(&actor->spawn_offset_1f0, &g_egactor_spawn_offsets[primary_slot], 4U);
 
             actor->field_211 = 1U;
@@ -456,7 +456,7 @@ void EgEquip_SelectNextActionPhase(EgEquipW7Actor *actor, EgEquipW7MotionState *
         }
 
         for (retry = 9; retry != -1; retry -= 1) {
-            if (func_0013AEC0(actor, motion) != 0) {
+            if (EgEquip_InitRandomFallbackTarget(actor, motion) != 0) {
                 motion->move_speed_b8 = motion->move_speed_44;
                 motion->mode_08 = 1U;
                 motion->anim_id_09 = (u8)Equip_GetSlotAttribute(actor, motion, 1);
@@ -534,7 +534,7 @@ void EgEquip_SelectNextActionPhase(EgEquipW7Actor *actor, EgEquipW7MotionState *
                         motion->anim_id_09 = (u8)Equip_GetSlotAttribute(actor, motion, slot_kind);
                         motion->b6 = (u8)desc->s8_6e;
                         desc = actor->slot_link->descriptor;
-                        func_00118978(actor, (s32)desc->actions_80[motion->b6].flag_01 + 7);
+                        EgCore_TriggerEntityAttachment(actor, (s32)desc->actions_80[motion->b6].flag_01 + 7);
                     }
                 }
             }
@@ -606,9 +606,9 @@ void EgEquip_SelectNextActionPhase(EgEquipW7Actor *actor, EgEquipW7MotionState *
 
                 if (motion->ranges_80[idx].min_val < motion->float_1c) {
                     motion->active_67 = 0U;
-                    func_00118978(actor, 5);
+                    EgCore_TriggerEntityAttachment(actor, 5);
                 } else {
-                    f32 diff = func_001B03C0(motion->angle_14, actor->angle);
+                    f32 diff = EgUtil_AngleAbsDiff(motion->angle_14, actor->angle);
                     u8 action_flag = actor->slot_link->descriptor->actions_80[motion->mode_08].flag_01;
 
                     if (action_flag != 0U) {
@@ -617,7 +617,7 @@ void EgEquip_SelectNextActionPhase(EgEquipW7Actor *actor, EgEquipW7MotionState *
                         motion->active_67 = (diff < g_egequip_w7_turn_thresh_b) ? 4U : 3U;
                     }
                     desc = actor->slot_link->descriptor;
-                    func_00118978(actor, (s32)desc->actions_80[motion->b6].flag_01 + 7);
+                    EgCore_TriggerEntityAttachment(actor, (s32)desc->actions_80[motion->b6].flag_01 + 7);
                 }
             } else if (desc->flag_138 != 0U) {
                 if ((motion->flags_00 & 0x10000000U) != 0U &&
@@ -627,13 +627,13 @@ void EgEquip_SelectNextActionPhase(EgEquipW7Actor *actor, EgEquipW7MotionState *
                     motion->mode_08 = 4U;
                 }
             } else {
-                f32 diff = func_001B03C0(motion->angle_14, actor->angle);
+                f32 diff = EgUtil_AngleAbsDiff(motion->angle_14, actor->angle);
 
                 if (diff < g_egequip_w7_turn_thresh_c) {
                     motion->mode_08 = 6U;
                     motion->anim_id_09 = 12U;
                     desc = actor->slot_link->descriptor;
-                    func_00118978(actor, (s32)desc->actions_80[motion->b6].flag_01 + 7);
+                    EgCore_TriggerEntityAttachment(actor, (s32)desc->actions_80[motion->b6].flag_01 + 7);
                 } else {
                     motion->anim_id_09 = 0U;
                     motion->mode_08 = 5U;
@@ -641,7 +641,7 @@ void EgEquip_SelectNextActionPhase(EgEquipW7Actor *actor, EgEquipW7MotionState *
             }
         }
 
-        if (motion->mode_08 != 0xFEU && func_00139AC0(actor, motion, 0) != 0) {
+        if (motion->mode_08 != 0xFEU && EgEquip_SetupActionMoveProbe(actor, motion, 0) != 0) {
             return;
         }
     }
@@ -682,7 +682,7 @@ s32 EgEquip_SetupChargeMovePhase(EgEquipW7Actor *actor, EgEquipW7MotionState *mo
         }
 
         if (motion->anim_id_09 != 16U) {
-            diff = func_001B03C0(motion->angle_14, actor->angle);
+            diff = EgUtil_AngleAbsDiff(motion->angle_14, actor->angle);
             if (g_egequip_w7_charge_turn_thresh_c < diff) {
                 motion->anim_id_09 = ((motion->flags_00 & 0x04000000U) != 0U) ? 26U : 24U;
             } else {
@@ -691,15 +691,15 @@ s32 EgEquip_SetupChargeMovePhase(EgEquipW7Actor *actor, EgEquipW7MotionState *mo
         } else if ((actor->hit_flags_152 & 1U) == 0U && (motion->flags_00 & 0x00100000U) != 0U) {
             motion->anim_id_09 = 20U;
         } else {
-            diff = func_001B03C0(motion->angle_14, actor->angle);
+            diff = EgUtil_AngleAbsDiff(motion->angle_14, actor->angle);
             if (diff < g_egequip_w7_charge_turn_thresh_a) {
                 motion->anim_id_09 = 16U;
             } else {
-                diff = func_001B03C0(motion->angle_14, actor->angle);
+                diff = EgUtil_AngleAbsDiff(motion->angle_14, actor->angle);
                 if (g_egequip_w7_charge_turn_thresh_b < diff) {
                     motion->anim_id_09 = ((motion->flags_00 & 0x00020000U) != 0U) ? 17U : 16U;
                 } else {
-                    f32 signed_diff = func_001B0380(motion->angle_14, actor->angle);
+                    f32 signed_diff = EgUtil_AngleSignedDiff(motion->angle_14, actor->angle);
 
                     if (0.0f < signed_diff) {
                         motion->anim_id_09 = ((motion->flags_00 & 0x00040000U) != 0U) ? 18U : 16U;
@@ -748,15 +748,15 @@ s32 EgEquip_SetupChargeMovePhase(EgEquipW7Actor *actor, EgEquipW7MotionState *mo
         motion->trigger_frame_c4 = (s16)((ratio / 5) + 1);
     }
 
-    diff = func_001B03C0(motion->angle_14, actor->angle);
+    diff = EgUtil_AngleAbsDiff(motion->angle_14, actor->angle);
     if (diff < g_egequip_w7_charge_turn_thresh_d) {
         motion->anim_id_09 = 16U;
     } else {
-        diff = func_001B03C0(motion->angle_14, actor->angle);
+        diff = EgUtil_AngleAbsDiff(motion->angle_14, actor->angle);
         if (g_egequip_w7_charge_turn_thresh_e < diff) {
             sub_mode = ((motion->flags_00 & 0x00020000U) != 0U) ? 17U : 16U;
         } else {
-            f32 signed_diff = func_001B0380(motion->angle_14, actor->angle);
+            f32 signed_diff = EgUtil_AngleSignedDiff(motion->angle_14, actor->angle);
 
             if (0.0f < signed_diff) {
                 sub_mode = ((motion->flags_00 & 0x00040000U) != 0U) ? 18U : 16U;
@@ -779,7 +779,7 @@ void EgEquip_UpdateChargePulseColor(EgEquipW7Actor *actor, EgEquipW7MotionState 
     u8 remaining;
     u8 sub_mode;
 
-    if (func_0013B480(actor, motion, actor->slot_link->descriptor->flag_138) != 0) {
+    if (EgEquip_ProcessActorDamageReaction(actor, motion, actor->slot_link->descriptor->flag_138) != 0) {
         return;
     }
 
@@ -852,7 +852,7 @@ void EgEquip_UpdateActionScaleFade(EgEquipW7Actor *actor, EgEquipW7MotionState *
         if (actor->slot_link->descriptor->flag_136 == 0U) {
             actor->angle = motion->angle_14;
         }
-        func_0013E1D0(actor);
+        EgEquip_FlushMissingVoice(actor);
         return;
     }
 
@@ -876,7 +876,7 @@ void EgEquip_UpdateActionScaleFade(EgEquipW7Actor *actor, EgEquipW7MotionState *
         if (anim_ctrl->anim_id == target_anim &&
             (s32)anim_ctrl->target_frame < (s32)anim_ctrl->current_frame + 2) {
             if (anim_ctrl->anim_id == 9U) {
-                func_0013E1D0(actor);
+                EgEquip_FlushMissingVoice(actor);
             }
             EgWorld_ReleaseEntitySound(actor);
         } else {
@@ -938,7 +938,7 @@ void EgEquip_TryBreakOrStealTarget(EgEquipW7Actor *actor, EgEquipW7MotionState *
                 EgEquipW7InvItem *item = g_egscript_inventory_blocks[((id_s32 / 10) * 2) + (id_s32 % 10)];
 
                 if (item->lock_flag_25 == 0U) {
-                    if (func_0014E1E0(id_s32, 0, 2) != 0) {
+                    if (EgAi_UpdateSlotEntryCount(id_s32, 0, 2) != 0) {
                         drop_mask = 0U;
                     }
                     if (EgActor_HasActiveTargetId((s32)actor->spawn_offset_1f0.target_id_04) != 0) {
@@ -956,26 +956,26 @@ void EgEquip_TryBreakOrStealTarget(EgEquipW7Actor *actor, EgEquipW7MotionState *
                     u8 equip_slot = item->equip_slot_03;
 
                     if (equip_slot == 2U) {
-                        if (func_0014E1E0(check_id - 10, 0, 2) != 0) {
+                        if (EgAi_UpdateSlotEntryCount(check_id - 10, 0, 2) != 0) {
                             drop_mask = 0U;
                         }
-                        if (func_0014E1E0((s32)actor->spawn_offset_1f0.target_id_04 + 10, 0, 2) != 0) {
+                        if (EgAi_UpdateSlotEntryCount((s32)actor->spawn_offset_1f0.target_id_04 + 10, 0, 2) != 0) {
                             drop_mask = 0U;
                         }
                     } else if (equip_slot < 3U) {
                         if (equip_slot == 1U) {
-                            if (func_0014E1E0(check_id + 10, 0, 2) != 0) {
+                            if (EgAi_UpdateSlotEntryCount(check_id + 10, 0, 2) != 0) {
                                 drop_mask = 0U;
                             }
-                            if (func_0014E1E0((s32)actor->spawn_offset_1f0.target_id_04 + 20, 0, 2) != 0) {
+                            if (EgAi_UpdateSlotEntryCount((s32)actor->spawn_offset_1f0.target_id_04 + 20, 0, 2) != 0) {
                                 drop_mask = 0U;
                             }
                         }
                     } else if (equip_slot == 3U) {
-                        if (func_0014E1E0(check_id - 20, 0, 2) != 0) {
+                        if (EgAi_UpdateSlotEntryCount(check_id - 20, 0, 2) != 0) {
                             drop_mask = 0U;
                         }
-                        if (func_0014E1E0((s32)actor->spawn_offset_1f0.target_id_04 - 10, 0, 2) != 0) {
+                        if (EgAi_UpdateSlotEntryCount((s32)actor->spawn_offset_1f0.target_id_04 - 10, 0, 2) != 0) {
                             drop_mask = 0U;
                         }
                     }
@@ -1010,7 +1010,7 @@ void EgEquip_TryBreakOrStealTarget(EgEquipW7Actor *actor, EgEquipW7MotionState *
                         }
                     }
                 } else {
-                    if (func_0014E1E0(drop_id, 0, 2) != 0) {
+                    if (EgAi_UpdateSlotEntryCount(drop_id, 0, 2) != 0) {
                         continue;
                     }
                     if (EgActor_HasActiveTargetId((s32)actor->slot_link->descriptor->s16_118[slot_idx]) != 0) {
@@ -1026,26 +1026,26 @@ void EgEquip_TryBreakOrStealTarget(EgEquipW7Actor *actor, EgEquipW7MotionState *
                         u8 equip_slot = item->equip_slot_03;
 
                         if (equip_slot == 2U) {
-                            if (func_0014E1E0(cur_id - 10, 0, 2) != 0) {
+                            if (EgAi_UpdateSlotEntryCount(cur_id - 10, 0, 2) != 0) {
                                 continue;
                             }
-                            if (func_0014E1E0((s32)actor->slot_link->descriptor->s16_118[slot_idx] + 10, 0, 2) != 0) {
+                            if (EgAi_UpdateSlotEntryCount((s32)actor->slot_link->descriptor->s16_118[slot_idx] + 10, 0, 2) != 0) {
                                 continue;
                             }
                         } else if (equip_slot < 3U) {
                             if (equip_slot == 1U) {
-                                if (func_0014E1E0(cur_id + 10, 0, 2) != 0) {
+                                if (EgAi_UpdateSlotEntryCount(cur_id + 10, 0, 2) != 0) {
                                     continue;
                                 }
-                                if (func_0014E1E0((s32)actor->slot_link->descriptor->s16_118[slot_idx] + 20, 0, 2) != 0) {
+                                if (EgAi_UpdateSlotEntryCount((s32)actor->slot_link->descriptor->s16_118[slot_idx] + 20, 0, 2) != 0) {
                                     continue;
                                 }
                             }
                         } else if (equip_slot == 3U) {
-                            if (func_0014E1E0(cur_id - 20, 0, 2) != 0) {
+                            if (EgAi_UpdateSlotEntryCount(cur_id - 20, 0, 2) != 0) {
                                 continue;
                             }
-                            if (func_0014E1E0((s32)actor->slot_link->descriptor->s16_118[slot_idx] - 10, 0, 2) != 0) {
+                            if (EgAi_UpdateSlotEntryCount((s32)actor->slot_link->descriptor->s16_118[slot_idx] - 10, 0, 2) != 0) {
                                 continue;
                             }
                         }
@@ -1155,15 +1155,15 @@ void EgEquip_TryBreakOrStealTarget(EgEquipW7Actor *actor, EgEquipW7MotionState *
 
             if (desc->flag_134 != 0U || actor->field_212 != 0) {
                 if (actor->spawn_offset_1f0.target_id_04 != 0) {
-                    func_0014D1F8(actor, (s32)actor->spawn_offset_1f0.target_id_04, 1);
+                    EgAi_SpawnDynamicEntity(actor, (s32)actor->spawn_offset_1f0.target_id_04, 1);
                     return;
                 }
             }
-            func_0014D1F8(actor, (s32)actor->slot_link->descriptor->s16_118[slot_idx], 0);
+            EgAi_SpawnDynamicEntity(actor, (s32)actor->slot_link->descriptor->s16_118[slot_idx], 0);
             return;
         }
 
-        func_0014D1F8(actor, slot_idx + 0x2325, 0);
+        EgAi_SpawnDynamicEntity(actor, slot_idx + 0x2325, 0);
     }
 }
 
@@ -1232,7 +1232,7 @@ void EgEquip_HandleAttackHitReaction(EgEquipW7Actor *actor, EgEquipW7Actor *othe
                 motion->anim_id_09 = (u8)target_tag;
             }
 
-            func_0014E490((s32)g_egcore_party_status.slot_83[g_egcore_party_status.parity & 1U][0], 1, 0);
+            EgScript_UpdateEquipDurability((s32)g_egcore_party_status.slot_83[g_egcore_party_status.parity & 1U][0], 1, 0);
             EgCore_UpdateActorAttachStatus(&g_egfield_spawn_pos.base, 9);
             other_actor->hit_flags_150 &= 0xFFFEU;
             return;
@@ -1249,7 +1249,7 @@ void EgEquip_HandleAttackHitReaction(EgEquipW7Actor *actor, EgEquipW7Actor *othe
             other_actor->hit_flags_150 |= 1U;
         }
 
-        func_0014E490((s32)g_egcore_party_status.slot_83[g_egcore_party_status.parity & 1U][0], 1, 0);
+        EgScript_UpdateEquipDurability((s32)g_egcore_party_status.slot_83[g_egcore_party_status.parity & 1U][0], 1, 0);
         EgCore_UpdateActorAttachStatus(&g_egfield_spawn_pos.base, 15);
     }
 }

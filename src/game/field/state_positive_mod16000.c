@@ -32,15 +32,15 @@ void EgField_InitActorSkeleton(EgFieldActor *actor) {
     (void)unit_scale;
     zero_rot.w = 1.0f;
 
-    anim_work = (EgFieldAnimWork *)EgField_AllocAlignedWords(g_egfield_grid_index_cursor, 0x10);
-    g_egfield_grid_index_cursor = (u8 *)anim_work + 0x20;
+    anim_work = (EgFieldAnimWork *)Memory_AlignUp(g_egcore_draw_slice_cursor, 0x10);
+    g_egcore_draw_slice_cursor = (u8 *)anim_work + 0x20;
     actor->anim_ctrl = (EgFieldAnimController *)anim_work;
-    EgField_ClearWords(anim_work, 8);
+    Memory_ZeroWords(anim_work, 8);
     anim_work->scale_w = 1.0f;
 
-    anim_work->bones = (EgFieldAnimBone *)EgField_AllocAlignedWords(g_egfield_grid_index_cursor, 0x10);
-    g_egfield_grid_index_cursor = (u8 *)anim_work->bones + ((u32)bone_count * 0xC0U);
-    EgField_ClearWords(anim_work->bones, (s32)bone_count * 0x30);
+    anim_work->bones = (EgFieldAnimBone *)Memory_AlignUp(g_egcore_draw_slice_cursor, 0x10);
+    g_egcore_draw_slice_cursor = (u8 *)anim_work->bones + ((u32)bone_count * 0xC0U);
+    Memory_ZeroWords(anim_work->bones, (s32)bone_count * 0x30);
 
     for (i = 0; i < bone_count; i++) {
         EgFieldAnimBone *bone = &anim_work->bones[i];
@@ -80,31 +80,31 @@ void EgField_InitActorSkeleton(EgFieldActor *actor) {
     rig = (EgFieldActorRigFull *)actor->rig;
     skel_desc = rig->skel_desc;
     if (skel_desc->sub_info != 0) {
-        EgFieldClothSubWork *sub_ctrl = (EgFieldClothSubWork *)g_egfield_grid_index_cursor;
+        EgFieldClothSubWork *sub_ctrl = (EgFieldClothSubWork *)g_egcore_draw_slice_cursor;
         void *entries;
 
         anim_work->sub_ctrl = sub_ctrl;
-        g_egfield_grid_index_cursor += 0x10;
+        g_egcore_draw_slice_cursor += 0x10;
         *(u32 *)sub_ctrl = 0;
         *((u32 *)sub_ctrl + 1) = 0;
-        entries = EgField_AllocAlignedWords(g_egfield_grid_index_cursor, 0x10);
+        entries = Memory_AlignUp(g_egcore_draw_slice_cursor, 0x10);
         sub_ctrl->extra_ptr = entries;
 
         rig = (EgFieldActorRigFull *)actor->rig;
         skel_desc = rig->skel_desc;
-        g_egfield_grid_index_cursor = (u8 *)entries + ((u32)skel_desc->sub_count * 0x60U);
+        g_egcore_draw_slice_cursor = (u8 *)entries + ((u32)skel_desc->sub_count * 0x60U);
     }
 
     skel_desc = ((EgFieldActorRigFull *)actor->rig)->skel_desc;
     if (skel_desc->extra_flag != 0xFF) {
-        anim_work->extra_block = g_egfield_grid_index_cursor;
-        g_egfield_grid_index_cursor += 0x30;
+        anim_work->extra_block = g_egcore_draw_slice_cursor;
+        g_egcore_draw_slice_cursor += 0x30;
     } else {
         anim_work->extra_block = NULL;
     }
 
-    EgField_InitDefaultAnimPose(actor, 0);
-    EgField_RefreshSkeletonMatrices(actor);
+    EgCore_UpdateModelMatrixAndQuad(actor, 0);
+    EgField_TagNodeChains(actor);
 }
 
 void EgField_InitClothWork(EgFieldClothHolder *holder, EgFieldClothMeta *meta, s32 is_compact) {
@@ -114,12 +114,12 @@ void EgField_InitClothWork(EgFieldClothHolder *holder, EgFieldClothMeta *meta, s
     u32 *weight_src;
     s32 i;
 
-    stream_head = (EgFieldClothStreamHead *)g_egfield_model_stream_cursor;
-    EgField_ClearWords(g_egfield_grid_index_cursor, 9);
+    stream_head = (EgFieldClothStreamHead *)g_egcore_draw_pool_cursor;
+    Memory_ZeroWords(g_egcore_draw_slice_cursor, 9);
 
-    sub_work = (EgFieldClothSubWork *)g_egfield_grid_index_cursor;
+    sub_work = (EgFieldClothSubWork *)g_egcore_draw_slice_cursor;
     holder->sub_work = sub_work;
-    g_egfield_grid_index_cursor += 0x24;
+    g_egcore_draw_slice_cursor += 0x24;
 
     sub_work->count_01 = stream_head->count_01;
     sub_work->flag_02 = stream_head->flag_02;
@@ -129,14 +129,14 @@ void EgField_InitClothWork(EgFieldClothHolder *holder, EgFieldClothMeta *meta, s
     sub_work->extra_ptr = (sub_work->flag_02 != 0) ? stream_head->extra_data : NULL;
 
     if (is_compact != 0) {
-        sub_work->nodes = (EgFieldClothNode *)g_egfield_grid_index_cursor;
-        g_egfield_grid_index_cursor += (u32)meta->node_count * 0x18U;
-        EgField_ClearWords(sub_work->nodes, (s32)meta->node_count * 6);
+        sub_work->nodes = (EgFieldClothNode *)g_egcore_draw_slice_cursor;
+        g_egcore_draw_slice_cursor += (u32)meta->node_count * 0x18U;
+        Memory_ZeroWords(sub_work->nodes, (s32)meta->node_count * 6);
 
-        sub_work->weights = g_egfield_grid_index_cursor;
-        g_egfield_grid_index_cursor += (u32)sub_work->count_01 * 0x10U;
+        sub_work->weights = g_egcore_draw_slice_cursor;
+        g_egcore_draw_slice_cursor += (u32)sub_work->count_01 * 0x10U;
         weight_src = (u32 *)stream_head + stream_head->weight_word_offset;
-        EgField_CopyWords(sub_work->weights, weight_src, (s32)sub_work->count_01 << 2);
+        Memory_CopyWords(sub_work->weights, weight_src, (s32)sub_work->count_01 << 2);
 
         stream_node = (EgFieldClothStreamNode *)((u8 *)weight_src + ((u32)sub_work->count_01 << 4));
         for (i = 0; i < (s32)meta->node_count; i++) {
@@ -156,14 +156,14 @@ void EgField_InitClothWork(EgFieldClothHolder *holder, EgFieldClothMeta *meta, s
             stream_node = (EgFieldClothStreamNode *)((u32 *)stream_node + stream_node->word_stride);
         }
     } else {
-        sub_work->nodes = (EgFieldClothNode *)g_egfield_grid_index_cursor;
-        g_egfield_grid_index_cursor += 0xF00;
-        EgField_ClearWords(sub_work->nodes, 0x3C0);
+        sub_work->nodes = (EgFieldClothNode *)g_egcore_draw_slice_cursor;
+        g_egcore_draw_slice_cursor += 0xF00;
+        Memory_ZeroWords(sub_work->nodes, 0x3C0);
 
-        sub_work->weights = g_egfield_grid_index_cursor;
-        g_egfield_grid_index_cursor += (u32)sub_work->count_01 * 0x10U;
+        sub_work->weights = g_egcore_draw_slice_cursor;
+        g_egcore_draw_slice_cursor += (u32)sub_work->count_01 * 0x10U;
         weight_src = (u32 *)stream_head + stream_head->weight_word_offset;
-        EgField_CopyWords(sub_work->weights, weight_src, (s32)sub_work->count_01 << 2);
+        Memory_CopyWords(sub_work->weights, weight_src, (s32)sub_work->count_01 << 2);
 
         stream_node = (EgFieldClothStreamNode *)((u8 *)weight_src + ((u32)sub_work->count_01 << 4));
         for (i = 0; i < (s32)meta->node_count; i++) {
@@ -184,10 +184,10 @@ void EgField_InitClothWork(EgFieldClothHolder *holder, EgFieldClothMeta *meta, s
         }
 
         sub_work->node_count = 0x50;
-        EgField_CopyWords(&sub_work->nodes[0x50], sub_work->nodes, 0x1E0);
+        Memory_CopyWords(&sub_work->nodes[0x50], sub_work->nodes, 0x1E0);
     }
 
-    g_egfield_model_stream_cursor += (u32)meta->word_count << 2;
+    g_egcore_draw_pool_cursor += (u32)meta->word_count << 2;
 }
 
 void *EgField_UploadTexClut(EgFieldGsTexHeader *tex_header) {
@@ -259,13 +259,13 @@ void EgField_ComputeRigBounds(EgFieldActorRig *rig, u32 *mesh_table, s32 table_i
     s32 prim_count;
     s32 i;
 
-    bounds = (EgFieldFullBounds *)g_egfield_grid_index_cursor;
+    bounds = (EgFieldFullBounds *)g_egcore_draw_slice_cursor;
     ((EgFieldActorRigFull *)rig)->bounds = bounds;
-    mesh = (EgFieldMeshHeader *)g_egfield_model_stream_cursor;
+    mesh = (EgFieldMeshHeader *)g_egcore_draw_pool_cursor;
     ((EgFieldActorRigFull *)rig)->model_data = mesh;
 
-    g_egfield_grid_index_cursor += 0x20;
-    EgField_ClearWords(bounds, 8);
+    g_egcore_draw_slice_cursor += 0x20;
+    Memory_ZeroWords(bounds, 8);
 
     vertices = (EgFieldVec4 *)((u32 *)mesh + mesh->vertex_word_offset);
     vertex_count = (s32)mesh->vertex_count;
@@ -315,22 +315,22 @@ void EgField_ComputeRigBounds(EgFieldActorRig *rig, u32 *mesh_table, s32 table_i
         }
     }
 
-    g_egfield_model_stream_cursor += mesh_table[4 + table_index] << 2;
+    g_egcore_draw_pool_cursor += mesh_table[4 + table_index] << 2;
 }
 
 void EgField_UpdateUpperBodyAim(s32 mode_param) {
-    EgFieldAnimWork *anim_work = (EgFieldAnimWork *)g_egfield_player_actor.anim_ctrl;
+    EgFieldAnimWork *anim_work = (EgFieldAnimWork *)g_egfield_spawn_pos.anim_ctrl;
     EgFieldAnimBone *bone_a = &anim_work->bones[g_egfield_upper_bone_indices[0]];
     EgFieldAnimBone *bone_b = &anim_work->bones[g_egfield_upper_bone_indices[1]];
     EgFieldVec4 target_rot;
     EgFieldVec4 bone_angles;
 
-    if (g_egfield_dialog_pending != 0) {
+    if (g_egcore_overlay_locked != 0) {
         target_rot.x = 0.0f;
         target_rot.y = 0.0f;
         target_rot.z = 0.0f;
-        EgField_BlendVec3Target(&target_rot, &bone_a->rot, g_egfield_aim_reset_factor_a, g_egfield_aim_reset_max_a);
-        EgField_BlendVec3Target(&target_rot, &bone_b->rot, g_egfield_aim_reset_factor_a, g_egfield_aim_reset_max_a);
+        EgUtil_StepAngleVec3Linear(&target_rot, &bone_a->rot, g_egfield_aim_reset_factor_a, g_egfield_aim_reset_max_a);
+        EgUtil_StepAngleVec3Linear(&target_rot, &bone_b->rot, g_egfield_aim_reset_factor_a, g_egfield_aim_reset_max_a);
         return;
     }
 
@@ -338,54 +338,54 @@ void EgField_UpdateUpperBodyAim(s32 mode_param) {
         target_rot.x = 0.0f;
         target_rot.y = 0.0f;
         target_rot.z = 0.0f;
-        EgField_BlendVec3Target(&target_rot, &bone_a->rot, 1.0f, g_egfield_aim_reset_max_b);
-        EgField_BlendVec3Target(&target_rot, &bone_b->rot, 1.0f, g_egfield_aim_reset_max_b);
+        EgUtil_StepAngleVec3Linear(&target_rot, &bone_a->rot, 1.0f, g_egfield_aim_reset_max_b);
+        EgUtil_StepAngleVec3Linear(&target_rot, &bone_b->rot, 1.0f, g_egfield_aim_reset_max_b);
         return;
     }
 
-    if (g_egfield_combat_overlay.lockon_active == 1 && g_egfield_combat_overlay.move_mode == 7) {
-        EgField_ComputeBoneWorldAngles(&g_egfield_player_actor, bone_b->sibling, 0, &bone_angles);
+    if (g_egfield_player_status.lockon_active == 1 && g_egfield_player_status.move_mode == 7) {
+        EgField_ComputeBoneWorldTransform(&g_egfield_spawn_pos, bone_b->sibling, 0, &bone_angles);
         if (g_egfield_camera_ptr->flags->aim_active != 0) {
             target_rot.x = 0.0f;
             target_rot.y = 0.0f;
-            target_rot.z = -EgField_WrapAngleDelta(g_egfield_combat_overlay.aim_pitch, bone_angles.x);
-            EgField_BlendVec3Target(&target_rot, &bone_b->rot, g_egfield_aim_pitch_factor_a, g_egfield_aim_pitch_max_a);
+            target_rot.z = -EgUtil_AngleSignedDiff(g_egfield_player_status.aim_pitch, bone_angles.x);
+            EgUtil_StepAngleVec3Linear(&target_rot, &bone_b->rot, g_egfield_aim_pitch_factor_a, g_egfield_aim_pitch_max_a);
         } else {
             target_rot.x = 0.0f;
             target_rot.y = 0.0f;
             target_rot.z = 0.0f;
-            EgField_BlendVec3Target(&target_rot, &bone_b->rot, g_egfield_aim_pitch_factor_b, g_egfield_aim_pitch_max_b);
+            EgUtil_StepAngleVec3Linear(&target_rot, &bone_b->rot, g_egfield_aim_pitch_factor_b, g_egfield_aim_pitch_max_b);
         }
     } else {
         target_rot.x = 0.0f;
         target_rot.y = 0.0f;
         target_rot.z = 0.0f;
-        EgField_BlendVec3Target(&target_rot, &bone_b->rot, g_egfield_aim_pitch_factor_c, g_egfield_aim_pitch_max_c);
+        EgUtil_StepAngleVec3Linear(&target_rot, &bone_b->rot, g_egfield_aim_pitch_factor_c, g_egfield_aim_pitch_max_c);
     }
 
-    if (g_egfield_look_at_active != 0) {
-        EgField_ComputeBoneWorldAngles(&g_egfield_player_actor, bone_a->sibling, 0, &bone_angles);
-        target_rot.x = -EgField_WrapAngleDelta(g_egfield_camera_aim.look_pitch, bone_angles.x) * 0.5f;
-        target_rot.y = EgField_WrapAngleDelta(g_egfield_camera_aim.look_yaw, bone_angles.y) * 0.5f;
+    if (g_egworld_slot_value_12 != 0) {
+        EgField_ComputeBoneWorldTransform(&g_egfield_spawn_pos, bone_a->sibling, 0, &bone_angles);
+        target_rot.x = -EgUtil_AngleSignedDiff(g_egfield_env_matrices.look_pitch, bone_angles.x) * 0.5f;
+        target_rot.y = EgUtil_AngleSignedDiff(g_egfield_env_matrices.look_yaw, bone_angles.y) * 0.5f;
         target_rot.z = 0.0f;
-        EgField_BlendVec3Target(&target_rot, &bone_a->rot, g_egfield_look_factor_a, g_egfield_look_max_a);
+        EgUtil_StepAngleVec3Linear(&target_rot, &bone_a->rot, g_egfield_look_factor_a, g_egfield_look_max_a);
         return;
     }
 
-    EgField_ComputeBoneWorldAngles(&g_egfield_player_actor, bone_a->sibling, 0, &bone_angles);
-    if (g_egfield_combat_overlay.lockon_active == 1 || g_egfield_combat_overlay.look_enable == 1) {
+    EgField_ComputeBoneWorldTransform(&g_egfield_spawn_pos, bone_a->sibling, 0, &bone_angles);
+    if (g_egfield_player_status.lockon_active == 1 || g_egfield_player_status.look_enable == 1) {
         if (g_egfield_camera_ptr->flags->aim_active != 0) {
-            target_rot.x = -(g_egfield_combat_overlay.aim_pitch - bone_b->rot.x) * 0.5f;
+            target_rot.x = -(g_egfield_player_status.aim_pitch - bone_b->rot.x) * 0.5f;
         } else {
-            target_rot.x = -g_egfield_combat_overlay.aim_pitch * 0.5f;
+            target_rot.x = -g_egfield_player_status.aim_pitch * 0.5f;
         }
-        target_rot.y = EgField_WrapAngleDelta(g_egfield_combat_overlay.aim_yaw, g_egfield_player_actor.facing_angle) * 0.5f;
+        target_rot.y = EgUtil_AngleSignedDiff(g_egfield_player_status.aim_yaw, g_egfield_spawn_pos.facing_angle) * 0.5f;
     } else {
         target_rot.x = 0.0f;
         target_rot.y = 0.0f;
     }
     target_rot.z = 0.0f;
-    EgField_BlendVec3Target(&target_rot, &bone_a->rot, g_egfield_look_factor_b, g_egfield_look_max_b);
+    EgUtil_StepAngleVec3Linear(&target_rot, &bone_a->rot, g_egfield_look_factor_b, g_egfield_look_max_b);
 }
 
 void EgField_HandleGuardHit(EgFieldCombatActor *self_actor, EgFieldCombatActor *attacker, EgFieldHitPayload *hit_info) {
@@ -400,99 +400,99 @@ void EgField_HandleGuardHit(EgFieldCombatActor *self_actor, EgFieldCombatActor *
 
     attacker_state = attacker->hit_state;
     if (attacker_state == 0 || attacker_state > 3) {
-        g_egfield_combat_overlay.guard_hit_state = -1;
+        g_egfield_player_status.guard_hit_state = -1;
         return;
     }
 
-    if (attacker_state == 3 && EgField_CanCounterHit(attacker) == 0) {
-        g_egfield_combat_overlay.guard_timer = g_egfield_frame_counter;
-        g_egfield_combat_overlay.guard_hit_flag = 1;
-        EgField_SpawnGuardSpark(hit_info->pos_data, g_egfield_guard_effect_id, 4, -1, 0, 0x3F, -1, -1, 0);
-        g_egfield_combat_overlay.guard_hit_state = -1;
+    if (attacker_state == 3 && EgEquip_CheckSpecialActionCondition(attacker) == 0) {
+        g_egfield_player_status.guard_timer = g_egequip_default_state_id;
+        g_egfield_player_status.guard_hit_flag = 1;
+        EgWorld_PlaySoundEffectAtPos(hit_info->pos_data, g_egfield_guard_effect_id, 4, -1, 0, 0x3F, -1, -1, 0);
+        g_egfield_player_status.guard_hit_state = -1;
         return;
     }
 
-    if (g_egfield_combat_overlay.move_mode != 7) {
-        g_egfield_combat_overlay.guard_hit_state = -1;
+    if (g_egfield_player_status.move_mode != 7) {
+        g_egfield_player_status.guard_hit_state = -1;
         return;
     }
 
-    anim_state = g_egfield_player_actor.anim_ctrl->state_flag;
+    anim_state = g_egfield_spawn_pos.anim_ctrl->state_flag;
     if (anim_state == 0x21) {
-        if (EgField_GetUpperAnimById(&g_egfield_player_actor, 0x2B) == -1) {
-            g_egfield_combat_overlay.guard_hit_state = -1;
+        if (ActorModel_HasPartTag(&g_egfield_spawn_pos, 0x2B) == -1) {
+            g_egfield_player_status.guard_hit_state = -1;
             return;
         }
         guard_anim = 0x2B;
     } else {
-        if (EgField_GetUpperAnimById(&g_egfield_player_actor, 0x2A) == -1) {
-            g_egfield_combat_overlay.guard_hit_state = -1;
+        if (ActorModel_HasPartTag(&g_egfield_spawn_pos, 0x2A) == -1) {
+            g_egfield_player_status.guard_hit_state = -1;
             return;
         }
         guard_anim = 0x2A;
     }
 
-    g_egfield_combat_overlay.move_mode = 8;
-    g_egfield_combat_overlay.action_anim_id = guard_anim;
-    EgField_ApplyGuardKnockback(
-        (s32)((g_egfield_combat_overlay.action_power * 20.0f) + 10.0f),
-        (s32)((g_egfield_combat_overlay.action_power * 80.0f) + 20.0f)
+    g_egfield_player_status.move_mode = 8;
+    g_egfield_player_status.action_anim_id = guard_anim;
+    EgWorld_EnqueuePendingEntry(
+        (s32)((g_egfield_player_status.action_power * 20.0f) + 10.0f),
+        (s32)((g_egfield_player_status.action_power * 80.0f) + 20.0f)
     );
-    EgField_TriggerGuardBurstEffect();
+    EgMenu_CancelDefaultTask();
     next_guard_state = (s8)attacker->hit_state;
-    g_egfield_combat_overlay.guard_hit_state = next_guard_state;
+    g_egfield_player_status.guard_hit_state = next_guard_state;
 }
 
 s32 EgField_UpdateCombatAttackState(s32 state_id) {
-    s32 timer = g_egfield_combat_overlay.action_timer;
+    s32 timer = g_egfield_player_status.action_timer;
 
-    g_egfield_combat_overlay.action_timer = timer + 1;
+    g_egfield_player_status.action_timer = timer + 1;
     if (timer < 6) {
         f32 target_power;
 
-        if (g_egfield_pad_mode == 2 && g_egfield_combat_overlay.action_substate != 2) {
+        if (g_egfield_pad_mode == 2 && g_egfield_player_status.action_substate != 2) {
             target_power = (f32)(*g_egfield_pad_pressure_ptr) / 255.0f;
         } else {
             target_power = 1.0f;
         }
-        if (g_egfield_combat_overlay.action_power < target_power) {
-            g_egfield_combat_overlay.action_power = target_power;
+        if (g_egfield_player_status.action_power < target_power) {
+            g_egfield_player_status.action_power = target_power;
         }
     }
 
-    if (g_egfield_combat_overlay.combo_next_anim == -1) {
-        if (EgField_PlayUpperActorAnim(&g_egfield_player_actor, (s32)g_egfield_combat_overlay.combo_cur_anim, 0) != 0) {
-            g_egfield_combat_overlay.action_substate = -1;
+    if (g_egfield_player_status.combo_next_anim == -1) {
+        if (EgField_UpdateEntityAnim(&g_egfield_spawn_pos, (s32)g_egfield_player_status.combo_cur_anim, 0) != 0) {
+            g_egfield_player_status.action_substate = -1;
             state_id = 0;
-            g_egfield_combat_overlay.action_active = 0;
-            g_egfield_combat_overlay.action_state = -1;
+            g_egfield_player_status.action_active = 0;
+            g_egfield_player_status.action_state = -1;
         }
     } else {
-        if (EgField_PlayUpperActorAnim(&g_egfield_player_actor, (s32)g_egfield_combat_overlay.combo_cur_anim, 2) != 0) {
-            g_egfield_combat_overlay.combo_cur_anim = g_egfield_combat_overlay.combo_next_anim;
-            g_egfield_combat_overlay.combo_next_anim = -1;
+        if (EgField_UpdateEntityAnim(&g_egfield_spawn_pos, (s32)g_egfield_player_status.combo_cur_anim, 2) != 0) {
+            g_egfield_player_status.combo_cur_anim = g_egfield_player_status.combo_next_anim;
+            g_egfield_player_status.combo_next_anim = -1;
         }
     }
 
-    if (g_egfield_combat_overlay.lockon_active != 0) {
-        EgField_ApproachAngleClamped(
-            &g_egfield_combat_overlay.target_angle,
-            g_egfield_combat_overlay.aim_yaw,
+    if (g_egfield_player_status.lockon_active != 0) {
+        EgWorld_LerpStepFloatClamped(
+            &g_egfield_player_status.target_angle,
+            g_egfield_player_status.aim_yaw,
             g_egfield_combat_turn_factor,
             g_egfield_combat_turn_max_step,
             g_egfield_combat_turn_min_step
         );
     }
 
-    if (g_egfield_combat_overlay.recoil_speed != 0.0f) {
-        EgField_AdvancePlayerForward(-g_egfield_combat_overlay.recoil_speed);
-        EgField_ApproachFloatStep(&g_egfield_combat_overlay.recoil_speed, 0.0f, 0.25f, 8.0f);
+    if (g_egfield_player_status.recoil_speed != 0.0f) {
+        EgField_OffsetSpawnPosXZ(-g_egfield_player_status.recoil_speed);
+        EgWorld_LerpStepFloatTowards(&g_egfield_player_status.recoil_speed, 0.0f, 0.25f, 8.0f);
     }
 
-    if (g_egfield_combat_overlay.move_velocity != 0.0f) {
-        if (EgField_ApproachFloatStep(&g_egfield_combat_overlay.move_velocity, 0.0f, 0.5f, 32.0f) == 0) {
-            EgField_AdvancePlayerForward(
-                (g_egfield_combat_overlay.speed_scale * g_egfield_combat_overlay.move_velocity) * (1.0f / 512.0f)
+    if (g_egfield_player_status.move_velocity != 0.0f) {
+        if (EgWorld_LerpStepFloatTowards(&g_egfield_player_status.move_velocity, 0.0f, 0.5f, 32.0f) == 0) {
+            EgField_OffsetSpawnPosXZ(
+                (g_egfield_player_status.speed_scale * g_egfield_player_status.move_velocity) * (1.0f / 512.0f)
             );
         }
     }
@@ -504,29 +504,29 @@ s32 EgField_UpdateClimbJumpState(s32 state_id) {
     f32 next_y;
     s32 do_forward_step = 0;
 
-    g_egfield_combat_overlay.jump_speed += 30.0f;
-    if (g_egfield_combat_overlay.jump_speed > 400.0f) {
-        g_egfield_combat_overlay.jump_speed = 400.0f;
+    g_egfield_player_status.jump_speed += 30.0f;
+    if (g_egfield_player_status.jump_speed > 400.0f) {
+        g_egfield_player_status.jump_speed = 400.0f;
     }
 
-    next_y = g_egfield_player_actor.y + g_egfield_combat_overlay.jump_speed;
-    g_egfield_player_actor.y = next_y;
-    if (next_y >= g_egfield_player_actor.ground_y && g_egfield_player_actor.ground_lock == 0) {
-        g_egfield_player_actor.y = g_egfield_player_actor.ground_y;
+    next_y = g_egfield_spawn_pos.y + g_egfield_player_status.jump_speed;
+    g_egfield_spawn_pos.y = next_y;
+    if (next_y >= g_egfield_spawn_pos.ground_y && g_egfield_spawn_pos.ground_lock == 0) {
+        g_egfield_spawn_pos.y = g_egfield_spawn_pos.ground_y;
     }
 
-    switch (g_egfield_combat_overlay.jump_anim_id) {
+    switch (g_egfield_player_status.jump_anim_id) {
         case 0x0A:
         case 0x0C:
-            if (EgField_PlayActorAnim(&g_egfield_player_actor, (s32)g_egfield_combat_overlay.jump_anim_id, 0) != 0) {
-                g_egfield_combat_overlay.jump_anim_id += 1;
+            if (EgField_UpdateEntityAnimAlt(&g_egfield_spawn_pos, (s32)g_egfield_player_status.jump_anim_id, 0) != 0) {
+                g_egfield_player_status.jump_anim_id += 1;
             }
             do_forward_step = 1;
             break;
         case 0x0B:
         case 0x0D:
-            if (EgField_PlayActorAnim(&g_egfield_player_actor, (s32)g_egfield_combat_overlay.jump_anim_id, 0) != 0) {
-                g_egfield_player_climb_overlay.climb_timer = 0;
+            if (EgField_UpdateEntityAnimAlt(&g_egfield_spawn_pos, (s32)g_egfield_player_status.jump_anim_id, 0) != 0) {
+                g_egfield_player_status.climb_timer = 0;
                 state_id = 0;
             }
             break;
@@ -535,15 +535,15 @@ s32 EgField_UpdateClimbJumpState(s32 state_id) {
     }
 
     if (do_forward_step != 0) {
-        EgFieldAnimWork *anim_work = (EgFieldAnimWork *)g_egfield_player_actor.anim_ctrl;
+        EgFieldAnimWork *anim_work = (EgFieldAnimWork *)g_egfield_spawn_pos.anim_ctrl;
         EgFieldAnimBone *root_bone = &anim_work->bones[g_egfield_upper_bone_indices[0]];
         EgFieldVec4 bone_pos;
 
-        EgField_ComputeBoneWorldAngles(&g_egfield_player_actor, root_bone->sibling, 0, &bone_pos);
-        if ((g_egfield_player_actor.y - 200.0f) < bone_pos.y) {
-            EgField_ApproachFloatStep(&g_egfield_combat_overlay.climb_speed, 0.0f, g_egfield_climb_decel_factor, 1.0f);
+        EgField_ComputeBoneWorldTransform(&g_egfield_spawn_pos, root_bone->sibling, 0, &bone_pos);
+        if ((g_egfield_spawn_pos.y - 200.0f) < bone_pos.y) {
+            EgWorld_LerpStepFloatTowards(&g_egfield_player_status.climb_speed, 0.0f, g_egfield_climb_decel_factor, 1.0f);
         }
-        EgField_AdvancePlayerForward(g_egfield_combat_overlay.climb_speed);
+        EgField_OffsetSpawnPosXZ(g_egfield_player_status.climb_speed);
     }
 
     return state_id;
@@ -568,7 +568,7 @@ void EgField_ResolveActorCollisions(EgFieldActor *actor, EgFieldPushWork *push_w
         return;
     }
 
-    g_egfield_collision_state.hit_flag = 0;
+    g_egfield_push_impulses.hit_flag = 0;
 
     radius = diameter * 0.5f;
     g_egfield_push_radius_x = radius;
@@ -611,7 +611,7 @@ void EgField_ResolveActorCollisions(EgFieldActor *actor, EgFieldPushWork *push_w
                     u32 k;
 
                     for (k = 0; k < count; k++) {
-                        EgFieldActor *other = &g_egfield_actor_pool[indices[k]];
+                        EgFieldActor *other = &g_egboot_entity_a_list[indices[k]];
                         EgFieldFullBounds *other_bounds = ((EgFieldActorRigFull *)other->rig)->bounds;
 
                         if (other_bounds->collidable != 0) {
@@ -621,7 +621,7 @@ void EgField_ResolveActorCollisions(EgFieldActor *actor, EgFieldPushWork *push_w
                             delta.y = actor->y - other->y;
                             delta.z = actor->z - other->z;
                             delta.w = 0.0f;
-                            EgField_ResolveSingleActorPush(actor, other, &delta);
+                            EgEquip_CollectSurfaceContacts(actor, other, &delta);
                         }
                     }
                 }
@@ -629,8 +629,8 @@ void EgField_ResolveActorCollisions(EgFieldActor *actor, EgFieldPushWork *push_w
         }
     }
 
-    for (i = 0; i < g_egfield_dyn_actor_count; i++) {
-        EgFieldDynActor *dyn = &g_egfield_dyn_actor_pool[i];
+    for (i = 0; i < g_egboot_entity_b_count; i++) {
+        EgFieldDynActor *dyn = &g_egboot_entity_b_list[i];
 
         if (dyn->inactive == 0 && dyn->rig != NULL && dyn->rig->model_data != NULL &&
             dyn->rig->bounds != NULL && dyn->rig->bounds->collidable != 0 && dyn->skip_collision == 0) {
@@ -647,10 +647,10 @@ void EgField_ResolveActorCollisions(EgFieldActor *actor, EgFieldPushWork *push_w
                 delta.y = actor->y - dyn->y;
                 delta.z = actor->z - dyn->z;
                 delta.w = 0.0f;
-                EgField_ResolveSingleActorPush(actor, dyn, &delta);
+                EgEquip_CollectSurfaceContacts(actor, dyn, &delta);
             }
         }
     }
 
-    EgField_FinalizePushState(actor, push_work, step_height);
+    EgEquip_ResolveGroundAndCeilingHits(actor, push_work, step_height);
 }

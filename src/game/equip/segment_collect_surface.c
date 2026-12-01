@@ -242,7 +242,7 @@ s32 EgEquip_ProbeSegmentAgainstWorld(
                 bounds->max_y * entity->scale.y
             ) != 0) {
             EgEquipW9Vec4 rel = eg_equip_w9_vec_sub_xyz(origin_copy, entity->pos);
-            func_001321C8(entity, &origin_copy, &ray_delta, &rel);
+            EgEquip_ProbeEntityMesh(entity, &origin_copy, &ray_delta, &rel);
         }
     }
 
@@ -265,7 +265,7 @@ s32 EgEquip_ProbeSegmentAgainstWorld(
                 bounds->max_y
             ) != 0) {
             EgEquipW9Vec4 rel = eg_equip_w9_vec_sub_xyz(origin_copy, actor->pos);
-            func_001321C8(actor, &origin_copy, &ray_delta, &rel);
+            EgEquip_ProbeEntityMesh(actor, &origin_copy, &ray_delta, &rel);
         }
     }
 
@@ -581,7 +581,7 @@ void EgEquip_UpdateActionPhaseAndTrigger(EgEquipW9Actor *actor, EgEquipW9ActionS
         }
     }
 
-    angle_diff = func_001B03C0(action->angle_14, actor->angle);
+    angle_diff = EgUtil_AngleAbsDiff(action->angle_14, actor->angle);
     if (g_egequip_w9_action_turn_threshold < angle_diff) {
         if ((actor->rig->descriptor->action_turn_min_time_60 * 0.5f) < action->timer_1c) {
             action->mode_08 = 5U;

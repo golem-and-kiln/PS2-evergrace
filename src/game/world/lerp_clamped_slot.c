@@ -33,7 +33,7 @@ s32 EgWorld_FadeOutSoundHandleSlot(s32 slot_idx, s32 volume) {
         return 0;
     }
 
-    func_001A97B8(handle, 0);
+    EgWorld_SetSoundBankAuxParam(handle, 0);
     EgWorld_SetMainSoundBanksVolume(volume);
     return 1;
 }
@@ -64,7 +64,7 @@ s32 EgWorld_StepStageAudioSync(void) {
             return 1;
         }
         EgWorld_StartStageBgm(0);
-        func_001A7160(&g_egscript_gs_packet_table[0]);
+        EgWorld_RestoreBanksAndStopSoundHandle(&g_egscript_gs_packet_table[0]);
         g_egworld_w6_sound_slot_backup = 0;
         return 1;
     }
@@ -76,7 +76,7 @@ s32 EgWorld_StepStageAudioSync(void) {
 
     if (step < 10) {
         if (g_egworld_w6_pending_voice_id >= 0) {
-            func_001A99D8(g_egworld_w6_pending_voice_id);
+            EgWorld_FreeSoundStreamSlot(g_egworld_w6_pending_voice_id);
             g_egworld_w6_pending_voice_id = -1;
         }
         g_egworld_w6_sound_slot_backup = step + 1;
@@ -118,7 +118,7 @@ s32 EgWorld_StepStageAudioSync(void) {
     if (step == 17) {
         s32 bgm_vol = ((s32)g_egequip_env_state.bgm_vol_scale_103 * (s32)g_egcore_party_status.bgm_vol_scale) / 255;
 
-        func_001A97B8(g_egscript_gs_packet_table[0], 0);
+        EgWorld_SetSoundBankAuxParam(g_egscript_gs_packet_table[0], 0);
         EgWorld_StartStageBgm(bgm_vol);
         g_egworld_w6_sound_slot_backup = g_egworld_w6_sound_slot_backup + 1;
         return 1;
@@ -142,8 +142,8 @@ void EgWorld_PlayEnvVoice(s32 voice_id, s32 bank_id) {
     }
 
     bank_s16 = (s32)(s16)bank_id;
-    g_egworld_w6_pending_voice_id = func_001A9990(voice_id, 0x2000, 0x2000, 1, 1, bank_s16, bank_s16);
-    func_001A99F8(g_egworld_w6_pending_voice_id);
+    g_egworld_w6_pending_voice_id = EgWorld_AllocSoundStreamSlot(voice_id, 0x2000, 0x2000, 1, 1, bank_s16, bank_s16);
+    EgWorld_SendSoundStreamSlot(g_egworld_w6_pending_voice_id);
 }
 
 void EgWorld_ReleaseChannelSlot(s32 channel) {
@@ -163,10 +163,10 @@ void EgWorld_ReleaseChannelSlot(s32 channel) {
 }
 
 void EgWorld_InitSpuEffects(void) {
-    func_001B6698(1, 0xD0, 0x800, 0xFCC);
-    func_001B6698(1, 0xD0, 0x801, 0xFCF);
-    func_001B6698(1, 0xD0, 0xD81, 0x7FFF);
-    func_001B6698(1, 0xD0, 0xE81, 0x7FFF);
+    EgUtil_SendSoundRpcCmd(1, 0xD0, 0x800, 0xFCC);
+    EgUtil_SendSoundRpcCmd(1, 0xD0, 0x801, 0xFCF);
+    EgUtil_SendSoundRpcCmd(1, 0xD0, 0xD81, 0x7FFF);
+    EgUtil_SendSoundRpcCmd(1, 0xD0, 0xE81, 0x7FFF);
 }
 
 s32 EgWorld_LerpStepS8(s32 target, s8 *current, s32 ratio, s32 min_step) {

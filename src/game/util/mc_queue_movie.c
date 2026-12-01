@@ -60,7 +60,7 @@ static s32 egutil_w6_copy_split_span(
 }
 
 static s32 egutil_w6_mc_check_ready(s32 port, s32 slot) {
-    if (g_egutil_mc_op_state.active != 0) {
+    if (g_egutil_card_state.op.active != 0) {
         return EGUTIL_MC_STATUS_BUSY;
     }
     if (((u32)port >= 3U) || ((u32)slot >= 5U)) {
@@ -76,13 +76,13 @@ static s32 egutil_w6_mc_begin(s32 port, s32 slot, s32 active, s32 status_code, c
     if (rc != 0) {
         return rc;
     }
-    g_egutil_mc_op_state.status_code = status_code;
-    g_egutil_mc_op_state.active = active;
-    g_egutil_mc_op_state.port = port;
-    g_egutil_mc_op_state.slot = slot;
-    g_egutil_mc_op_state.path = path;
-    g_egutil_mc_op_state.step = 0;
-    g_egutil_mc_op_state.reserved_90 = 0;
+    g_egutil_card_state.op.status_code = status_code;
+    g_egutil_card_state.op.active = active;
+    g_egutil_card_state.op.port = port;
+    g_egutil_card_state.op.slot = slot;
+    g_egutil_card_state.op.path = path;
+    g_egutil_card_state.op.step = 0;
+    g_egutil_card_state.op.reserved_90 = 0;
     return 0;
 }
 
@@ -93,7 +93,7 @@ s32 EgUtil_StepAngleVec3Linear(EgUtilVec3 *target, EgUtilVec3 *current, f32 rati
 
 s32 EgUtil_StepAngleVec3Smooth(EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step) {
     egutil_w6_wrap_angle_pair(target, current);
-    return func_001AFCA8(target, current, ratio, min_step, max_step);
+    return EgWorld_ClampedLerpStepVec3Towards(target, current, ratio, min_step, max_step);
 }
 
 u32 EgUtil_MovieHeapAlloc(u32 alloc_size, u32 align) {
@@ -133,14 +133,14 @@ s32 EgUtil_StartMovieSession(const char *movie_path, u32 heap_base, u32 heap_siz
 
 s32 EgUtil_StartMoviePlayback(const char *movie_path, s32 audio_flag, s32 callback_arg) {
     EgUtil_InitMoviePlayer(movie_path);
-    func_001B0BE0(
+    EgUtil_RunMovieLoop(
         &g_egutil_movie_video_state,
         g_egutil_movie_mem.ctx_buf,
         g_egutil_movie_file_fd,
         g_egutil_movie_file_size,
         audio_flag,
         callback_arg);
-    func_001B1170();
+    EgUtil_ShutdownMoviePlayer();
     return g_egutil_movie_playback_status;
 }
 
@@ -227,14 +227,14 @@ s32 EgUtil_McQueueGetDir(s32 port, s32 slot, const char *path, u32 dir_mode, s32
     if (rc != 0) {
         return rc;
     }
-    g_egutil_mc_op_state.dir_table = dir_table;
-    g_egutil_mc_op_state.active = EGUTIL_MC_CMD_GETDIR;
-    g_egutil_mc_op_state.port = port;
-    g_egutil_mc_op_state.slot = slot;
-    g_egutil_mc_op_state.path = path;
-    g_egutil_mc_op_state.dir_mode = dir_mode;
-    g_egutil_mc_op_state.dir_max_entries = max_entries;
-    g_egutil_mc_op_state.step = 0;
+    g_egutil_card_state.op.dir_table = dir_table;
+    g_egutil_card_state.op.active = EGUTIL_MC_CMD_GETDIR;
+    g_egutil_card_state.op.port = port;
+    g_egutil_card_state.op.slot = slot;
+    g_egutil_card_state.op.path = path;
+    g_egutil_card_state.op.dir_mode = dir_mode;
+    g_egutil_card_state.op.dir_max_entries = max_entries;
+    g_egutil_card_state.op.step = 0;
     return 0;
 }
 
@@ -245,8 +245,8 @@ s32 EgUtil_McQueueCmd5(s32 port, s32 slot, const char *path, void *data_ptr, u32
     if (rc != 0) {
         return rc;
     }
-    g_egutil_mc_op_state.data_ptr = data_ptr;
-    g_egutil_mc_op_state.dir_mode = mode;
+    g_egutil_card_state.op.data_ptr = data_ptr;
+    g_egutil_card_state.op.dir_mode = mode;
     return 0;
 }
 
@@ -257,8 +257,8 @@ s32 EgUtil_McQueueCmd6(s32 port, s32 slot, const char *path, u32 param_b4, u32 m
     if (rc != 0) {
         return rc;
     }
-    g_egutil_mc_op_state.extra_b4 = param_b4;
-    g_egutil_mc_op_state.dir_mode = mode;
+    g_egutil_card_state.op.extra_b4 = param_b4;
+    g_egutil_card_state.op.dir_mode = mode;
     return 0;
 }
 
@@ -269,8 +269,8 @@ s32 EgUtil_McQueueCmd7(s32 port, s32 slot, const char *path, void *data_ptr, u32
     if (rc != 0) {
         return rc;
     }
-    g_egutil_mc_op_state.data_ptr = data_ptr;
-    g_egutil_mc_op_state.dir_mode = mode;
+    g_egutil_card_state.op.data_ptr = data_ptr;
+    g_egutil_card_state.op.dir_mode = mode;
     return 0;
 }
 
@@ -281,8 +281,8 @@ s32 EgUtil_McQueueCmd8(s32 port, s32 slot, const char *path, char *cur_dir, s32 
     if (rc != 0) {
         return rc;
     }
-    g_egutil_mc_op_state.cur_dir = cur_dir;
-    g_egutil_mc_op_state.dir_max_entries = max_entries;
+    g_egutil_card_state.op.cur_dir = cur_dir;
+    g_egutil_card_state.op.dir_max_entries = max_entries;
     return 0;
 }
 
@@ -293,7 +293,7 @@ s32 EgUtil_McQueueCmd12(s32 port, s32 slot, const char *path, u32 param_b4, u32 
     if (rc != 0) {
         return rc;
     }
-    g_egutil_mc_op_state.extra_b4 = param_b4;
-    g_egutil_mc_op_state.dir_mode = mode;
+    g_egutil_card_state.op.extra_b4 = param_b4;
+    g_egutil_card_state.op.dir_mode = mode;
     return 0;
 }

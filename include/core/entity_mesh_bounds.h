@@ -49,7 +49,7 @@ typedef struct EgCoreProbeEntity {
 
 extern EgCoreVec4f g_egcore_probe_init_diff;
 
-extern f32 EgCore_NormalizeYawAngle(f32 angle);
+extern f32 EgUtil_WrapAngle(f32 angle);
 extern void sceVu0RotMatrixY(EgCoreVec4f *dst, const EgCoreVec4f *src, f32 angle);
 
 s32 EgCore_CheckEntityMeshBounds(const EgCoreProbeEntity *target, const EgCoreProbeEntity *source);

@@ -180,18 +180,18 @@ extern EgMenuW8CategoryLabel g_egmenu_w8_status_category_labels[7];
 extern const char g_egmenu_w8_currency_label[16];
 extern const char g_egmenu_w8_unit_label[8];
 
-extern EgMenuW8RenderNode *func_00166080(s32 x, s32 y, const char *text, s32 alpha, s32 priority, s32 flags);
-extern EgMenuW8RenderNode *func_00166110(s32 x, s32 y, s32 value, s32 digits, s32 zero_pad, s32 alpha, u32 color, s32 priority);
-extern EgMenuW8RenderNode *func_001661C0(const void *tex_a, const void *tex_b, s32 x, s32 y, s32 priority, u32 color, s32 alpha);
+extern EgMenuW8RenderNode *EgMenu_CreateTextNode(s32 x, s32 y, const char *text, s32 alpha, s32 priority, s32 flags);
+extern EgMenuW8RenderNode *EgMenu_CreateNumberNode(s32 x, s32 y, s32 value, s32 digits, s32 zero_pad, s32 alpha, u32 color, s32 priority);
+extern EgMenuW8RenderNode *EgMenu_CreateSpriteNode(const void *tex_a, const void *tex_b, s32 x, s32 y, s32 priority, u32 color, s32 alpha);
 extern s32 ActiveVoice_IsPresent(s32 target_id);
 extern void EgEquip_SetSecondaryCrestFlag(s32 flag_index);
 extern void EgCombat_CollectVisibleRenderTargets(void);
 
-extern void func_001674B8(EgMenuW8CurrencyPanel *panel);
-extern void func_00167730(EgMenuW8DetailValuePanel *panel);
-extern void func_00169E18(EgMenuW8EquipMenuState *menu);
+extern void EgMenu_StepCurrencyBox(EgMenuW8CurrencyPanel *panel);
+extern void EgMenu_StepDetailValueBox(EgMenuW8DetailValuePanel *panel);
+extern void EgMenu_CommitEquipSelection(EgMenuW8EquipMenuState *menu);
 extern void EgCombat_HandleDialogInput(EgMenuW8DialogCtrl *ctrl);
-extern void func_0016B880(EgMenuW8TargetPreviewCtrl *ctrl);
+extern void EgMenu_DismissTargetPreviewArrows(EgMenuW8TargetPreviewCtrl *ctrl);
 extern void EgCombat_UpdateTargetPreviewInput(EgMenuW8TargetPreviewCtrl *ctrl);
 
 void EgMenu_InitCurrencyBox(EgMenuW8CurrencyPanel *panel);

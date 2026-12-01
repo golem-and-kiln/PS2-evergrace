@@ -258,10 +258,6 @@ extern void EgAnim_RunTexWorkFadeLoop(void);
 extern f32 EgUtil_WrapAngle(f32 angle);
 
 /* Pure inline helpers (casts / bit conversions live here, not in .c) */
-static inline u32 eganim_w14_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
 static inline void *eganim_w14_ptr_add_bytes(void *base, u32 byte_offset) {
     return (void *)((u8 *)base + byte_offset);
 }

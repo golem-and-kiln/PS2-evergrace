@@ -56,24 +56,33 @@ typedef struct EgCoreHudStripQuad {
     EgCoreHudStripVertex verts[4];
 } EgCoreHudStripQuad;
 
-extern u32 *g_egcore_gif_ring_buffers[2];
-extern s32 g_egcore_gif_ring_index;
+extern u32 *g_egcore_gif_buffers[2];
+extern u32 g_egcore_gif_buffer_index;
 extern u64 g_egcore_zbuf_base_page;
 extern EgCoreVec4f g_egcore_xform_offset;
-extern EgCoreVec4f g_egcore_unit_rot_matrix[4];
+extern EgCoreVec4f g_egfield_identity_matrix[4];
 extern const f32 g_egcore_tilt_angle_x;
 extern EgCoreHudStripQuad *g_egcore_hud_strip_quads;
-extern EgCoreHudProjBlock g_egcore_hud_proj_block;
+extern EgCoreHudProjBlock g_egboot_camera_view;
 extern f32 g_egcore_compass_orbit_radius;
 extern f32 g_egcore_compass_height_scale;
-extern s32 g_egcore_hud_strip_queue;
+extern u32 g_egfield_render_settings;
 
 extern f32 sinf(f32 angle);
 extern f32 CRT__cosf(f32 angle);
 extern void sceVu0RotMatrixX(EgCoreVec4f *dst, const EgCoreVec4f *src, f32 angle);
 extern void sceVu0TransMatrix(EgCoreVec4f *dst, const EgCoreVec4f *src, const EgCoreVec4f *vec);
-extern void EgCore_SetGsTestMode(s32 test_reg, s32 mode_a, s32 mode_b, s32 mode_c, s32 mode_d, s32 mode_e, s32 mode_f, s32 mode_g, s32 mode_h);
-extern void EgCore_SubmitQuadStripBatch(EgCoreHudStripQuad *quads, s32 queue_id, s32 count_flag, s32 extra_flag);
+extern void EgBoot_SetGsTest(s32 reg, s32 ate, s32 atst, s32 aref, s32 afail, s32 date, s32 datm, s32 zte, s32 ztst);
+extern void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc);
+extern void EgBoot_StartGifDma(u32 src_addr, u32 qwc, u32 dma_mode, s32 skip_cache_flush);
+
+static inline void EgCore_SendGifPacketWords(const void *pkt, s32 qwc) {
+    GifDma_SendScratchpadChain((u32)(uintptr_t)pkt, (u32)qwc);
+}
+
+static inline void EgCore_StartHudStripGifDma(EgCoreHudStripQuad *quads, u32 qwc, u32 dma_mode, s32 skip_cache_flush) {
+    EgBoot_StartGifDma((u32)(uintptr_t)quads, qwc, dma_mode, skip_cache_flush);
+}
 
 void EgCore_ClearRenderTargetRegion(u32 frame_addr);
 void EgCore_BuildEntityTransformMatrix(const EgCoreVec4f *ref_pos, const EgCoreEntityXformSource *source, EgCoreVec4f *out_matrix, f32 scale);

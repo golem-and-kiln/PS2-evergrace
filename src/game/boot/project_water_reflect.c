@@ -154,7 +154,7 @@ static EgBootW19Qword *egboot_w19_flush_gif_buffer(EgBootW19Qword *pkt) {
     EgBootW19Qword *base_ptr = egboot_w19_gif_buf(buf_idx);
     u32 next_idx;
 
-    GifDma_SendScratchpadChain(egboot_w19_ptr_to_u32(base_ptr), egboot_w19_qwc_diff(pkt, base_ptr));
+    GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w19_qwc_diff(pkt, base_ptr));
     next_idx = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
     g_egcore_gif_buffer_index = next_idx;
     return egboot_w19_gif_buf(next_idx);
@@ -165,7 +165,7 @@ static void egboot_w19_flush_gif_if_nonempty(EgBootW19Qword *pkt) {
     EgBootW19Qword *base_ptr = egboot_w19_gif_buf(buf_idx);
 
     if (pkt != base_ptr) {
-        GifDma_SendScratchpadChain(egboot_w19_ptr_to_u32(base_ptr), egboot_w19_qwc_diff(pkt, base_ptr));
+        GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w19_qwc_diff(pkt, base_ptr));
         g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
     }
 }

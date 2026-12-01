@@ -150,7 +150,7 @@ s32 EgRender_SpawnEffectTask(
         g_egcore_draw_slice_cursor = &g_egmenu_work_buffers[work_idx];
     }
 
-    func_0011E458(entity, &g_egscript_render_slot_pool[pool_idx], 5, &pos, &rot, &scale_a);
+    EgCore_InitEntitySlot(entity, &g_egscript_render_slot_pool[pool_idx], 5, &pos, &rot, &scale_a);
 
     if ((g_egscript_render_slot_pool[pool_idx].flags_01 & 1U) != 0U) {
         EgCore_UpdateModelMatrixAndQuad(entity);
@@ -161,7 +161,7 @@ s32 EgRender_SpawnEffectTask(
 
     entity->record_index = task->slot_index;
     task->state_14 = 0U;
-    task->callback = func_0017B228;
+    task->callback = EgActor_UpdateAttachedBeamEffect;
     task->flag_340 = 0U;
     task->flag_25 = 0U;
 

@@ -113,18 +113,18 @@ typedef struct EgGlyphMapEntry {
 
 _Static_assert(sizeof(EgGlyphMapEntry) == 6, "EgGlyphMapEntry must be 6 bytes");
 
-extern s32 D_0032B3D0;
-extern EgGlobalFlagBlock D_001E2E10;
-extern EgMemCardContext D_01CC6EC0;
-extern s32 D_01CC6F58;
-extern EgFadeSlot D_01B18430[];
-extern u32 D_001FA3A0[];
-extern u32 D_001FA3D0[];
-extern const EgSubsystemLookupBlob *D_0032B6A0;
-extern const EgLookupItemState D_001F2E70[];
-extern const EgRangeCategory D_003195E0[];
-extern const EgGlyphOverrideEntry D_00317C40[];
-extern const EgGlyphMapEntry *D_0032BDA4;
+extern s32 g_egequip_default_state_id;
+extern EgGlobalFlagBlock g_egcore_hud_overlay;
+extern EgMemCardContext g_egutil_card_state;
+extern s32 g_egutil_mc_error_code;
+extern EgFadeSlot g_egcombat_render_slots[];
+extern u32 g_egcombat_queue_x_offsets[];
+extern u32 g_egcombat_queue_offsets[];
+extern const EgSubsystemLookupBlob *g_egactor_group_table;
+extern const EgLookupItemState g_egactor_slot_entries[];
+extern const EgRangeCategory g_egworld_sound_banks[];
+extern const EgGlyphOverrideEntry g_eganim_ascii_map[];
+extern const EgGlyphMapEntry *g_eganim_id_map_table;
 
 s32 Equip_GetSlotAttribute(const EgEquipOwner *owner, const u32 *flag_bits, s32 slot_kind);
 u32 GlobalFlag_TestBitMask(s32 bit_index);

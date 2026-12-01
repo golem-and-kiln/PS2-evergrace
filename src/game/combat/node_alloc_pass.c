@@ -9,9 +9,9 @@ void EgCombat_CollectVisibleRenderTargets(void) {
 
     for (slot_idx = 0; slot_idx < 128; slot_idx += 1) {
         if (g_egcombat_actor_slots[slot_idx] != NULL &&
-            EgCombat_IsActorActive(slot_idx) != 0 &&
-            EgCombat_IsActorRenderable(slot_idx) != 0 &&
-            EgCombat_IsActorCulled(slot_idx) == 0) {
+            EgEquip_TestPrimaryCrestFlag(slot_idx) != 0 &&
+            EgWorld_GetSlotFlagBit(slot_idx) != 0 &&
+            GlobalFlag_TestBitMask(slot_idx) == 0) {
             s32 entry_idx = g_egcombat_render_targets.count;
             EgCombatRenderTargetEntry *entry = &g_egcombat_render_targets.entries[entry_idx];
             EgCombatStageObject *stage_obj = &g_egcombat_stage_objects->objects[slot_idx];
@@ -22,7 +22,7 @@ void EgCombat_CollectVisibleRenderTargets(void) {
             entry->sort_depth = stage_obj->sort_depth;
             entry->flags = 0;
 
-            if (EgCombat_CheckStageRenderMode(0x23, 6) != 0) {
+            if (FlagTable_GetBit(0x23, 6) != 0) {
                 entry->sort_depth /= 2;
             }
 
@@ -37,7 +37,7 @@ void EgCombat_CollectVisibleRenderTargets(void) {
 }
 
 EgCombatRenderNode *EgCombat_AllocStagePassNode(s32 pass_mode) {
-    EgCombatRenderNode *node = EgCombat_AllocRenderNode();
+    EgCombatRenderNode *node = PoolBeta_AllocSlot();
     EgCombatRenderPassDesc *pass_desc;
     void *packet_buf;
 
@@ -61,17 +61,17 @@ EgCombatRenderNode *EgCombat_AllocStagePassNode(s32 pass_mode) {
         node->payload.mesh_pass.pass_priority = 5;
     }
 
-    packet_buf = EgCombat_ReservePassPacket(
+    packet_buf = EgMenu_CreateBoxAnimNode(
         pass_desc,
         pass_desc->pass_param_a,
         pass_desc->pass_param_b,
         pass_desc->pass_param_c,
         pass_desc->pass_param_d);
     node->packet_buf = packet_buf;
-    EgCombat_SubmitPassPacket(packet_buf);
+    EgMenu_OpenBoxPanel(packet_buf);
 
     node->enabled = 1;
-    node->callback = EgCombat_ExecuteMeshPass;
+    node->callback = EgCombat_InitDialogMenu;
     node->payload.mesh_pass.counters[0] = 0;
     node->payload.mesh_pass.counters[1] = 0;
     node->payload.mesh_pass.counters[2] = 0;
@@ -82,7 +82,7 @@ EgCombatRenderNode *EgCombat_AllocStagePassNode(s32 pass_mode) {
 }
 
 EgCombatRenderNode *EgCombat_AllocBatchPassNode(void) {
-    EgCombatRenderNode *node = EgCombat_AllocRenderNode();
+    EgCombatRenderNode *node = PoolBeta_AllocSlot();
     s32 raw_count;
     s32 batch_count;
     void *packet_buf;
@@ -103,14 +103,14 @@ EgCombatRenderNode *EgCombat_AllocBatchPassNode(void) {
     }
 
     g_egcombat_pass_desc_batch.packet_size = batch_count * 50 + 8;
-    packet_buf = EgCombat_ReservePassPacket(
+    packet_buf = EgMenu_CreateBoxAnimNode(
         &g_egcombat_pass_desc_batch,
         g_egcombat_pass_desc_batch.pass_param_a,
         g_egcombat_pass_desc_batch.pass_param_b,
         g_egcombat_pass_desc_batch.pass_param_c,
         g_egcombat_pass_desc_batch.pass_param_d);
     node->packet_buf = packet_buf;
-    EgCombat_SubmitPassPacket(packet_buf);
+    EgMenu_OpenBoxPanel(packet_buf);
 
     node->payload.batch_pass.batch_count = batch_count;
     node->payload.batch_pass.state_a0 = 0;
@@ -122,12 +122,12 @@ EgCombatRenderNode *EgCombat_AllocBatchPassNode(void) {
     }
 
     node->enabled = 1;
-    node->callback = EgCombat_ExecuteBatchPass;
+    node->callback = EgMenu_StepBatchPassSetup;
     return node;
 }
 
 EgCombatRenderNode *EgCombat_AllocTargetHudNode(s32 owner_id) {
-    EgCombatRenderNode *node = EgCombat_AllocRenderNode();
+    EgCombatRenderNode *node = PoolBeta_AllocSlot();
     void *packet_buf;
     s32 target_id;
 
@@ -136,14 +136,14 @@ EgCombatRenderNode *EgCombat_AllocTargetHudNode(s32 owner_id) {
     }
 
     node->node_type = 1;
-    packet_buf = EgCombat_ReservePassPacket(
+    packet_buf = EgMenu_CreateBoxAnimNode(
         &g_egcombat_pass_desc_overlay,
         g_egcombat_pass_desc_overlay.pass_param_a,
         g_egcombat_pass_desc_overlay.pass_param_b,
         g_egcombat_pass_desc_overlay.pass_param_c,
         g_egcombat_pass_desc_overlay.pass_param_d);
     node->packet_buf = packet_buf;
-    EgCombat_SubmitPassPacket(packet_buf);
+    EgMenu_OpenBoxPanel(packet_buf);
 
     node->payload.sprite_pass.phase = 0;
     node->payload.sprite_pass.timer = 0;
@@ -156,7 +156,7 @@ EgCombatRenderNode *EgCombat_AllocTargetHudNode(s32 owner_id) {
         actor_data = g_egcombat_target_actors[target_id][parity];
         node->payload.sprite_pass.tex_handle = actor_data->tex_handle;
         node->payload.sprite_pass.param_x = g_egcombat_overlay_queue.entries[0].pos_x;
-        node->payload.sprite_pass.param_y = EgCombat_ComputeTargetOffsetY(
+        node->payload.sprite_pass.param_y = EgAi_UpdateSlotEntryCount(
             (target_id * 10) | (s32)parity,
             0,
             2);
@@ -169,7 +169,7 @@ EgCombatRenderNode *EgCombat_AllocTargetHudNode(s32 owner_id) {
 
     node->payload.sprite_pass.target_index = target_id;
     node->payload.sprite_pass.owner_id = owner_id;
-    node->callback = EgCombat_UpdateTargetOverlayNode;
+    node->callback = EgMenu_InitDetailValueBox;
 
     return node;
 }
@@ -194,7 +194,7 @@ void EgCombat_PopulateBatchPassHandles(EgCombatRenderNode *node) {
                 target_id = queue_entry->target_id;
             }
 
-            node->payload.batch_pass.sub_handles[slot_idx] = EgCombat_AllocOverlayGlyph(
+            node->payload.batch_pass.sub_handles[slot_idx] = EgMenu_CreateCursorSlotNode(
                 target_id,
                 queue_entry->kind,
                 queue_entry->pos_x,
@@ -235,12 +235,12 @@ void EgCombat_BuildTransformedBoundsNode(EgCombatModelController *ctrl) {
         return;
     }
 
-    if (EgCombat_IsBoundsPreviewEnabled(0) != 1) {
+    if (EgStage_StepEquipPreviewLoad(0) != 1) {
         return;
     }
 
-    EgCombat_BindMeshContext(&g_egcombat_mesh_context, 0, 1);
-    EgCombat_UpdateMeshMatrices(&g_egcombat_mesh_context);
+    EgField_UpdateEntityAnimAlt(&g_egcombat_mesh_context, 0, 1);
+    EgBoot_UpdateNodeTransformFlip(&g_egcombat_mesh_context);
 
     init_min = g_egcombat_bounds_init_min;
     init_max = g_egcombat_bounds_init_max;
@@ -317,13 +317,13 @@ void EgCombat_BuildTransformedBoundsNode(EgCombatModelController *ctrl) {
     rect.max_x = model_hdr->max_x - 4;
     rect.max_y = model_hdr->max_y - 4;
 
-    model_state->bounds_node = EgCombat_AllocBoundsBoxNode(
+    model_state->bounds_node = EgMenu_CreateBodyVecNode(
         3,
         &rect,
         &bounds,
         &box_color,
         &box_offset);
-    ctrl->callback = EgCombat_UpdateBoundsBoxController;
+    ctrl->callback = EgMenu_UpdateTargetPreviewActions;
 }
 
 void EgCombat_HandleMenuInput(EgCombatMenuController *ctrl) {
@@ -334,7 +334,7 @@ void EgCombat_HandleMenuInput(EgCombatMenuController *ctrl) {
     s32 i;
 
     if (ctrl->pending_sfx != -1) {
-        if (EgCombat_IsSfxPlaying(ctrl->pending_sfx) == 1) {
+        if (ActiveVoice_IsPresent(ctrl->pending_sfx) == 1) {
             return;
         }
     }
@@ -343,9 +343,9 @@ void EgCombat_HandleMenuInput(EgCombatMenuController *ctrl) {
 
     if (g_egcombat_pad_input.btn_confirm == 1) {
         ctrl->pending_sfx = 0x74;
-        EgCombat_PlayUiSound(0x74);
-        EgCombat_PlayVoiceLine(g_egcombat_menu_voice_handle, 1, 0x3C, 0, 0x40, 0x7F);
-        ctrl->callback = EgCombat_OnMenuConfirmed;
+        atof(0x74);
+        EgWorld_PlaySoundEffect(g_egcombat_menu_voice_handle, 1, 0x3C, 0, 0x40, 0x7F);
+        ctrl->callback = EgMenu_ConfirmEquipAction;
         return;
     }
 
@@ -378,8 +378,8 @@ void EgCombat_HandleMenuInput(EgCombatMenuController *ctrl) {
             extra_panel->exit_flag = 1;
         }
 
-        EgCombat_PlayVoiceLine(g_egcombat_menu_voice_table[2], 2, 0x3C, 0, 0x40, 0x7F);
-        ctrl->callback = EgCombat_OnMenuCancelled;
+        EgWorld_PlaySoundEffect(g_egcombat_menu_voice_table[2], 2, 0x3C, 0, 0x40, 0x7F);
+        ctrl->callback = EgMenu_CommitEquipSelection;
         return;
     }
 
@@ -389,8 +389,8 @@ void EgCombat_HandleMenuInput(EgCombatMenuController *ctrl) {
         if (ctrl->selection >= 5) {
             ctrl->selection = 0;
         }
-        EgCombat_UpdateMenuSelection(ctrl->selection);
-        EgCombat_PlayVoiceLine(g_egcombat_menu_voice_handle, 0, 0x3C, 0, 0x40, 0x7F);
+        EgScript_SelectRenderSlot(ctrl->selection);
+        EgWorld_PlaySoundEffect(g_egcombat_menu_voice_handle, 0, 0x3C, 0, 0x40, 0x7F);
         return;
     }
 
@@ -400,7 +400,7 @@ void EgCombat_HandleMenuInput(EgCombatMenuController *ctrl) {
         if (ctrl->selection < 0) {
             ctrl->selection = 4;
         }
-        EgCombat_UpdateMenuSelection(ctrl->selection);
-        EgCombat_PlayVoiceLine(g_egcombat_menu_voice_handle, 0, 0x3C, 0, 0x40, 0x7F);
+        EgScript_SelectRenderSlot(ctrl->selection);
+        EgWorld_PlaySoundEffect(g_egcombat_menu_voice_handle, 0, 0x3C, 0, 0x40, 0x7F);
     }
 }

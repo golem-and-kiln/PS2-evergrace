@@ -20,13 +20,13 @@ static s32 eg_w10_queue_ico_write(
 }
 
 static s32 eg_w10_wait_mc_op_and_advance(EgWorldW10McTask *task, u8 next_state) {
-    s32 busy_res = func_001BBD20();
+    s32 busy_res = EgUtil_StepMemoryCard();
     s32 card_err;
 
     if (busy_res > 0) {
         return 0;
     }
-    card_err = func_001BC0C8();
+    card_err = EgUtil_GetCardErrorCode();
     if (busy_res < 0) {
         return card_err;
     }
@@ -131,7 +131,7 @@ s32 EgWorld_StepMemCardSave(EgWorldW10McTask *task, u8 slot_index, u8 port_index
 
     switch (task->step_state) {
         case 0:
-            if (func_001BBD20() > 0) {
+            if (EgUtil_StepMemoryCard() > 0) {
                 return 0;
             }
             task->step_state = 1;
@@ -151,11 +151,11 @@ s32 EgWorld_StepMemCardSave(EgWorldW10McTask *task, u8 slot_index, u8 port_index
             return 0;
 
         case 2:
-            busy_res = func_001BBD20();
+            busy_res = EgUtil_StepMemoryCard();
             if (busy_res > 0) {
                 return 0;
             }
-            card_err = func_001BC0C8();
+            card_err = EgUtil_GetCardErrorCode();
             if (busy_res < 0 || card_err != 0) {
                 return card_err;
             }
@@ -180,7 +180,7 @@ s32 EgWorld_StepMemCardSave(EgWorldW10McTask *task, u8 slot_index, u8 port_index
             return 0;
 
         case 4:
-            if (EgUtil_QueueCardOpB((s32)slot_index, 0, eg_w10_ptr_to_u32(g_egworld_w10_mc_save_path)) != 0) {
+            if (EgUtil_QueueCardOpB((s32)slot_index, 0, (u32)(uintptr_t)g_egworld_w10_mc_save_path) != 0) {
                 task->retry_count++;
                 if (task->retry_count == 5U) {
                     return 100;
@@ -224,11 +224,11 @@ s32 EgWorld_StepMemCardSave(EgWorldW10McTask *task, u8 slot_index, u8 port_index
             return 0;
 
         case 8:
-            busy_res = func_001BBD20();
+            busy_res = EgUtil_StepMemoryCard();
             if (busy_res > 0) {
                 return 0;
             }
-            card_err = func_001BC0C8();
+            card_err = EgUtil_GetCardErrorCode();
             if (busy_res < 0) {
                 return card_err;
             }
@@ -309,11 +309,11 @@ s32 EgWorld_StepMemCardSave(EgWorldW10McTask *task, u8 slot_index, u8 port_index
             return eg_w10_queue_ico_write(task, slot_index, 0x3600U, 20U);
 
         case 20:
-            busy_res = func_001BBD20();
+            busy_res = EgUtil_StepMemoryCard();
             if (busy_res > 0) {
                 return 0;
             }
-            card_err = func_001BC0C8();
+            card_err = EgUtil_GetCardErrorCode();
             if (busy_res < 0) {
                 return card_err;
             }
@@ -408,7 +408,7 @@ static void eg_w10_update_mc_slot_select(EgWorldW10McTask *task) {
         EgWorld_SpawnSavePromptSprites(1, 1);
     }
     EgCore_FlushGifPacket(0x1C);
-    func_001AAB38(task);
+    EgWorld_RefreshMemCardSlotFlags(task);
     if ((u32)task->card_flag == (u32)task->cursor + 1U) {
         task->cursor = (task->cursor < 1U) ? 1U : 0U;
     }
@@ -487,7 +487,7 @@ static void eg_w10_update_mc_list_view(EgWorldW10McTask *task) {
 
     g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     if (task->scroll_top != 0U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egworld_w10_arrow_tex0,
             &g_egworld_w10_up_arrow_box,
             g_egworld_w10_list_x + 0x98,
@@ -497,7 +497,7 @@ static void eg_w10_update_mc_list_view(EgWorldW10McTask *task) {
             3);
     }
     if ((s32)task->item_count - (s32)task->scroll_top + (s32)task->extra_count >= 9) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egworld_w10_arrow_tex0,
             &g_egworld_w10_down_arrow_box,
             g_egworld_w10_list_x + 0x98,
@@ -509,7 +509,7 @@ static void eg_w10_update_mc_list_view(EgWorldW10McTask *task) {
 
     EgWorld_SpawnSavePromptSprites(0, 1);
     EgCore_FlushGifPacket(0x1C);
-    func_001AAB38(task);
+    EgWorld_RefreshMemCardSlotFlags(task);
     eg_w10_check_card_removed(task);
 }
 
@@ -544,7 +544,7 @@ static void eg_w10_update_mc_confirm_view(EgWorldW10McTask *task) {
 
     EgWorld_SpawnSavePromptSprites(show_left, 1);
     EgCore_FlushGifPacket(0x1C);
-    func_001AAB38(task);
+    EgWorld_RefreshMemCardSlotFlags(task);
     eg_w10_check_card_removed(task);
 }
 
@@ -617,7 +617,7 @@ s32 EgWorld_UpdateMemCardMenu(EgWorldW10McTask *task, EgWorldW10OverlayCtrl *ove
         case 3:
         case 4:
         case 5:
-            func_001AA9B0(task);
+            EgWorld_StepMemCardPresenceCheck(task);
             EgCore_DrawFormattedText(g_egworld_w10_str_checking, 0xCB, 0xD7, 0x7F, 0x1D4C0, 0x80, 0);
             if (task->state == 6U) {
                 task->mode_flag = mode;
@@ -640,7 +640,7 @@ s32 EgWorld_UpdateMemCardMenu(EgWorldW10McTask *task, EgWorldW10OverlayCtrl *ove
 
         case 10:
             EgCore_DrawFormattedText(g_egworld_w10_str_checking, 0xCB, 0xD7, 0x7F, 0x1D4C0, 0x80, 0);
-            func_001AAEF8(task, task->cursor);
+            EgWorld_ScanMemCardSaves(task, task->cursor);
             break;
 
         case 11:
@@ -662,7 +662,7 @@ s32 EgWorld_UpdateMemCardMenu(EgWorldW10McTask *task, EgWorldW10OverlayCtrl *ove
             eg_w10_draw_yes_no_prompt(task->yes_no_cursor, 0xE4, 0xFE);
             EgWorld_SpawnSavePromptSprites(1, 1);
             EgCore_FlushGifPacket(0x1C);
-            func_001AAB38(task);
+            EgWorld_RefreshMemCardSlotFlags(task);
             if ((task->cursor == 0U && (prev_card_flag & 2U) != 0U && (task->card_flag & 2U) == 0U) ||
                 (task->cursor == 1U && (prev_card_flag & 1U) != 0U && (task->card_flag & 1U) == 0U)) {
                 task->state = 0x17;
@@ -713,7 +713,7 @@ s32 EgWorld_UpdateMemCardMenu(EgWorldW10McTask *task, EgWorldW10OverlayCtrl *ove
         case 22:
             prev_card_flag = task->card_flag;
             EgCore_DrawFormattedText(g_egworld_w10_str_card_removed, 0xCB, 0xD7, 0x7F, 0x1D4C0, 0x80, 0);
-            func_001AAB38(task);
+            EgWorld_RefreshMemCardSlotFlags(task);
             if (task->card_flag != prev_card_flag) {
                 task->state = 6;
             }

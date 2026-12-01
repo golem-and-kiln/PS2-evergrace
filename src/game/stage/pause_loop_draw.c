@@ -208,7 +208,7 @@ static void egstage_w8_update_overlay_and_equip_change(EgStageW8SubMenu *submenu
         u32 new_side;
 
         EgMenu_UploadVramTextures(0x18U);
-        func_0016E820();
+        EgMenu_RebuildPlayer0FullEquipSlots();
 
         if (submenu->equip.pending_431 == 2U) {
             prev_side = ((g_egcore_party_status.flags_00 & 1U) != 0U) ? 0U : 1U;
@@ -332,18 +332,18 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
 
     EgMenu_UploadVramTextures(0x0EU);
     EgBoot_SubmitGifTriplet(0x14U, 8U, 0U);
-    func_001020E0(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
     egstage_w8_reset_gif_cursor();
 
     base_tex = (submenu->flag_390 != 0U) ? &g_egstage_w8_hud_tex0_lit_tbl[0] : &g_egstage_w8_hud_tex0_dim_tbl[0];
-    func_0011B030(base_tex, &g_egstage_w8_hud_glyph_a[0], 0, 0, 0x80, 0x80U, 1);
+    EgCore_EmitDmaTexSprite(base_tex, &g_egstage_w8_hud_glyph_a[0], 0, 0, 0x80, 0x80U, 1);
 
     base_tex = (submenu->flag_390 != 0U) ? &g_egstage_w8_hud_tex0_lit_tbl[1] : &g_egstage_w8_hud_tex0_dim_tbl[1];
-    func_0011B030(base_tex, &g_egstage_w8_hud_glyph_a[0], 0x100, 0, 0x80, 0x80U, 1);
+    EgCore_EmitDmaTexSprite(base_tex, &g_egstage_w8_hud_glyph_a[0], 0x100, 0, 0x80, 0x80U, 1);
 
     base_tex = (submenu->flag_390 != 0U) ? &g_egstage_w8_hud_tex0_lit_tbl[2] : &g_egstage_w8_hud_tex0_dim_tbl[2];
-    func_0011B030(base_tex, &g_egstage_w8_hud_glyph_a[1], 0x200, 0, 0x80, 0x80U, 1);
-    func_0011B030(base_tex, &g_egstage_w8_hud_glyph_a[2], 0x200, 0x100, 0x80, 0x80U, 1);
+    EgCore_EmitDmaTexSprite(base_tex, &g_egstage_w8_hud_glyph_a[1], 0x200, 0, 0x80, 0x80U, 1);
+    EgCore_EmitDmaTexSprite(base_tex, &g_egstage_w8_hud_glyph_a[2], 0x200, 0x100, 0x80, 0x80U, 1);
 
     EgCore_FlushGifPacket(0x1C);
     EgBoot_SubmitGifTriplet(0x14U, 8U, 1U);
@@ -363,7 +363,7 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
             } else {
                 z_val = tab_z + 2;
             }
-            func_0011B030(&g_egstage_w8_hud_tex0_lit_tbl[3], &g_egcombat_w6_hud_glyph_table[8], 0x32, y, 0x80, color, z_val);
+            EgCore_EmitDmaTexSprite(&g_egstage_w8_hud_tex0_lit_tbl[3], &g_egcombat_w6_hud_glyph_table[8], 0x32, y, 0x80, color, z_val);
             tab_z += 3;
             step_limit -= 5;
         }
@@ -394,14 +394,14 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
             }
             z_val = (row == (s32)main_panel->sub_cursor) ? 0x1C : 0x17;
             color = (row == (s32)main_panel->sub_cursor) ? 0x80U : 0x40U;
-            func_0011B030(strip_tex, &g_egcombat_w6_hud_glyph_table[7], x, y, 0x80, color, z_val);
+            EgCore_EmitDmaTexSprite(strip_tex, &g_egcombat_w6_hud_glyph_table[7], x, y, 0x80, color, z_val);
             base_y -= 0x29;
             base_x += 0x42;
         }
     }
 
     if ((main_panel->tab_mode == 1U) && (egstage_w8_panel_timers_df_mask(main_panel) == 0x1A00U)) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[15],
             (s32)submenu->anim_x_393 + 0x14,
@@ -410,7 +410,7 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
             0x80U,
             0x1F);
     } else if (main_panel->timer_c == 0x19U) {
-        func_0011B030(
+        EgCore_EmitDmaTexSprite(
             &g_egmenu_w7_hud_tex0_base,
             &g_egcombat_w6_hud_glyph_table[15],
             (s32)submenu->anim_x_393 + 0x1E,
@@ -421,7 +421,7 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
     }
 
     EgCore_FlushGifPacket(0x1C);
-    func_001020E0(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x80, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 
     egstage_w8_reset_gif_cursor();
@@ -430,7 +430,7 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
     EgCore_FlushGifPacket(0x14);
 
     egstage_w8_reset_gif_cursor();
-    func_001020E0(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
 
     if ((submenu->flag_390 == 1U) && ((main_panel->timer_d != 0x1AU) || (main_panel->cursor != 0U))) {
         for (tab = 5; tab >= 0; tab--) {
@@ -446,7 +446,7 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
                 z_val = (5 - tab) * 3 + 3;
             }
 
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egcombat_w6_hud_slot_tex_pair[0],
                 &g_egstage_w8_hud_glyph_a[10 + tab],
                 x_base - 2,
@@ -454,7 +454,7 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
                 0x7F,
                 0x20U,
                 z_val);
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egcombat_w6_hud_slot_tex_pair[0],
                 &g_egstage_w8_hud_glyph_a[10 + tab],
                 x_base,
@@ -487,7 +487,7 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
                 y = 0x28;
             }
 
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egcombat_w6_hud_slot_tex_pair[0],
                 &g_egstage_w8_hud_glyph_a[glyph_idx],
                 x + dx + 2,
@@ -499,7 +499,7 @@ static void egstage_w8_draw_menu_strips_and_labels(EgStageW8SubMenu *submenu) {
             if ((submenu->menu_state == 0U) && ((s32)main_panel->sub_cursor == row)) {
                 color = egstage_w8_glow_color();
             }
-            func_0011B030(
+            EgCore_EmitDmaTexSprite(
                 &g_egcombat_w6_hud_slot_tex_pair[0],
                 &g_egstage_w8_hud_glyph_a[glyph_idx],
                 x + dx,
@@ -536,8 +536,8 @@ static void egstage_w8_draw_swap_dialog(const EgStageW8MainPanel *main_panel) {
             u32 col_bot = (main_panel->sub_cursor == 0U) ? 0x20U : 0x60U;
 
             egstage_w8_reset_gif_cursor();
-            func_0011B598(&g_egstage_w8_hud_tex0_lit_tbl[5], &g_egstage_w8_swap_box_glyphs[0], 0x17C, 0xA0, 0x7F, col_top, 0x1D0D8);
-            func_0011B598(&g_egstage_w8_hud_tex0_lit_tbl[5], &g_egstage_w8_swap_box_glyphs[1], 0xC6, 0xBE, 0x7F, col_bot, 0x1D0D8);
+            EgCore_EmitDmaRotatedTexQuad(&g_egstage_w8_hud_tex0_lit_tbl[5], &g_egstage_w8_swap_box_glyphs[0], 0x17C, 0xA0, 0x7F, col_top, 0x1D0D8);
+            EgCore_EmitDmaRotatedTexQuad(&g_egstage_w8_hud_tex0_lit_tbl[5], &g_egstage_w8_swap_box_glyphs[1], 0xC6, 0xBE, 0x7F, col_bot, 0x1D0D8);
             EgCore_FlushGifPacket(0x34);
 
             if (main_panel->sub_cursor != 0U) {
@@ -552,7 +552,7 @@ static void egstage_w8_draw_swap_dialog(const EgStageW8MainPanel *main_panel) {
         }
     }
 
-    func_001020E0(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 0, 0, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
 }
 
@@ -809,7 +809,7 @@ static void egstage_w8_handle_main_menu_input(EgStageW8SubMenu *submenu) {
         case 5U:
             submenu->slot_active_3c6 = 0U;
             main_panel->sub_cursor = (u8)(g_egcore_party_status.flags_00 & 1U);
-            func_001629C8(&main_panel->text_box);
+            EgMenu_InitEmptyTextBox(&main_panel->text_box);
             egstage_w8_play_sfx(4);
             break;
         default:
@@ -845,12 +845,12 @@ s32 EgStage_RunPauseMenuLoop(void) {
 
     for (;;) {
         EgBoot_SyncAndSwapDisplayBuffers(0);
-        func_00126AC8();
+        EgField_UpdatePausedPlayerIdle();
         EgBoot_UpdateFogMipAndOverlayState();
         if (g_egscript_overlay_config.mode_flag != 0U) {
             break;
         }
-        func_00100E38(1);
+        EgBoot_StepAndRenderFrame(1);
         EgAnim_ProcessDrawQueue();
         EgWorld_UpdateSoundChannels();
         sceGsSyncPath(0, 0);
@@ -860,7 +860,7 @@ s32 EgStage_RunPauseMenuLoop(void) {
 
     g_egscript_overlay_config.active = 0U;
     sceGsSyncPath(0, 0);
-    func_001A7520();
+    EgWorld_AdvanceAllActiveChannelFlags();
     EgRender_ClearObjectSlots(spawn);
 
     submenu->slot_valid[0] = g_egfield_player_rigs[0].flag_02;
@@ -889,12 +889,12 @@ s32 EgStage_RunPauseMenuLoop(void) {
     g_egcore_draw_pool_cursor = Memory_AlignUp(g_egcore_draw_pool_cursor, 0x10U);
     g_egcore_draw_slice_cursor = Memory_AlignUp(g_egcore_draw_slice_cursor, 0x10U);
 
-    func_0011E458(submenu, g_egai_w6_render_ctx_base, 7, NULL, NULL, NULL);
+    EgCore_InitEntitySlot(submenu, g_egai_w6_render_ctx_base, 7, NULL, NULL, NULL);
     submenu->render_data_120 = egstage_w8_alloc_render_data();
     submenu->scale_w_0c = 1.0f;
-    submenu->cb_124 = func_0010EF58;
+    submenu->cb_124 = EgBoot_TransformProjectClipVerts;
     submenu->cb_128 = NULL;
-    submenu->cb_12c = func_00108D08;
+    submenu->cb_12c = EgBoot_LightClampVerts;
     submenu->cb_130 = EgBoot_SubmitMeshGifTextured;
 
     egstage_w8_init_preview_lighting(submenu);
@@ -921,17 +921,17 @@ s32 EgStage_RunPauseMenuLoop(void) {
         EgStage_UpdateAndDrawMainMenu(submenu);
         EgCore_DrawHudOverlayAndRadar(1);
         if (submenu->main_panel.timer_d == 0x1AU) {
-            func_00156D70(submenu);
+            EgStage_UpdateAndDrawHelpMenu(submenu);
             EgMenu_RenderEquipmentMenu(submenu);
             EgMenu_RenderStatusMenu(submenu);
-            func_0015DF80(submenu);
-            func_00160168(submenu);
+            EgStage_UpdateAndDrawItemMenu(submenu);
+            EgMenu_RenderConfigMenu(submenu);
             EgCombat_UpdateLoadMenuOverlay(submenu);
         }
         EgCombat_UpdateAndDrawTextBox(&submenu->text_box_398, 2);
         EgCombat_UpdateAndDrawTextBox(&submenu->text_box_3a8, 1);
         if (g_egscript_overlay_config.active != 0U) {
-            func_0010B2D8();
+            EgBoot_DispatchOverlayCmd();
         }
         EgWorld_UpdateSoundChannels();
         FlushCache(0);
@@ -947,7 +947,7 @@ s32 EgStage_RunPauseMenuLoop(void) {
 
     g_egcore_draw_pool_cursor = submenu->saved_pool_cursor_3b8;
     g_egcore_draw_slice_cursor = submenu->saved_slice_cursor_3bc;
-    func_001A7520();
+    EgWorld_AdvanceAllActiveChannelFlags();
     EgMenu_ClearDrawPackets();
     sceGsSyncPath(0, 0);
     EgRender_AssignObjectSlots(spawn);
@@ -982,10 +982,10 @@ void EgStage_UpdateAndDrawMainMenu(EgStageW8SubMenu *submenu) {
     }
 
     EgCore_InitProbeVolume(submenu, submenu->render_data_120);
-    func_00106778(submenu, 0, func_00109210);
+    EgBoot_DispatchNodeRender(submenu, 0, EgBoot_UpdateNodeTransformPiZXY);
 
     if (main_panel->text_box.state != 0U) {
-        func_00162D18(&main_panel->text_box);
+        EgMenu_StepAndDrawTextBox(&main_panel->text_box);
     }
 
     egstage_w8_draw_swap_dialog(main_panel);

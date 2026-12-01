@@ -397,11 +397,11 @@ extern EgAnimW7SpriteQword g_eganim_w7_equip_rgba_qword;
 extern EgAnimW7DrawQueueEntry g_eganim_w7_draw_queue[];
 
 /* Callees */
-extern s32 func_0014EEE8(s32 slot_group, s32 target_value, s32 mode);
-extern void func_0014E490(s32 slot_group, s32 mode, s32 param);
+extern s32 EgScript_GetOrSetSlotBrokenFlag(s32 slot_group, s32 target_value, s32 mode);
+extern void EgScript_UpdateEquipDurability(s32 slot_group, s32 mode, s32 param);
 extern s32 rand(void);
 extern void EgAnim_DrawMenuWindowFrame(s32 x, s32 y, s32 w, s32 h);
-extern void func_00192818(void *glyph_buf, void *attr_buf, s32 box_x, s32 box_y, s32 pos_x, s32 pos_y, u32 flags);
+extern void EgAnim_DrawTextGrid(void *glyph_buf, void *attr_buf, s32 box_x, s32 box_y, s32 pos_x, s32 pos_y, u32 flags);
 extern f32 EgUtil_WrapAngle(f32 angle);
 extern f32 sinf(f32 angle);
 extern EgAnimW7SpriteQword *EgBoot_AppendSpriteGifQuad(
@@ -414,16 +414,16 @@ extern EgAnimW7SpriteQword *EgBoot_AppendSpriteGifQuad(
     s32 height);
 extern void GifDma_SendScratchpadChain(u32 scratchpad_addr, u32 qwc);
 extern void EgBoot_UploadGsTexture(void *src, s32 tbp, s32 dsax, s32 dsay, s32 width, s32 height, s32 psm);
-extern void func_001030E8(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
+extern void EgBoot_CopyGsVramImage(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
 extern void Memory_CopyBytes(u8 *dst, const u8 *src, u32 byte_count);
 extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 slot, s32 volume, s32 pan, s32 pitch, s32 flags);
 extern s32 Math_StepTowardS32(s32 target, s32 *current, s32 step);
 extern void EgWorld_StartFadeOut(void *task);
 extern void EgWorld_FinishDualFadeTask(EgAnimW7DualFadeTask *task);
 extern EgAnimW7DetailSpriteWidget *PoolAlpha_AllocSlot(void);
-extern EgAnimW7PanelStatus *func_001A1D18(const EgAnimW7BoxRect *rect, u32 color_a, u32 color_b, u32 color_c, s32 layer_z);
+extern EgAnimW7PanelStatus *EgWorld_CreateWindowRectTask(const EgAnimW7BoxRect *rect, u32 color_a, u32 color_b, u32 color_c, s32 layer_z);
 extern u32 GlobalFlag_TestBitMask(s32 bit_index);
-extern void func_00121778(void *tex_entry);
+extern void EgField_UploadTexAndClut(void *tex_entry);
 extern void TaskNode_ResetTransform(void *task);
 extern void EgAnim_InitListMenuSprites(EgAnimW7DetailSpriteWidget *widget);
 

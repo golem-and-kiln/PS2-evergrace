@@ -38,8 +38,8 @@ void EgWorld_AdjustFadeBanks(void) {
 
     for (bank_index = 0; bank_index < 2; bank_index++) {
         for (i = 0; i < 16; i++) {
-            if (g_egworld_fade_banks[bank_index].levels[i] == 0xFFU) {
-                g_egworld_fade_banks[bank_index].levels[i] -= 8U;
+            if (g_egcombat_color_slots[bank_index].levels[i] == 0xFFU) {
+                g_egcombat_color_slots[bank_index].levels[i] -= 8U;
             }
         }
     }
@@ -150,7 +150,7 @@ void EgWorld_CheckMenuGroupDone(EgWorldMenuGroupTask *task) {
     if (target_node != NULL) {
         target_node->done_flag = 1;
     }
-    task->body.sub_group->callback = EgWorld_UpdateSubGroup;
+    task->body.sub_group->callback = EgAnim_DismissHudWidget;
     task->callback = EgWorld_CloseMenuGroupChildren;
 }
 
@@ -387,8 +387,8 @@ void EgWorld_LoadCdArchive(s32 entry_index, void *buffer, s32 buffer_size) {
 
     entry = &g_egworld_cd_archives[entry_index];
     sprintf(path_buffer, g_egworld_cdrom_format, entry->path);
-    EgWorld_LoadCdFile(path_buffer, buffer, buffer_size, entry->mode, EgWorld_CdReadCallback);
-    EgWorld_ResetLoadState(0, 0, 0);
-    EgWorld_PostLoadResetA();
-    EgWorld_PostLoadResetB(0x3FFF);
+    EgUtil_StartMovieSession(path_buffer, buffer, buffer_size, entry->mode, EgUtil_PollPadSlots);
+    EgBoot_FlushRenderPasses(0, 0, 0);
+    EgWorld_InitSpuEffects();
+    EgWorld_PlayUiSfxId(0x3FFF);
 }

@@ -35,13 +35,13 @@ void EgWorld_RunShopMenuLoop(void) {
 
     do {
         EgBoot_SyncAndSwapDisplayBuffers(0);
-        func_001A9D40();
+        EgWorld_PollPadInputsAndSyncSlots();
         EgWorld_AdjustFadeBanks();
         EgBoot_SubmitGifTriplet(0x14U, 8U, 1U);
         EgBoot_SetGsClamp(8, 1, 1, 0, 0, 0, 0);
-        func_001020E0(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
+        EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 0, 0, 0, 1, 3);
         EgBoot_UploadGsTexture(g_egscript_vram_texture_handles[3], 0x1E40, 0, 0, 0x700, 0x20, 0);
-        func_001A2120();
+        EgWorld_ProcessRecordPoolTasks();
         EgWorld_UpdateSoundChannels();
         g_egequip_default_state_id += 1U;
         sceGsSyncPath(0, 0);
@@ -94,13 +94,13 @@ void *EgWorld_CreateGridSlotTask(
     local_rect[1] = pos_y - 2;
     local_rect[2] = 0x5E;
     local_rect[3] = 0x5E;
-    slot->body.icon_widget = func_001A1D18(local_rect, 0x00C0A020U, 0x00605010U, 0x00101010U, layer_flags);
+    slot->body.icon_widget = EgWorld_CreateWindowRectTask(local_rect, 0x00C0A020U, 0x00605010U, 0x00101010U, layer_flags);
 
     cat_entry = &g_egworld_w7_equip_cat_table[cat_a][cat_b];
     if (cat_b == 4) {
         s32 candidate_id = cat_entry->item_ids[slot_index];
         found_id = -1;
-        if (func_001A4200(cat_a, 4, candidate_id) == 1) {
+        if (EgWorld_HasSlotItemValue(cat_a, 4, candidate_id) == 1) {
             found_id = cat_entry->item_ids[slot_index];
         }
     } else {
@@ -108,7 +108,7 @@ void *EgWorld_CreateGridSlotTask(
         found_id = -1;
         for (variant = 0; variant < 3; variant++) {
             s32 candidate_id = cat_entry->item_ids[slot_index];
-            if (func_001A4200(cat_a, cat_b, candidate_id + variant) == 1) {
+            if (EgWorld_HasSlotItemValue(cat_a, cat_b, candidate_id + variant) == 1) {
                 found_id = variant + cat_entry->item_ids[slot_index];
                 break;
             }
@@ -128,7 +128,7 @@ void *EgWorld_CreateGridSlotTask(
     tex0 = 0x8000000000000000ULL | 0x00000005C0000000ULL | ((u64)vram_clut << 37) | (u64)vram_tex;
     slot->body.tex0 = tex0;
     eg_w8_write_u64_at_10(tex_ptr, tex0);
-    func_00121778(tex_ptr);
+    EgField_UploadTexAndClut(tex_ptr);
 
     if (init_mode == 0) {
         eg_w8_set_value_active_sub(slot->body.icon_widget, 1);
@@ -157,14 +157,14 @@ void EgWorld_DrawMenuBoxBorder(
     g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
     EgCore_EmitDmaAaLine(rect->x, rect->y, rect->w, rect->h, 0x60, color_line, z_val - 1);
 
-    func_0011AC58(rect->x, rect->y, half_w, rect->h, 0x80, color_b, color_b, color_a, color_a, z_val);
-    func_0011AC58(rect->x + half_w, rect->y, half_w, rect->h, 0x80, color_a, color_a, color_b, color_b, z_val);
-    func_0011AC58((rect->x + rect->w) - 2, rect->y, 2, half_h, 0x80, color_b, color_a, color_b, color_a, z_val);
-    func_0011AC58((rect->x + rect->w) - 2, rect->y + half_h, 2, half_h, 0x80, color_a, color_b, color_a, color_b, z_val);
-    func_0011AC58(rect->x, (rect->y + rect->h) - 2, half_w, 2, 0x80, color_b, color_b, color_a, color_a, z_val);
-    func_0011AC58(rect->x + half_w, (rect->y + rect->h) - 2, half_w, 2, 0x80, color_a, color_a, color_b, color_b, z_val);
-    func_0011AC58(rect->x, rect->y, 2, half_h, 0x80, color_b, color_a, color_b, color_a, z_val);
-    func_0011AC58(rect->x, rect->y + half_h, 2, half_h, 0x80, color_a, color_b, color_a, color_b, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x, rect->y, half_w, rect->h, 0x80, color_b, color_b, color_a, color_a, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x + half_w, rect->y, half_w, rect->h, 0x80, color_a, color_a, color_b, color_b, z_val);
+    EgCore_EmitDmaShadedColorRect((rect->x + rect->w) - 2, rect->y, 2, half_h, 0x80, color_b, color_a, color_b, color_a, z_val);
+    EgCore_EmitDmaShadedColorRect((rect->x + rect->w) - 2, rect->y + half_h, 2, half_h, 0x80, color_a, color_b, color_a, color_b, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x, (rect->y + rect->h) - 2, half_w, 2, 0x80, color_b, color_b, color_a, color_a, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x + half_w, (rect->y + rect->h) - 2, half_w, 2, 0x80, color_a, color_a, color_b, color_b, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x, rect->y, 2, half_h, 0x80, color_b, color_a, color_b, color_a, z_val);
+    EgCore_EmitDmaShadedColorRect(rect->x, rect->y + half_h, 2, half_h, 0x80, color_a, color_b, color_a, color_b, z_val);
 
     EgCore_FlushGifPacket(0x24);
 }
@@ -186,7 +186,7 @@ void EgWorld_InitItemListPanel(EgWorldW8ItemListTask *task) {
         return;
     }
 
-    eg_w8_set_task_callback(&task->header, func_001A02D8);
+    eg_w8_set_task_callback(&task->header, EgWorld_UpdateEquipGridScroll);
     box_w = parent_box->width;
     box_x = parent_box->pos_x;
     box_y = parent_box->pos_y;
@@ -205,7 +205,7 @@ void EgWorld_InitItemListPanel(EgWorldW8ItemListTask *task) {
         return;
     }
 
-    body->tab_box_a = func_001A3280(
+    body->tab_box_a = EgWorld_CreateBobbingArrowTask(
         eg_w8_preset_u64_ptr(g_egworld_w8_item_tab_presets, 0),
         eg_w8_preset_s32_ptr(g_egworld_w8_item_tab_presets, 8),
         box_x - 0x0F,
@@ -218,7 +218,7 @@ void EgWorld_InitItemListPanel(EgWorldW8ItemListTask *task) {
         0x00F43400U);
 
     tab_x = (box_x + box_h) - 0x14;
-    tab_b = func_001A3280(
+    tab_b = EgWorld_CreateBobbingArrowTask(
         eg_w8_preset_u64_ptr(g_egworld_w8_item_tab_presets, 0x20),
         eg_w8_preset_s32_ptr(g_egworld_w8_item_tab_presets, 0x28),
         tab_x,
@@ -232,7 +232,7 @@ void EgWorld_InitItemListPanel(EgWorldW8ItemListTask *task) {
     body->tab_box_b = tab_b;
     eg_w8_set_header_visible(tab_b, 0);
 
-    tab_c = func_001A3280(
+    tab_c = EgWorld_CreateBobbingArrowTask(
         eg_w8_preset_u64_ptr(g_egworld_w8_item_tab_presets, 0x40),
         eg_w8_preset_s32_ptr(g_egworld_w8_item_tab_presets, 0x48),
         tab_x,
@@ -474,6 +474,6 @@ void *EgWorld_CreateEquipDetailPanel(s32 cat_a, s32 cat_b) {
     }
 
     GifDma_SendDefaultChain();
-    eg_w8_set_task_callback(&panel->header, func_001A5860);
+    eg_w8_set_task_callback(&panel->header, EgWorld_InitEquipSlotGridArrows);
     return panel;
 }

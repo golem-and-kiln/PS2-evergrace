@@ -45,13 +45,13 @@ extern s32 g_egutil_movie_disp_zero_4;
 extern EgUtilMovieBufs g_egutil_movie_gif_pkt_buf;
 
 extern s32 EgWorld_LerpStepVec3Towards(const EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step);
-extern s32 func_001AFCA8(const EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
+extern s32 EgWorld_ClampedLerpStepVec3Towards(const EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
 extern f32 EgUtil_WrapAngle(f32 angle);
 
 extern void Movie_HeapInit(u32 heap_base, u32 heap_size);
 extern void MovieDisplay_Clear(EgUtilMovieDisplay *disp, s32 mode);
-extern s32 func_001B0BE0(EgUtilMovieVideoState *video_state, u32 ctx_buf, s32 param_a, s32 param_b, s32 audio_flag, s32 callback_arg);
-extern void func_001B1170(void);
+extern s32 EgUtil_RunMovieLoop(EgUtilMovieVideoState *video_state, u32 ctx_buf, s32 param_a, s32 param_b, s32 audio_flag, s32 callback_arg);
+extern void EgUtil_ShutdownMoviePlayer(void);
 
 extern void SCE__sceGsResetGraph(s32 mode, s32 interlace, s32 omode, s32 ffmode);
 extern void SCE__sceGsSetDefDispEnv(EgUtilMovieDisplay *disp, s32 psm, s32 width, s32 height, s32 dx, s32 dy);

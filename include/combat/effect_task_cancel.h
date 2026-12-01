@@ -95,15 +95,15 @@ typedef struct EgCombatQueueOffsetInfo {
 } EgCombatQueueOffsetInfo;
 
 extern EgCombatUnitHandlerFn g_egcombat_unit_handlers[];
-extern u32 g_egcombat_screen_base_y;
-extern u32 g_egcombat_screen_span;
+extern u32 g_egboot_main_heap_ptr;
+extern u32 g_egcore_draw_pool_cursor;
 extern EgCombatScreenMetrics g_egcombat_screen_metrics;
 extern EgCombatSlotRecord *g_egcombat_slot_pool;
 extern EgCombatQueueBank g_egcombat_queue_banks[];
 extern EgCombatQueueOffsetInfo g_egcombat_queue_offsets;
 
-extern void EgCombat_UpdateEffectA(EgCombatEffectTask *task);
-extern void EgCombat_UpdateEffectB(EgCombatEffectTask *task);
+extern void EgMenu_StepDetailPanelClose(EgCombatEffectTask *task);
+extern void EgMenu_UpdateEffectPreviewPanel(EgCombatEffectTask *task);
 
 void EgCombat_InitFadeTask(EgCombatFadeTask *task);
 void EgCombat_DispatchUnitEvent(EgCombatUnit *unit, s32 unused_kind, s32 unused_value, const EgCombatTriggerInfo *trigger);

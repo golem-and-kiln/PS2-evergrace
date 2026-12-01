@@ -6,21 +6,21 @@ void EgCore_InitProbeVolume(const void *unused_ctx, EgCoreProbeVolume *probe) {
 
     (void)unused_ctx;
     for (i = 0; i < 4U; i++) {
-        probe->axis_vectors[i][0] = g_egcore_probe_template[i].x;
-        probe->axis_vectors[i][1] = g_egcore_probe_template[i].y;
-        probe->axis_vectors[i][2] = g_egcore_probe_template[i].z;
-        probe->axis_vectors[i][3] = g_egcore_probe_template[i].w;
+        probe->axis_vectors[i][0] = g_egboot_vif_init_block_a[i].x;
+        probe->axis_vectors[i][1] = g_egboot_vif_init_block_a[i].y;
+        probe->axis_vectors[i][2] = g_egboot_vif_init_block_a[i].z;
+        probe->axis_vectors[i][3] = g_egboot_vif_init_block_a[i].w;
     }
 
-    probe->origin[0] = g_egcore_probe_bounds[0].x;
-    probe->origin[1] = g_egcore_probe_bounds[0].y;
-    probe->origin[2] = g_egcore_probe_bounds[0].z;
-    probe->origin[3] = g_egcore_probe_bounds[0].w;
+    probe->origin[0] = g_egboot_vif_init_block_b[0].x;
+    probe->origin[1] = g_egboot_vif_init_block_b[0].y;
+    probe->origin[2] = g_egboot_vif_init_block_b[0].z;
+    probe->origin[3] = g_egboot_vif_init_block_b[0].w;
 
-    probe->extents[0] = g_egcore_probe_bounds[3].x;
-    probe->extents[1] = g_egcore_probe_bounds[3].y;
-    probe->extents[2] = g_egcore_probe_bounds[3].z;
-    probe->extents[3] = g_egcore_probe_bounds[3].w;
+    probe->extents[0] = g_egboot_vif_init_block_b[3].x;
+    probe->extents[1] = g_egboot_vif_init_block_b[3].y;
+    probe->extents[2] = g_egboot_vif_init_block_b[3].z;
+    probe->extents[3] = g_egboot_vif_init_block_b[3].w;
 
     probe->axis_vectors[0][0] *= 0.5f;
     probe->axis_vectors[1][0] *= 0.5f;
@@ -273,7 +273,7 @@ void EgCore_CollectTaskSlotContacts(EgCoreEntityProbe *entity, EgCoreProbeVolume
         EgCoreTaskSlot *slot = &g_egcore_task_slots[i];
 
         if (slot->active != 0U && (slot->slot_flags & 2U) == 0U) {
-            slot_col = EgCore_TestTaskSlotCollision(entity, probe, slot, slot_col, radius, half_height);
+            slot_col = EgCore_AddEnvContact(entity, probe, slot, slot_col, radius, half_height);
             if (slot_col >= 3) {
                 return;
             }
@@ -311,6 +311,6 @@ void EgCore_SubmitDisplayEnvPacket(void) {
 
     env_packet->tail_value = 0ULL;
     env_packet->tail_reg = 8ULL;
-    EgCore_SubmitGifDmaSized(packet_base, 6);
+    EgCore_SendGifPacketWordsBase(packet_base, 6);
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0U) ? 1U : 0U;
 }

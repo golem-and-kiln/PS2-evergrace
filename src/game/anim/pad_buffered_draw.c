@@ -60,7 +60,7 @@ s32 EgAnim_RunMenuConfirmLoop(void) {
 
     g_eganim_subsys_request.active_flag = 0;
     while (1) {
-        poll_status = EgAnim_PollSubsysRequest(&g_eganim_subsys_request);
+        poll_status = EgWorld_StepMemCardSaveSub(&g_eganim_subsys_request);
         if (poll_status == -1) {
             retries++;
             if (retries == 5) {
@@ -78,54 +78,54 @@ s32 EgAnim_RunMenuConfirmLoop(void) {
     {
         s32 preset_index = (poll_status == 2) ? 1 : 0;
 
-        EgAnim_InitMenuOverlayStyle(&g_eganim_menu_overlay->state, 0, 0, 0x40,
+        EgCombat_InitTextBox(&g_eganim_menu_overlay->state, 0, 0, 0x40,
                                     &g_eganim_style_presets[preset_index]);
-        EgAnim_DispatchMenuAudio(g_eganim_menu_slot_ref.handle, 4, -1, 0, 0x3F, -1);
-        EgAnim_SyncAudioEngine();
-        EgAnim_BeginFrameRender();
+        EgWorld_PlaySoundEffect(g_egscript_gs_packet_table.handle, 4, -1, 0, 0x3F, -1);
+        EgCore_InitDrawSliceDisplayEnv();
+        EgCore_InitDrawSliceTexEnv();
 
         while (1) {
             u8 menu_state;
 
-            EgAnim_FlushDrawPackets(0);
+            EgBoot_SyncAndSwapDisplayBuffers(0);
             menu_state = g_eganim_menu_overlay->state;
             if (menu_state == 0U) {
                 return poll_status;
             }
             if (menu_state == 2U) {
-                EgAnim_UpdatePadInput();
-                if (g_eganim_pad_input.confirm_pressed != 0U) {
+                EgWorld_PollPadInputsAndSyncSlots();
+                if (g_egcombat_color_slots.confirm_pressed != 0U) {
                     g_eganim_input_latch->latch_state = 1U;
                 }
                 if (g_eganim_input_latch->latch_state == 1U) {
-                    if (g_eganim_pad_input.confirm_pressed == 0U) {
+                    if (g_egcombat_color_slots.confirm_pressed == 0U) {
                         g_eganim_input_latch->latch_state = 0U;
                         g_eganim_menu_overlay->state = 3U;
                         poll_status = 0;
-                        EgAnim_DispatchMenuAudio(g_eganim_menu_slot_ref.handle, 0, -1, 0, 0x3F, -1);
+                        EgWorld_PlaySoundEffect(g_egscript_gs_packet_table.handle, 0, -1, 0, 0x3F, -1);
                     }
                 }
-                if (g_eganim_pad_input.cancel_pressed != 0U) {
+                if (g_egcombat_color_slots.cancel_pressed != 0U) {
                     g_eganim_input_latch->latch_state = 2U;
                 }
                 if (g_eganim_input_latch->latch_state == 2U &&
-                    g_eganim_pad_input.cancel_pressed == 0U) {
+                    g_egcombat_color_slots.cancel_pressed == 0U) {
                     g_eganim_input_latch->latch_state = 0U;
                     poll_status = 1;
                     g_eganim_menu_overlay->state = 3U;
-                    EgAnim_DispatchMenuAudio(g_eganim_menu_slot_ref.handle, 0, -1, 0, 0x3F, -1);
+                    EgWorld_PlaySoundEffect(g_egscript_gs_packet_table.handle, 0, -1, 0, 0x3F, -1);
                 }
             }
-            EgAnim_ConfigureMenuTiming(0x14, 8, 1);
-            EgAnim_DrawConfirmPrompt(0x47, 1, 4, 0x80, 0, 0, 0, 1, 3);
-            g_eganim_active_display_mode = g_eganim_display_modes[g_eganim_display_mode_idx];
-            EgAnim_SubmitScreenBlit(0, 0, 0x280, 0x1C0, 0x80, 0, 1);
-            EgAnim_DelayFrames(0x14);
-            EgAnim_SetMenuOverlayState(&g_eganim_menu_overlay->state, 2);
+            EgBoot_SubmitGifTriplet(0x14, 8, 1);
+            EgBoot_SetGsTest(0x47, 1, 4, 0x80, 0, 0, 0, 1, 3);
+            g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
+            EgCore_EmitDmaAaLine(0, 0, 0x280, 0x1C0, 0x80, 0, 1);
+            EgCore_FlushGifPacket(0x14);
+            EgCombat_UpdateAndDrawTextBox(&g_eganim_menu_overlay->state, 2);
             FlushCache(0);
             while ((EG_ANIM_DMAC_D2_CHCR & 0x100U) != 0U) {
             }
-            EgAnim_FinishMenuFrame();
+            EgWorld_UpdateSoundChannels();
             sceGsSyncPath(0, 0);
         }
     }
@@ -139,15 +139,15 @@ void EgAnim_FlushDoubleBufferedDraw(s32 arg_a, s32 arg_b, s32 arg_c) {
     while ((EG_ANIM_DMAC_D2_CHCR & 0x100U) != 0U) {
     }
 
-    EgAnim_FlushDrawPackets(0);
+    EgBoot_SyncAndSwapDisplayBuffers(0);
     while (pass_count != -1) {
-        EgAnim_DrawScenePass(arg_a, arg_b, arg_c);
+        EgBoot_DrawCenterFadeOverlay(arg_a, arg_b, arg_c);
         pass_count--;
         sceGsSyncPath(0, 0);
         FlushCache(0);
         while ((EG_ANIM_DMAC_D2_CHCR & 0x100U) != 0U) {
         }
-        EgAnim_FlushDrawPackets(0);
+        EgBoot_SyncAndSwapDisplayBuffers(0);
     }
 
     sceGsSyncPath(0, 0);
@@ -174,11 +174,11 @@ void EgAnim_DrawHudCounterText(void) {
         const u8 *cursor = (const u8 *)text_buf;
 
         while (*cursor != '\0') {
-            cursor = EgAnim_ConvertAsciiGlyph(cursor, &glyph_buf[glyph_count]);
+            cursor = Font_DecodeNextGlyph(cursor, &glyph_buf[glyph_count]);
             glyph_count++;
         }
     }
-    EgAnim_DrawGlyphString(glyph_buf, color_rgba, 0xC, 0xC, 0x230, 0xBF, 0x20, 1, glyph_count);
+    EgBoot_DrawGlyphGrid(glyph_buf, color_rgba, 0xC, 0xC, 0x230, 0xBF, 0x20, 1, glyph_count);
 }
 
 void EgAnim_PresentBufferedScreen(void) {
@@ -199,16 +199,16 @@ void EgAnim_PresentBufferedScreen(void) {
     slot_parity = (g_eganim_saved_buffer + play_mode) % 2;
 
     if (active_buf == 0) {
-        disp_offset = (s32)((g_eganim_gs_dbuff.dispfb_1 & 0x1FFU) << 5);
+        disp_offset = (s32)((g_egcore_display_env.dispfb_1 & 0x1FFU) << 5);
     } else {
-        disp_offset = (s32)((g_eganim_gs_dbuff.dispfb_0 & 0x1FFU) << 5);
+        disp_offset = (s32)((g_egcore_display_env.dispfb_0 & 0x1FFU) << 5);
     }
 
     sceGsSyncPath(0, 0);
     source_addr = g_eganim_copy_buffers[slot_parity];
-    EgAnim_BlitBufferStrip(source_addr, disp_offset, 0, 0, 0x280, 0x64, 0);
-    EgAnim_BlitBufferStrip(source_addr + 0x3E800, disp_offset, 0, 0x64, 0x280, 0x64, 0);
-    EgAnim_BlitBufferStrip(source_addr + 0x7D000, disp_offset, 0, 0xC8, 0x280, 0x18, 0);
+    EgBoot_DownloadGsTexture(source_addr, disp_offset, 0, 0, 0x280, 0x64, 0);
+    EgBoot_DownloadGsTexture(source_addr + 0x3E800, disp_offset, 0, 0x64, 0x280, 0x64, 0);
+    EgBoot_DownloadGsTexture(source_addr + 0x7D000, disp_offset, 0, 0xC8, 0x280, 0x18, 0);
     sceGsSyncPath(0, 0);
 }
 
@@ -243,7 +243,7 @@ const u8 *EgAnim_DecodeNextGlyph(const u8 *text, u16 *out_glyph) {
 }
 
 void EgAnim_InitDefaultStreamLayout(void) {
-    EgAnim_InitStreamMonitor(&g_eganim_stream_monitor, 0x19A);
+    Memory_ZeroWords(&g_eganim_stream_monitor, 0x19A);
     g_eganim_stream_monitor.flags |= 0x8U;
 
     EgAnim_StorePadS16(&g_eganim_stream_monitor.pad_04[0x06], 0x1A4);
@@ -267,7 +267,7 @@ void EgAnim_InitDefaultStreamLayout(void) {
 }
 
 EgAnimHudWidget *EgAnim_CreateIconWidget(s32 row_index, s32 item_index) {
-    EgAnimHudWidget *widget = EgAnim_AllocWidgetBlock();
+    EgAnimHudWidget *widget = PoolAlpha_AllocSlot();
 
     if (widget == NULL) {
         return NULL;
@@ -280,7 +280,7 @@ EgAnimHudWidget *EgAnim_CreateIconWidget(s32 row_index, s32 item_index) {
         s32 y = g_eganim_panel_origin.origin_y + row_index * 0x12 + 1;
 
         widget->view.handle.panel =
-            EgAnim_CreateSpriteNode(x, y, tex_desc, 0x7F, 0x00F43400U, 0x40, 0);
+            EgWorld_CreateMenuSpriteTask(x, y, tex_desc, 0x7F, 0x00F43400U, 0x40, 0);
         widget->view.metrics.pos_x = item_index;
         widget->step_fn = NULL;
     }
@@ -288,7 +288,7 @@ EgAnimHudWidget *EgAnim_CreateIconWidget(s32 row_index, s32 item_index) {
 }
 
 EgAnimDetailPanel *EgAnim_CreateDetailPanel(s32 panel_mode, s32 slot_index) {
-    EgAnimDetailPanel *panel = EgAnim_AllocWidgetBlock();
+    EgAnimDetailPanel *panel = PoolAlpha_AllocSlot();
     EgAnimBoxTemplate *box_template;
     EgAnimChildGrid *child_grid;
     s32 i;
@@ -303,25 +303,25 @@ EgAnimDetailPanel *EgAnim_CreateDetailPanel(s32 panel_mode, s32 slot_index) {
         panel->slot_value = 0;
     } else {
         box_template = &g_eganim_box_template_b;
-        EgAnim_QuerySlotCategory(3, slot_index, 0);
-        panel->slot_value = EgAnim_GetDefaultSlotValue();
+        EgStage_ConfigureRenderBuffer(3, slot_index, 0);
+        panel->slot_value = EgAnim_CreateCommandWaitWidget();
     }
 
     panel->tex_bank = g_eganim_texture_bank;
     panel->slot_index = slot_index;
-    panel->box_a = EgAnim_CreateBoxWidget(box_template,
+    panel->box_a = EgWorld_CreateWindowRectTask(box_template,
                                           box_template->arg_a,
                                           box_template->arg_b,
                                           box_template->arg_c,
                                           box_template->arg_d);
-    EgAnim_AttachBoxWidget(panel->box_a);
+    TaskNode_ResetTransform(panel->box_a);
 
-    panel->box_b = EgAnim_CreateBoxWidget(&g_eganim_box_template_c,
+    panel->box_b = EgWorld_CreateWindowRectTask(&g_eganim_box_template_c,
                                           g_eganim_box_template_c.arg_a,
                                           g_eganim_box_template_c.arg_b,
                                           g_eganim_box_template_c.arg_c,
                                           g_eganim_box_template_c.arg_d);
-    EgAnim_AttachBoxWidget(panel->box_b);
+    TaskNode_ResetTransform(panel->box_b);
 
     panel->state_30 = 0;
     panel->field_40 = 0;
@@ -329,7 +329,7 @@ EgAnimDetailPanel *EgAnim_CreateDetailPanel(s32 panel_mode, s32 slot_index) {
         panel->entries[i] = 0;
     }
 
-    child_grid = EgAnim_AllocWidgetBlock();
+    child_grid = PoolAlpha_AllocSlot();
     panel->child_grid = child_grid;
     for (i = 0; i < 8; i++) {
         child_grid->group_a[i] = 0;
@@ -347,6 +347,6 @@ EgAnimDetailPanel *EgAnim_CreateDetailPanel(s32 panel_mode, s32 slot_index) {
     panel->child_flag = 0;
     panel->slot_data = g_eganim_slot_list[slot_index];
     panel->tex_desc = &panel->tex_bank->entries[slot_index];
-    panel->step_fn = EgAnim_StepDetailPanel;
+    panel->step_fn = EgAnim_InitDualFadeTask;
     return panel;
 }

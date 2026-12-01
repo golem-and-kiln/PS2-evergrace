@@ -173,7 +173,7 @@ static void eg_equip_w11_probe_prim(
         }
     } else {
         f32 hit_yaw = atan2f(hit_local.x - rel_pos->x, hit_local.z - rel_pos->z);
-        f32 yaw_diff = func_001B03C0(origin_pos->w, entity->rot.y + hit_yaw);
+        f32 yaw_diff = EgUtil_AngleAbsDiff(origin_pos->w, entity->rot.y + hit_yaw);
         if (fov_limit <= yaw_diff) {
             return;
         }
@@ -330,7 +330,7 @@ static s32 eg_equip_w11_fallback_engage(EgEquipW11Actor *actor, EgEquipW11Action
         return 0;
     }
 
-    if (!(func_001B03C0(action->target_geom_0c.yaw_08, actor->rot.y) < g_egequip_w11_engage_angle_limit)) {
+    if (!(EgUtil_AngleAbsDiff(action->target_geom_0c.yaw_08, actor->rot.y) < g_egequip_w11_engage_angle_limit)) {
         return 0;
     }
 

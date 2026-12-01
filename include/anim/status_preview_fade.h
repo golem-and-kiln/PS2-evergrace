@@ -340,33 +340,33 @@ extern void Memory_ZeroWords(u32 *dst, u32 word_count);
 extern u32 Memory_AlignUp(u32 value, u32 alignment);
 
 /* Unnamed callees & function pointers */
-extern void func_001020E0(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
-extern void func_00108D08(void);
-extern void func_00109098(void);
+extern void EgBoot_SetGsTest(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 sp0);
+extern void EgBoot_LightClampVerts(void);
+extern void EgBoot_LightVertsFloat(void);
 extern void EgBoot_SubmitMeshGifTextured(void);
 extern void EgBoot_SubmitEntityGifTexturedLit(void);
-extern void func_0010EF58(void);
-extern void func_0010F168(void);
-extern void func_0011E458(EgAnimW8RenderSlot *slot, const EgAnimW8RenderContext *ctx, s32 mode, const void *pos, const void *rot, const void *scale);
-extern void func_00151EB0(s32 mode);
-extern s32 func_00152998(s32 mode);
-extern void func_00160168(EgAnimW8MenuOverlay *menu_state);
-extern void func_00193B48(void);
-extern void func_00196B08(void);
-extern void func_00199318(void);
-extern void func_0019BA28(void);
-extern void func_0019BFE0(void);
-extern u32 func_0019BFF8(void);
-extern s32 func_0019C220(void);
-extern void func_0019CB20(void);
-extern void func_0019DF50(s32 mode);
-extern u32 func_0019DF80(void);
-extern void *func_001A1C60(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, u32 t2, u32 t3, s32 sp0);
-extern void *func_001A3638(s32 mode, s32 x, s32 y, s32 param_3, s32 value, s32 max_val, s32 param_6, s32 param_7, s32 style, u32 flags);
-extern void func_001A7160(void *table_ptr);
-extern void func_001A7450(s32 voice_id, s32 bank_id);
-extern s32 func_001A76F8(s32 *handle);
-extern void func_001A9D40(void);
+extern void EgBoot_TransformProjectClipVerts(void);
+extern void EgBoot_TransformProjectVerts(void);
+extern void EgCore_InitEntitySlot(EgAnimW8RenderSlot *slot, const EgAnimW8RenderContext *ctx, s32 mode, const void *pos, const void *rot, const void *scale);
+extern void EgStage_LoadAnimTextureBank(s32 mode);
+extern s32 EgStage_StepEquipPreviewLoad(s32 mode);
+extern void EgMenu_RenderConfigMenu(EgAnimW8MenuOverlay *menu_state);
+extern void EgAnim_ResetDrawQueueCount(void);
+extern void EgAnim_UpdateStatusPreviewMenu(void);
+extern void EgAnim_RenderMenuAndHudOverlay(void);
+extern void EgAnim_RenderTexWorkPass(void);
+extern void EgAnim_StartTexSlotsStreamLoad(void);
+extern u32 EgAnim_PollTexSlotsStream(void);
+extern s32 EgAnim_UpdateHudMenuState(void);
+extern void EgAnim_RenderHudMenu(void);
+extern void EgAnim_StartBgTexStreamLoad(s32 mode);
+extern u32 EgAnim_PollBgTexStream(void);
+extern void *EgWorld_CreateDigitLabelTask(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, u32 t2, u32 t3, s32 sp0);
+extern void *EgWorld_CreateStatBarTask(s32 mode, s32 x, s32 y, s32 param_3, s32 value, s32 max_val, s32 param_6, s32 param_7, s32 style, u32 flags);
+extern void EgWorld_RestoreBanksAndStopSoundHandle(void *table_ptr);
+extern void EgWorld_PlayEnvVoice(s32 voice_id, s32 bank_id);
+extern s32 EgWorld_StopAndReleaseSoundHandle(s32 *handle);
+extern void EgWorld_PollPadInputsAndSyncSlots(void);
 
 /* Pure inline helpers (casts / MMIO / VU0 math live here) */
 static inline void eganim_w8_wait_dmac_d2(void) {

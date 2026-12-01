@@ -112,7 +112,7 @@ static void eg_actor_w8_step_anim_with_step(
 
     if (cur_anim != max_anim || next_frame <= anim_step || anim_loop_flag == 1) {
         if ((next_frame % anim_step) == 0) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, cur_anim);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, cur_anim);
         }
     }
 }
@@ -184,7 +184,7 @@ void EgActor_UpdateBurstEffect(EgActorW8Entity *entity, EgActorW8Task *task) {
         u8 max_anim = entity->data_ptr->header_byte;
 
         if (cur_anim != max_anim || next_frame < 2 || param->anim_loop_flag == 1) {
-            entity->anim_frame = (u8)func_0010A8B0(entity, cur_anim);
+            entity->anim_frame = (u8)EgBoot_SelectNodeMaterialFrame(entity, cur_anim);
         }
     } else {
         eg_actor_w8_step_anim_with_step(entity, next_frame, anim_step, param->anim_loop_flag);
@@ -204,7 +204,7 @@ void EgActor_UpdateBurstEffect(EgActorW8Entity *entity, EgActorW8Task *task) {
                     u8 equip_id = g_egcore_party_status.slots[party_idx].main_slot;
                     EgActorW8InvItem *inv = g_egscript_inventory_blocks[(u32)equip_id * 2u + party_idx];
 
-                    hit = func_001702B0(
+                    hit = EgActor_AllocDrawPacket(
                         entity,
                         1u,
                         inv->param_44,
@@ -218,7 +218,7 @@ void EgActor_UpdateBurstEffect(EgActorW8Entity *entity, EgActorW8Task *task) {
                     u8 equip_id = g_egcore_party_status.slots[party_idx].alt_slot;
                     EgActorW8InvItem *inv = g_egscript_inventory_blocks[((u32)equip_id + 0x2BCu) * 2u + party_idx];
 
-                    hit = func_001702B0(
+                    hit = EgActor_AllocDrawPacket(
                         entity,
                         inv->param_41,
                         inv->param_44,
@@ -237,7 +237,7 @@ void EgActor_UpdateBurstEffect(EgActorW8Entity *entity, EgActorW8Task *task) {
                 EgActorW8HitEntry *hit;
 
                 task->sub_byte_26 = 1u;
-                hit = func_001702B0(
+                hit = EgActor_AllocDrawPacket(
                     entity,
                     sub_param->hit_param_15,
                     sub_param->hit_param_16,
@@ -314,7 +314,7 @@ s32 EgActor_SpawnScatterEffect(
         return -1;
     }
 
-    func_0011E458(free_entity, &g_egscript_render_slot_pool[render_idx], 5, &spawn_pos, &rot_vec, &scale_vec);
+    EgCore_InitEntitySlot(free_entity, &g_egscript_render_slot_pool[render_idx], 5, &spawn_pos, &rot_vec, &scale_vec);
 
     free_entity->anim_frame = free_entity->data_ptr->header_byte;
     free_task->alloc_tag = g_egequip_default_state_id;
@@ -661,7 +661,7 @@ s32 EgActor_SpawnEntityEffectTask(
     free_task->aux_state = work_idx;
     g_egcore_draw_slice_cursor = g_egmenu_work_buffers[work_idx].data;
 
-    func_0011E458(free_entity, &g_egscript_render_slot_pool[render_idx], 5, &spawn_pos, &rot_vec, &scale_vec);
+    EgCore_InitEntitySlot(free_entity, &g_egscript_render_slot_pool[render_idx], 5, &spawn_pos, &rot_vec, &scale_vec);
 
     free_entity->anim_frame = 0u;
     free_entity->slot_id = free_task->slot_id;

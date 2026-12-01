@@ -18,7 +18,7 @@ void EgBoot_DrawFullscreenTextureQuad(s32 tbp_offset, void *tex_data, u32 alpha)
     uv_pair[0] = g_egboot_w7_fullscreen_uv_pair[0];
     uv_pair[1] = g_egboot_w7_fullscreen_uv_pair[1];
 
-    func_00121778(tex_data);
+    EgField_UploadTexAndClut(tex_data);
 
     buf_idx = g_egcore_gif_buffer_index;
     pkt = egboot_w7_gif_buf(buf_idx);
@@ -61,7 +61,7 @@ void EgBoot_DrawFullscreenTextureQuad(s32 tbp_offset, void *tex_data, u32 alpha)
 
     buf_idx = g_egcore_gif_buffer_index;
     base_ptr = egboot_w7_gif_buf(buf_idx);
-    GifDma_SendScratchpadChain(egboot_w7_ptr_to_u32(base_ptr), egboot_w7_qwc_diff(end_ptr, base_ptr));
+    GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w7_qwc_diff(end_ptr, base_ptr));
 
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
 }
@@ -111,7 +111,7 @@ void EgBoot_DrawCenterFadeOverlay(u32 r, u32 g, u32 b) {
     pkt[7].words[3] = 0U;
 
     base_ptr = egboot_w7_gif_buf(g_egcore_gif_buffer_index);
-    GifDma_SendScratchpadChain(egboot_w7_ptr_to_u32(base_ptr), egboot_w7_qwc_diff(&pkt[8], base_ptr));
+    GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w7_qwc_diff(&pkt[8], base_ptr));
 
     buf_idx = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
     g_egcore_gif_buffer_index = buf_idx;
@@ -131,7 +131,7 @@ void EgBoot_DrawCenterFadeOverlay(u32 r, u32 g, u32 b) {
     }
 
     base_ptr = egboot_w7_gif_buf(g_egcore_gif_buffer_index);
-    GifDma_SendScratchpadChain(egboot_w7_ptr_to_u32(base_ptr), egboot_w7_qwc_diff(&pkt[2], base_ptr));
+    GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w7_qwc_diff(&pkt[2], base_ptr));
 
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
 }
@@ -148,7 +148,7 @@ void EgBoot_UpdatePlayerOverlayNodes(void) {
         flag_bits[i] = g_egboot_w7_overlay_flag_bits[i];
     }
 
-    func_00109210(&g_egfield_spawn_pos);
+    EgBoot_UpdateNodeTransformPiZXY(&g_egfield_spawn_pos);
 
     g_egfield_spawn_pos.ot_index = (s32)(g_egfield_spawn_pos.matrix_40[3].floats[2] / g_egboot_w7_spawn_depth_step) + 2;
     EgCore_CollectTaskSlotContacts(&g_egfield_spawn_pos, g_egfield_spawn_pos.probe_volume);
@@ -172,7 +172,7 @@ void EgBoot_UpdatePlayerOverlayNodes(void) {
 
             party_parity = g_egcore_party_status.flags & 1U;
             bank_slot = g_eganim_overlay_bank_slots[party_parity][slot_idx];
-            if (func_0014EEE8(slot_idx, bank_slot, 2) != 0) {
+            if (EgScript_GetOrSetSlotBrokenFlag(slot_idx, bank_slot, 2) != 0) {
                 node->render_fn = EgBoot_SubmitMeshGifAlpha;
             } else {
                 node->render_fn = EgBoot_SubmitMeshGifTextured;
@@ -206,7 +206,7 @@ static EgBootW7Qword *egboot_w7_append_mesh_vif_packets(
                         EgBootW7MaterialEntry *mats_base = *model->materials;
                         if (mats_base[group_idx].active_flag != 0U) {
                             g_egboot_w7_vif_tmpl_mesh[1].words[3] = 0x6C040000U | ((mesh_slot << 2) + 0x44U);
-                            g_egboot_w7_vif_tmpl_mesh[2].words[1] = egboot_w7_ptr_to_u32(part);
+                            g_egboot_w7_vif_tmpl_mesh[2].words[1] = (u32)(uintptr_t)part;
                             egboot_w7_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_mesh, 3U);
                             out_pkt += 3;
                             mesh_slot++;
@@ -217,7 +217,7 @@ static EgBootW7Qword *egboot_w7_append_mesh_vif_packets(
         }
     }
 
-    g_egboot_w7_vif_tmpl_node_tail[2].words[1] = egboot_w7_ptr_to_u32(&node->pos_block[0]);
+    g_egboot_w7_vif_tmpl_node_tail[2].words[1] = (u32)(uintptr_t)(&node->pos_block[0]);
     egboot_w7_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_node_tail, 3U);
     return out_pkt + 3;
 }
@@ -233,7 +233,7 @@ EgBootW7Qword *EgBoot_BuildActorVifChain(
     u32 prev_head;
 
     prev_head = ot_bucket->head;
-    ot_bucket->head = egboot_w7_ptr_to_u32(out_pkt);
+    ot_bucket->head = (u32)(uintptr_t)out_pkt;
 
     out_pkt[0].words[0] = 0x50000000U;
     out_pkt[0].words[1] = g_egcore_w7_tex_env_targets_b[g_egcore_display_env_flag];
@@ -247,7 +247,7 @@ EgBootW7Qword *EgBoot_BuildActorVifChain(
     out_pkt += 2;
 
     prev_head = ot_bucket->head;
-    ot_bucket->head = egboot_w7_ptr_to_u32(out_pkt);
+    ot_bucket->head = (u32)(uintptr_t)out_pkt;
 
     if (mode == 1) {
         egboot_w7_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_mode1, 3U);
@@ -309,7 +309,7 @@ EgBootW7Qword *EgBoot_BuildActorVifChain(
     out_pkt[7].dwords[1] = 0x7ULL;
     out_pkt += 8;
 
-    g_egboot_w7_vif_tmpl_node_head[2].words[1] = egboot_w7_ptr_to_u32(&node->rot_matrix[0]);
+    g_egboot_w7_vif_tmpl_node_head[2].words[1] = (u32)(uintptr_t)(&node->rot_matrix[0]);
     egboot_w7_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_node_head, 3U);
     out_pkt += 3;
 
@@ -327,7 +327,7 @@ EgBootW7Qword *EgBoot_BuildActorVifChain(
     out_pkt += 2;
 
     prev_head = ot_bucket->head;
-    ot_bucket->head = egboot_w7_ptr_to_u32(out_pkt);
+    ot_bucket->head = (u32)(uintptr_t)out_pkt;
 
     out_pkt[0].words[0] = 0x50000000U;
     out_pkt[0].words[1] = g_egcore_w7_tex_env_targets_a[g_egcore_display_env_flag];
@@ -353,7 +353,7 @@ EgBootW7Qword *EgBoot_BuildActorVifChainAlt(
     u32 prev_head;
 
     prev_head = ot_bucket->head;
-    ot_bucket->head = egboot_w7_ptr_to_u32(out_pkt);
+    ot_bucket->head = (u32)(uintptr_t)out_pkt;
 
     if (alt_mode == 0) {
         egboot_w7_copy_qwords(out_pkt, g_egboot_w7_vif_tmpl_alt_a, 3U);
@@ -485,7 +485,7 @@ static void egboot_w7_submit_mesh_gif_common(
         remain_qwc = egboot_w7_remaining_qwc(pkt, base_ptr);
 
         if (needed_qwc >= remain_qwc) {
-            GifDma_SendScratchpadChain(egboot_w7_ptr_to_u32(base_ptr), egboot_w7_qwc_diff(pkt, base_ptr));
+            GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w7_qwc_diff(pkt, base_ptr));
             buf_idx = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
             g_egcore_gif_buffer_index = buf_idx;
             pkt = egboot_w7_gif_buf(buf_idx);
@@ -494,7 +494,7 @@ static void egboot_w7_submit_mesh_gif_common(
 
     base_ptr = egboot_w7_gif_buf(buf_idx);
     if (pkt != base_ptr) {
-        GifDma_SendScratchpadChain(egboot_w7_ptr_to_u32(base_ptr), egboot_w7_qwc_diff(pkt, base_ptr));
+        GifDma_SendScratchpadChain((u32)(uintptr_t)base_ptr, egboot_w7_qwc_diff(pkt, base_ptr));
         g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
     }
 }

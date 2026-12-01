@@ -156,16 +156,16 @@ extern void EgAnim_PresentBufferedScreen(void);
 extern void EgCore_DrawHudOverlayAndRadar(s32 mode);
 extern void EgField_DrawWarpRingAndDialogWindow(void);
 extern void EgAnim_RenderStreamOverlay(void);
-extern void func_001051D0(void);
-extern void func_00105BB8(void);
-extern void func_00106160(void);
-extern void func_001084A0(void *node, s32 mode);
-extern void func_00109210(void *node);
-extern void func_0010A930(void);
-extern void func_0010B2D8(void);
-extern void func_00179628(void);
-extern void func_0018B6C8(void);
-extern void func_0018C3A8(void);
+extern void EgBoot_CullAndSubmitMenuSceneNodes(void);
+extern void EgBoot_SubmitOtRenderBuckets(void);
+extern void EgBoot_ProcessOtSceneNodes(void);
+extern void EgBoot_RenderNodeShadowPass(void *node, s32 mode);
+extern void EgBoot_UpdateNodeTransformPiZXY(void *node);
+extern void EgBoot_DrawPauseFadeOverlay(void);
+extern void EgBoot_DispatchOverlayCmd(void);
+extern void EgActor_RenderTrailEffect(void);
+extern void EgRender_RenderAmbientSlotPool(void);
+extern void EgRender_FlushAndEnqueueEnvLayers(void);
 
 static inline void egboot_w8_copy_qwords(EgBootW8Qword *dst, const EgBootW8Qword *src, u32 count) {
     for (u32 i = 0; i < count; i++) {

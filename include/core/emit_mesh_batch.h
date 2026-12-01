@@ -217,15 +217,15 @@ extern void EgCore_EmitDmaLineQuad(s32 x0, s32 y0, s32 x1, s32 y1, s32 mode, s32
 extern void EgCore_DrawDigitString(s32 value, s32 flags, s32 x, s32 y, s32 color, s32 z_val);
 extern s32 EgWorld_StepWrappedAngle(f32 *angle, f32 target, f32 step);
 
-extern void func_001020E0(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-extern void func_00118CD0(s32 mode);
-extern void func_0011B030(const u64 *tex0, const EgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 mode, s32 color, s32 z_val);
-extern void func_0011BBD8(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 mode, s32 c0, s32 c1, s32 c2, s32 z_val);
-extern void func_0011C738(const u8 *str, s32 x, s32 y, s32 z_val, s32 color, s32 flags, s32 wave_flag);
-extern s32 func_0014E1E0(s32 a0, s32 a1, s32 a2);
-extern s32 func_0014E490(s32 a0, s32 a1, s32 a2);
-extern s32 func_0014EEE8(s32 a0, s32 a1, s32 a2);
-extern s32 func_001A8470(void *pos, s32 sound_handle, s32 bank, s32 vol, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
+extern void EgBoot_SetGsTest(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern void EgCore_DrawAttachmentOverlays(s32 mode);
+extern void EgCore_EmitDmaTexSprite(const u64 *tex0, const EgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 mode, s32 color, s32 z_val);
+extern void EgCore_EmitDmaShadedTriangle(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 mode, s32 c0, s32 c1, s32 c2, s32 z_val);
+extern void EgCore_DrawFormattedText(const u8 *str, s32 x, s32 y, s32 z_val, s32 color, s32 flags, s32 wave_flag);
+extern s32 EgAi_UpdateSlotEntryCount(s32 a0, s32 a1, s32 a2);
+extern s32 EgScript_UpdateEquipDurability(s32 a0, s32 a1, s32 a2);
+extern s32 EgScript_GetOrSetSlotBrokenFlag(s32 a0, s32 a1, s32 a2);
+extern s32 EgWorld_PlaySoundEffectAtTarget(void *pos, s32 sound_handle, s32 bank, s32 vol, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
 
 static inline EgCoreQuadword *eg_gif_buf_quad(u32 idx) {
     return (EgCoreQuadword *)g_egcore_gif_buffers[idx];

@@ -166,41 +166,41 @@ extern s32 EgWorld_InitRecordPool(EgWorldW8RecordPool *records);
 extern EgWorldW8ShopMenuTask *EgWorld_CreateShopMenuTask(void);
 extern void FlushCache(s32 mode);
 extern s32 EgBoot_SyncAndSwapDisplayBuffers(s32 frame_cycles);
-extern void func_001A9D40(void);
+extern void EgWorld_PollPadInputsAndSyncSlots(void);
 extern void EgWorld_AdjustFadeBanks(void);
 extern void EgBoot_SubmitGifTriplet(u32 reg0, u32 reg1, u32 shifted_val);
 extern void EgBoot_SetGsClamp(s32 reg, s32 wms, s32 wmt, s32 minu, s32 maxu, s32 minv, s32 maxv);
-extern void func_001020E0(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 s4);
+extern void EgBoot_SetGsTest(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, s32 s4);
 extern void EgBoot_UploadGsTexture(void *src, s32 tbp, s32 dsax, s32 dsay, s32 width, s32 height, s32 psm);
-extern void func_001A2120(void);
+extern void EgWorld_ProcessRecordPoolTasks(void);
 extern void EgWorld_UpdateSoundChannels(void);
 extern s32 sceGsSyncPath(s32 mode, s32 timeout);
 
 extern void *PoolAlpha_AllocSlot(void);
-extern void *func_001A1D18(const s32 *rect, u32 color_a, u32 color_b, u32 color_line, s32 z_val);
-extern s32 func_001A4200(s32 cat_a, s32 cat_b, s32 item_id);
-extern void *func_00121778(void *tex_ptr);
+extern void *EgWorld_CreateWindowRectTask(const s32 *rect, u32 color_a, u32 color_b, u32 color_line, s32 z_val);
+extern s32 EgWorld_HasSlotItemValue(s32 cat_a, s32 cat_b, s32 item_id);
+extern void *EgField_UploadTexAndClut(void *tex_ptr);
 extern void TaskNode_ResetTransform(void *task);
 extern void EgWorld_InitSlotFocusTask(void *task);
 
 extern void EgBoot_SetGsAlpha(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 fix);
 extern void EgCore_EmitDmaAaLine(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 color, s32 z_val);
-extern void func_0011AC58(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
+extern void EgCore_EmitDmaShadedColorRect(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
 
 extern void *EgWorld_CreateMenuBoxTask(s32 param_a, s32 param_b, s32 param_c, s32 param_d, s32 param_e, s32 param_f, s32 param_g);
 extern void *EgWorld_CreateMenuArrowPairTask(s32 show_left, s32 show_right);
-extern void *func_001A3280(const u64 *header_desc, const s32 *uv_params, s32 pos_x, s32 pos_y, s32 param_a, void *cursor_ptr, s32 param_b, s32 alpha, u32 tint_rgb, u32 layer_flags);
+extern void *EgWorld_CreateBobbingArrowTask(const u64 *header_desc, const s32 *uv_params, s32 pos_x, s32 pos_y, s32 param_a, void *cursor_ptr, s32 param_b, s32 alpha, u32 tint_rgb, u32 layer_flags);
 extern u32 GlobalFlag_TestBitMask(s32 bit_index);
 extern void *EgAnim_CreateIconWidget(s32 row_index, s32 item_index);
-extern void func_001A02D8(void *task);
+extern void EgWorld_UpdateEquipGridScroll(void *task);
 
 extern void EgWorld_StartFadeOut(void *task);
 extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 slot, s32 volume, s32 pan, s32 pitch, s32 flags);
 extern void EgWorld_FinishPanelPairTask(void *task);
 
 extern void GifDma_SendDefaultChain(void);
-extern void func_001A5860(void *task);
+extern void EgWorld_InitEquipSlotGridArrows(void *task);
 
 static inline EgWorldW8RecordPool *eg_w8_record_pool_from_addr(u32 addr) {
     return (EgWorldW8RecordPool *)(uintptr_t)addr;

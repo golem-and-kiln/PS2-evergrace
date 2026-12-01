@@ -103,10 +103,10 @@ extern s32 g_egutil_w8_host_file_size;
 extern s32 g_egutil_w8_copy_written;
 extern s32 g_egutil_w8_mc_fd;
 
-extern s32 func_001B8FC0(s32 port, s32 slot, s32 *card_type, s32 *card_free, s32 *card_format, s32 step);
+extern s32 EgUtil_McProbeInfoStep(s32 port, s32 slot, s32 *card_type, s32 *card_free, s32 *card_format, s32 step);
 extern s32 MemCard_MapSyncStatus(s32 status_code);
 extern void MemCard_SetErrorState(s32 status_code);
-extern s32 func_001B49A8(EgUtilW8PadSlot *pad_slot, s32 port, s32 slot);
+extern s32 EgUtil_ReadPadSlot(EgUtilW8PadSlot *pad_slot, s32 port, s32 slot);
 extern void EgUtil_UpdateButtonRepeat(EgUtilW8PadSlot *pad_slot);
 
 extern s32 SCE__sceMcGetDir(s32 port, s32 slot, const char *dir_name, u32 mode, s32 max_entries, EgUtilW8McDirEntry *table);

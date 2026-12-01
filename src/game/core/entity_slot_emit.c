@@ -40,19 +40,15 @@ void EgCore_InitEntitySlot(
         case 3U:
         case 4U:
         case 9U: {
-            u32 aligned = Memory_AlignUp(egcore_w12_ptr_to_u32(g_egcore_draw_slice_cursor), 0x10U);
-            EgCoreW12ProbeVolume *probe = egcore_w12_u32_to_probe(aligned);
-            g_egcore_draw_slice_cursor = egcore_w12_advance_ptr(probe, 0x80U);
+            EgCoreW12ProbeVolume *probe = egcore_w12_alloc_probe_slice(0x80U);
             entity->probe_volume = probe;
             EgCore_InitProbeVolume(entity, probe);
             break;
         }
         case 1U:
         case 2U: {
-            u32 aligned = Memory_AlignUp(egcore_w12_ptr_to_u32(g_egcore_draw_slice_cursor), 0x10U);
-            EgCoreW12ProbeVolume *probe = egcore_w12_u32_to_probe(aligned);
+            EgCoreW12ProbeVolume *probe = egcore_w12_alloc_probe_slice(0x90U);
             entity->probe_volume = probe;
-            g_egcore_draw_slice_cursor = egcore_w12_advance_ptr(probe, 0x90U);
             break;
         }
         case 5U:

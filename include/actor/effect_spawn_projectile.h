@@ -270,7 +270,7 @@ extern f32 EgUtil_WrapAngle(f32 angle);
 extern void EgField_ComputeBoneWorldTransform(EgActorW9Entity *entity, u8 *bone_ptr, EgActorW9Vec4 *out_pos, EgActorW9Vec4 *out_rot);
 extern void EgCore_EvalEntityPartTransformA(EgActorW9Entity *entity, EgActorW9EntityData *data_ptr, s32 part_id, EgActorW9Vec4 *out_pos, EgActorW9Vec4 *out_rot);
 extern void EgCore_UpdateModelMatrixAndQuad(EgActorW9Entity *entity, s32 mode);
-extern void func_0011E458(EgActorW9Entity *entity, EgActorW9EffectEntry *entry, s32 mode, EgActorW9Vec4 *pos, EgActorW9Vec4 *rot, EgActorW9Vec4 *scale);
+extern void EgCore_InitEntitySlot(EgActorW9Entity *entity, EgActorW9EffectEntry *entry, s32 mode, EgActorW9Vec4 *pos, EgActorW9Vec4 *rot, EgActorW9Vec4 *scale);
 extern void EgRender_UpdateLinearProjectileEffect(EgActorW9Entity *entity, EgActorW9Task *task);
 extern void EgRender_UpdateDirectionalTrailEffect(EgActorW9Entity *entity, EgActorW9Task *task);
 

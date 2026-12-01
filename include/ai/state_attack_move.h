@@ -145,14 +145,10 @@ extern s32 EgWorld_StepFloatTowards(f32 *value, f32 target, f32 step);
 extern f32 EgWorld_StepWrappedAngle(f32 *angle_out, f32 target_angle, f32 step);
 extern s32 EgWorld_LerpStepWrappedAngleClamped(f32 *angle_out, f32 target_angle, f32 ratio, f32 min_step, f32 max_step);
 extern s32 EgUtil_PollCdStream(s32 wait_until_done);
-extern f32 func_001B0380(f32 angle_a, f32 angle_b);
-extern void func_001B06B8(s32 channel, u32 buffer_addr, s32 mode, s32 transfer_size);
+extern f32 EgUtil_AngleSignedDiff(f32 angle_a, f32 angle_b);
+extern void EgUtil_StartCdRead(s32 channel, void *dst_buf, s32 mode, s32 transfer_size);
 
-/* Inline offset and cast helpers for Readability Gate */
-static inline u32 egai_w7_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
-}
-
+/* Inline offset and cast helpers */
 static inline u32 egai_w7_read_u32(const u8 *ptr) {
     return *(const u32 *)(const void *)ptr;
 }

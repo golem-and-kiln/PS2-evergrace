@@ -4,7 +4,7 @@ static void egboot_w10_free_sound_handles(s32 start_idx, s32 end_idx) {
     s32 i;
 
     for (i = start_idx; i <= end_idx; i++) {
-        func_001A76F8(&g_egscript_gs_packet_table.handles[i]);
+        EgWorld_StopAndReleaseSoundHandle(&g_egscript_gs_packet_table.handles[i]);
     }
 }
 
@@ -27,26 +27,26 @@ static void egboot_w10_wait_gif_dma_and_tick(void) {
 
 static void egboot_w10_update_and_render_frame(void) {
     EgBoot_UpdateSceneNodeVisibility();
-    func_0018C3A0();
+    EgRender_UpdateAmbientParticles();
     EgBoot_UpdateFogMipAndOverlayState();
     EgScript_UpdateCombatEffectSlots();
     EgMenu_ProcessDrawPackets();
     EgEquip_SyncAttachedEffectActors();
-    func_00136F60();
+    EgEquip_UpdateTargetsAndEffects();
     EgField_UpdatePlayerAndSceneFrame();
     EgField_UpdateCameraAndSky(0);
     EgMenu_UpdateAllTasks();
-    func_00100A90();
-    func_00138520();
+    EgBoot_UpdateFrameScene();
+    EgEquip_UpdateAllActors();
     EgAi_UpdateAllDynamicEntities();
     EgRender_UpdateParticlePhysics();
     EgRender_UpdateEffectSlots();
     EgCore_UpdateHudOverlay(0);
-    func_00191FA8();
-    func_0018A6E8();
+    EgAnim_StepStreamMonitor();
+    EgRender_TickAmbientSlotPool();
     EgBoot_RenderSceneFrame(1);
     EgAnim_ProcessDrawQueue();
-    func_001A71B8();
+    EgWorld_StepStageAudioSync();
     EgWorld_UpdateSoundChannels();
 }
 
@@ -66,7 +66,7 @@ static s32 egboot_w10_run_active_scene_loop(u32 start_ticks) {
         EgWorld_PollPadInputsAndSyncSlots();
 
         if (g_egboot_w10_frame_repeat_count > 0) {
-            func_00100E38(1);
+            EgBoot_StepAndRenderFrame(1);
             g_egboot_w10_frame_repeat_count -= 1;
             egboot_w10_wait_gif_dma_and_tick();
             continue;
@@ -138,7 +138,7 @@ static void egboot_w10_init_and_run_stage(void) {
     EgStage_LoadStageSceneData(g_egequip_reward_table);
     EgMenu_ResetAllState();
     EgRender_InitRenderState();
-    func_00163760();
+    EgMenu_ClearTitleOverlay();
     EgCore_RefreshHudAndTriggerEffect();
     EgAnim_InitDefaultStreamLayout();
     EgCore_BuildHudStripQuads();
@@ -154,7 +154,7 @@ static void egboot_w10_init_and_run_stage(void) {
     EgMenu_ClearDrawPackets();
     EgRender_InitParticlePool();
     EgRender_ResetEffectSlots();
-    func_00193B48();
+    EgAnim_ResetDrawQueueCount();
     g_egrender_active_command_id = 0U;
     EgRender_ResetCommandSlots();
     atof(0);
@@ -180,11 +180,11 @@ static void egboot_w10_init_and_run_stage(void) {
     EgCombat_UpdateScreenMetrics();
     EgWorld_ResetAllSoundState();
     EgWorld_SetSoundModeFlag(0);
-    while (func_001A71B8() == 1) {
+    while (EgWorld_StepStageAudioSync() == 1) {
         sceGsSyncV(0);
     }
 
-    func_001A9B00();
+    EgWorld_ResetPadAndPendingState();
     FlushCache(0);
     start_ticks = Timer_GetTicks();
     g_egboot_field_skip_count = 0;
@@ -197,12 +197,12 @@ void EgBoot_MainGameLoop(void) {
     EgBootW10Vec4 clear_vec;
 
     memset(&clear_vec, 0, sizeof(clear_vec));
-    func_001B0620();
-    func_001520B0();
+    EgUtil_StartSystemTimer();
+    EgStage_ClearSaveChunkB();
     g_egutil_counter = 0U;
-    func_00153B70();
+    EgStage_ResetMenuAndHudState();
     EgAnim_ApplyDefaultOverlayStyle();
-    func_001A9A80();
+    EgWorld_InitPadPortsAndSync();
     EgAi_LoadAndInitStageTables();
     SCE__internal_sub_001DA840(Timer_GetTicks());
 
@@ -221,7 +221,7 @@ void EgBoot_MainGameLoop(void) {
         EgAnim_InitEquipmentPreviewStats();
         EgScript_UploadSceneVramResources();
         EgAnim_RunStatusPreviewMenu();
-        func_00193B48();
+        EgAnim_ResetDrawQueueCount();
 
         g_egfield_draw_dist_index = 1;
         g_egcore_draw_pool_cursor = egboot_w10_u8_to_u32_ptr(g_egboot_main_heap_ptr);
@@ -244,14 +244,14 @@ void EgBoot_MainGameLoop(void) {
             g_egcore_draw_pool_cursor = g_egboot_w10_saved_draw_pool_cursor;
             g_egcore_draw_slice_cursor = g_egboot_w10_saved_draw_slice_cursor;
 
-            func_001AEED8();
+            EgWorld_EnsurePartyArchiveLoaded();
             EgBoot_FlushRenderPasses(0, 0, 0);
-            func_00151DC0(-1);
+            EgStage_LoadHudTextures(-1);
             EgAi_InitPartyRenderPipeline(0);
 
             g_egboot_boot_status_arg = g_egcore_draw_pool_cursor;
             g_egboot_w10_saved_boot_slice_cursor = g_egcore_draw_slice_cursor;
-            func_00151DC0(0);
+            EgStage_LoadHudTextures(0);
 
             while (restart_outer == 0 && restart_middle == 0) {
                 s32 scene_slot;
@@ -269,7 +269,7 @@ void EgBoot_MainGameLoop(void) {
                 g_egboot_w10_rand_shift13 = (u32)(rand() & 0xFFFF) >> 13;
 
                 EgWorld_ClearActiveBgmState();
-                func_001A7160(&g_egscript_gs_packet_table);
+                EgWorld_RestoreBanksAndStopSoundHandle(&g_egscript_gs_packet_table);
                 EgWorld_FlushFadeOutChannels();
                 egboot_w10_free_sound_handles(7, 15);
                 EgWorld_ResetAllSoundState();
@@ -302,15 +302,15 @@ void EgBoot_MainGameLoop(void) {
                     menu_res = EgBoot_RunLoadOrExitMenu();
 
                     if (menu_res == 0) {
-                        func_001A76F8(&g_egscript_gs_packet_table.handles[2]);
+                        EgWorld_StopAndReleaseSoundHandle(&g_egscript_gs_packet_table.handles[2]);
                         g_egcore_draw_pool_cursor = g_egboot_w10_saved_draw_pool_cursor;
-                        func_00151DC0(-1);
+                        EgStage_LoadHudTextures(-1);
                         restart_middle = 1;
                         break;
                     }
 
                     if (menu_res == 1) {
-                        func_001A76F8(&g_egscript_gs_packet_table.handles[2]);
+                        EgWorld_StopAndReleaseSoundHandle(&g_egscript_gs_packet_table.handles[2]);
                         EgScript_FreeSlotTag(0);
                         restart_outer = 1;
                         break;
@@ -328,12 +328,12 @@ void EgBoot_MainGameLoop(void) {
                     egboot_w10_free_sound_handles(2, 6);
                     egboot_w10_free_slot_tags(0, 9);
                     g_egcore_draw_pool_cursor = g_egboot_w10_saved_draw_pool_cursor;
-                    func_00151DC0(-1);
+                    EgStage_LoadHudTextures(-1);
                     g_eganim_default_area = (s32)g_egcore_hud_overlay.area_ids[g_egcore_party_status.flags_00 & 1U];
                     restart_middle = 1;
                 } else {
                     g_egcore_draw_pool_cursor = g_egboot_boot_status_arg;
-                    func_00151DC0(-1);
+                    EgStage_LoadHudTextures(-1);
                     if (g_egequip_reward_table != 0x23 && g_eganim_default_area != 0x23) {
                         g_egequip_locked_target_id = -1;
                     }
@@ -434,7 +434,7 @@ static EgBootW10RigPart *egboot_w10_render_party_rig_parts(EgBootW10SceneNode *n
     saved_meta = node->skel_meta;
     for (i = 0; i < 4; i++) {
         node->skel_meta = &g_egfield_player_rigs[i];
-        func_00106778(node, 0, NULL);
+        EgBoot_DispatchNodeRender(node, 0, NULL);
     }
     node->skel_meta = saved_meta;
     if (swap_anim != 0) {
@@ -463,12 +463,12 @@ void EgBoot_SubmitOtRenderBuckets(void) {
                 if (egboot_w10_matches_group_b(node->skel_meta) != 0 && egboot_w10_matches_group_b(last_uploaded_meta) == 0) {
                     last_uploaded_meta = egboot_w10_upload_group_b_textures(last_uploaded_meta);
                 }
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
 
             case 1:
             case 2:
-                func_00106778(node, (s32)node->flag_13e, NULL);
+                EgBoot_DispatchNodeRender(node, (s32)node->flag_13e, NULL);
                 break;
 
             case 3: {
@@ -476,7 +476,7 @@ void EgBoot_SubmitOtRenderBuckets(void) {
 
                 if (sub_mode == 0U) {
                     last_uploaded_meta = egboot_w10_upload_single_node_tex(node, last_uploaded_meta, 0x131);
-                    func_00106778(node, (s32)node->flag_13e, NULL);
+                    EgBoot_DispatchNodeRender(node, (s32)node->flag_13e, NULL);
                 } else if (sub_mode == 1U) {
                     last_uploaded_meta = egboot_w10_render_party_rig_parts(node, last_uploaded_meta, 1);
                 } else if (sub_mode == 2U) {
@@ -489,29 +489,29 @@ void EgBoot_SubmitOtRenderBuckets(void) {
 
             case 4:
                 last_uploaded_meta = egboot_w10_upload_single_node_tex(node, last_uploaded_meta, 0x18);
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
 
             case 5:
                 last_uploaded_meta = egboot_w10_upload_single_node_tex(node, last_uploaded_meta, 0x00);
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
 
             case 9:
                 last_uploaded_meta = egboot_w10_upload_single_node_tex(node, last_uploaded_meta, 0x131);
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
 
             case 7:
             case 8:
             default:
-                func_00106778(node, 0, NULL);
+                EgBoot_DispatchNodeRender(node, 0, NULL);
                 break;
             }
 
             if (check_child_shadow != 0 && node->vis_stage == 1U && node->user_data != NULL) {
                 if (node->user_data->ptr_10 != NULL && node->user_data->ptr_10[0] != 0U) {
-                    func_001084A0(node, 0);
+                    EgBoot_RenderNodeShadowPass(node, 0);
                 }
             }
 
@@ -563,7 +563,7 @@ void EgBoot_SubmitFadeBlendOverlay(const EgBootW10OverlayCmd *cmd) {
     pkt->dwords[1] = 0x8ULL;
     pkt++;
 
-    GifDma_SendScratchpadChain(egboot_w10_ptr_to_u32(pkt_base), egboot_w10_qwc_diff(pkt, pkt_base));
+    GifDma_SendScratchpadChain((u32)(uintptr_t)pkt_base, egboot_w10_qwc_diff(pkt, pkt_base));
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0U) ? 1U : 0U;
 
     for (i = 0; i < EGBOOT_W10_SLICE_COUNT; i++) {
@@ -622,7 +622,7 @@ void EgBoot_SubmitFadeBlendOverlay(const EgBootW10OverlayCmd *cmd) {
         pkt->words[3] = 0x0U;
         pkt++;
 
-        GifDma_SendScratchpadChain(egboot_w10_ptr_to_u32(pkt_base), egboot_w10_qwc_diff(pkt, pkt_base));
+        GifDma_SendScratchpadChain((u32)(uintptr_t)pkt_base, egboot_w10_qwc_diff(pkt, pkt_base));
         g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0U) ? 1U : 0U;
     }
 
@@ -648,6 +648,6 @@ void EgBoot_SubmitFadeBlendOverlay(const EgBootW10OverlayCmd *cmd) {
     pkt->dwords[1] = 0x8ULL;
     pkt++;
 
-    GifDma_SendScratchpadChain(egboot_w10_ptr_to_u32(pkt_base), egboot_w10_qwc_diff(pkt, pkt_base));
+    GifDma_SendScratchpadChain((u32)(uintptr_t)pkt_base, egboot_w10_qwc_diff(pkt, pkt_base));
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index == 0U) ? 1U : 0U;
 }

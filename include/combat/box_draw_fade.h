@@ -293,24 +293,24 @@ extern EgCombatW7SpriteGlyph g_egcombat_w7_preview_glyph_table[14];
 extern void EgBoot_SetGsAlpha(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 fix);
 extern void EgCore_EmitDmaAaLine(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 color, s32 z_val);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
-extern void func_0011AC58(s32 x, s32 y, s32 w, s32 h, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
-extern void func_00164518(char *buf, s32 value, s32 width, s32 show_plus);
+extern void EgCore_EmitDmaShadedColorRect(s32 x, s32 y, s32 w, s32 h, s32 mode, s32 c0, s32 c1, s32 c2, s32 c3, s32 z_val);
+extern void EgMenu_FormatSignedInt(char *buf, s32 value, s32 width, s32 show_plus);
 extern void EgCombat_InitFadeTask(void *task);
 extern void EgCombat_CancelEffectTaskA(void);
-extern void func_00167FA8(void *ctrl);
-extern s32 func_0014EEE8(s32 slot_group, s32 item_id, s32 mode);
-extern EgCombatW7RenderNode *func_001661C0(const void *tex_a, const void *tex_b, s32 x, s32 y, s32 priority, u32 color, s32 alpha);
-extern EgCombatW7RenderNode *func_00166D20(s32 x, s32 y, s32 max_val, s32 cur_val, s32 alpha, s32 delta, s32 mode, s32 color_mode, s32 priority);
+extern void EgMenu_CloseAuxPanel(void *ctrl);
+extern s32 EgScript_GetOrSetSlotBrokenFlag(s32 slot_group, s32 item_id, s32 mode);
+extern EgCombatW7RenderNode *EgMenu_CreateSpriteNode(const void *tex_a, const void *tex_b, s32 x, s32 y, s32 priority, u32 color, s32 alpha);
+extern EgCombatW7RenderNode *EgMenu_CreateStatBarNode(s32 x, s32 y, s32 max_val, s32 cur_val, s32 alpha, s32 delta, s32 mode, s32 color_mode, s32 priority);
 extern s32 FadeSlot_Allocate(u32 channel_id, u32 fade_mode, u32 duration);
-extern void func_00169B90(void *ctrl);
-extern void func_00169C00(void *ctrl);
+extern void EgMenu_StepEquipCloseFade(void *ctrl);
+extern void EgMenu_StartEquipCloseFade(void *ctrl);
 extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 slot, s32 volume, s32 pan, s32 pitch, s32 flags);
-extern void func_00152930(s32 mode, s32 val, s32 flag);
-extern void *func_00169AE8(void);
+extern void EgStage_ConfigureRenderBuffer(s32 mode, s32 val, s32 flag);
+extern void *EgMenu_CreateEffectPreviewPanel(void);
 extern void EgCombat_BuildTransformedBoundsNode(void *ctrl);
-extern void func_0016BCE8(void *ctrl);
-extern void func_0011E5B8(EgCombatW7ActionActor *actor, void *mesh_ctx, u8 bone_id, EgCombatW7Vec4f *out_pos, EgCombatW7Vec4f *out_rot);
-extern EgCombatW7RenderNode *func_001702B0(
+extern void EgMenu_WaitTargetPreviewClose(void *ctrl);
+extern void EgCore_EvalEntityPartTransformA(EgCombatW7ActionActor *actor, void *mesh_ctx, u8 bone_id, EgCombatW7Vec4f *out_pos, EgCombatW7Vec4f *out_rot);
+extern EgCombatW7RenderNode *EgActor_AllocDrawPacket(
     EgCombatW7ActionActor *actor,
     s32 fx_type,
     s32 param_a,
@@ -321,7 +321,7 @@ extern EgCombatW7RenderNode *func_001702B0(
     f32 scale);
 extern void EgRender_DispatchEffectSlot(s32 arg_a, s32 arg_b, s32 arg_c, const s32 *table_entry, EgCombatW7ActionActor *actor);
 extern s32 RangeRule_CheckValue(u32 category_id, s32 group_id, s32 test_value);
-extern s32 func_001A8470(EgCombatW7ActionActor *actor, u32 bank_val, s32 sfx_id, s32 param, s32 pitch, s32 vol, s32 pan, s32 aux, s32 flags);
+extern s32 EgWorld_PlaySoundEffectAtTarget(EgCombatW7ActionActor *actor, u32 bank_val, s32 sfx_id, s32 param, s32 pitch, s32 vol, s32 pan, s32 aux, s32 flags);
 
 static inline f32 egcombat_w7_bits_to_f32(u32 bits) {
     f32 out;

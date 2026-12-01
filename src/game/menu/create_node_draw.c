@@ -29,7 +29,7 @@ void EgMenu_DrawWindowFrame(s32 x, s32 y, s32 width, s32 height) {
         red_val |= 0x100U;
     }
 
-    func_001020E0(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 4, 0x7F, 3, 0, 0, 1, 3);
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
     EgCore_BeginGifTexPacket(&g_egmenu_w7_hud_tex0_base);
 
@@ -177,10 +177,10 @@ void EgMenu_ConfirmEquipDetailSelect(EgMenuW11EquipMenuState *menu) {
         EgStage_ConfigureRenderBuffer(4, item_id * 10, 0x1F);
     }
 
-    menu->selected_entry_idx = func_0014EF88(item_id / 100, item_id % 100, 5);
+    menu->selected_entry_idx = EgScript_GetOrSetSlotByte04(item_id / 100, item_id % 100, 5);
 
     detail_arg = (status_panel->slot_mode == 3) ? (item_id + 1) : item_id;
-    menu->detail_panel = func_00167EF0(detail_arg);
+    menu->detail_panel = EgMenu_CreateDetailPanel(detail_arg);
 
     if (menu->menu_kind == 5) {
         menu->aux_panel = NULL;
@@ -190,14 +190,14 @@ void EgMenu_ConfirmEquipDetailSelect(EgMenuW11EquipMenuState *menu) {
         case 1U:
             parity = g_egcore_party_status.flags_00 & 1U;
             equip_item_id = (slot_category * 100) + (s32)g_egcore_party_status.slots[parity].category_slots[slot_category];
-            menu->aux_panel = func_00169360(item_id, equip_item_id);
+            menu->aux_panel = EgMenu_CreateAuxPanel(item_id, equip_item_id);
             break;
         case 3U:
-            menu->aux_panel = func_00169360(item_id + 1, item_id);
+            menu->aux_panel = EgMenu_CreateAuxPanel(item_id + 1, item_id);
             break;
         case 2U:
         case 4U:
-            menu->aux_panel = func_00169360(item_id, item_id);
+            menu->aux_panel = EgMenu_CreateAuxPanel(item_id, item_id);
             break;
         default:
             break;
@@ -394,7 +394,7 @@ void EgMenu_CommitEquipSelection(EgMenuW11EquipMenuState *menu) {
     }
 
     EgMenu_CollectEquipInventory(menu->slot_category, status_panel->slot_mode);
-    func_00167BE0(item_grid);
+    EgMenu_ResetBatchPassSubNodes(item_grid);
 
     slot_entry = item_grid->slots[(item_grid->row_idx << 3) + item_grid->col_idx];
     slot_entry->selected = 1;
@@ -487,7 +487,7 @@ void EgMenu_UpdateTargetPreviewActions(EgMenuW11TargetPreviewCtrl *ctrl) {
         ctrl->callback = EgCombat_UpdatePromptChannel6B;
     } else if (g_egcombat_color_slots.btn_cancel == 1U) {
         preview_node->trigger_flag = 1;
-        ctrl->callback = func_0016B880;
+        ctrl->callback = EgMenu_DismissTargetPreviewArrows;
         EgWorld_PlaySoundEffect(g_egfield_warp_sound_handle, 2, 0x3C, 0, 0x40, 0x7F);
         return;
     }

@@ -40,7 +40,7 @@ static void egscript_w8_step_phase_turn(
         state,
         actor->model_data_110->config_24->anim_turn_rate_78 * deg_to_rad
     );
-    diff = func_001B03C0(state->angle_14, actor->rot_20.y);
+    diff = EgUtil_AngleAbsDiff(state->angle_14, actor->rot_20.y);
     flag_81 = actor->model_data_110->config_24->entries_80[state->prev_phase_08].flag_01;
     if (flag_81 != 0U) {
         if (diff < thresh_hi) {
@@ -78,7 +78,7 @@ void EgScript_UpdateChainAttackAction(EgScriptW8Actor *actor, EgScriptW8State *s
         EgEquip_ApplyDefaultMotionStep(actor, state);
         anim = actor->anim_118;
         if (anim->state_04 == state->phase_09 && anim->frame_06 >= anim->duration_08) {
-            if (func_001B03C0(state->angle_14, actor->rot_20.y) < g_egscript_w8_chain_follow_angle
+            if (EgUtil_AngleAbsDiff(state->angle_14, actor->rot_20.y) < g_egscript_w8_chain_follow_angle
                 && state->dist_1c < g_egscript_w8_chain_follow_dist) {
                 f32 scaled = state->dist_18 * 3.0f;
 
@@ -209,7 +209,7 @@ void EgScript_UpdateSideStrafeMotion(EgScriptW8Actor *actor, EgScriptW8State *st
         state->angle_14,
         actor->model_data_110->config_24->anim_turn_rate_78 * deg_to_rad
     );
-    diff = func_001B0380(state->angle_14 + g_egscript_w8_strafe_pi, g_egcore_hud_default_scale);
+    diff = EgUtil_AngleSignedDiff(state->angle_14 + g_egscript_w8_strafe_pi, g_egcore_hud_default_scale);
     if (diff < 0.0f) {
         EgWorld_StepWrappedAngle(
             &state->u_e0.strafe_yaw_e0,
@@ -248,7 +248,7 @@ void EgScript_UpdateFadeChargeAction(EgScriptW8Actor *actor, EgScriptW8State *st
         actor->color_108 = 128.0f;
         actor->color_104 = 128.0f;
         if (state->dist_18 < 8000.0f
-            && func_001B03C0(state->angle_14, actor->rot_20.y) < g_egscript_w8_fade_angle_limit) {
+            && EgUtil_AngleAbsDiff(state->angle_14, actor->rot_20.y) < g_egscript_w8_fade_angle_limit) {
             state->prev_phase_08 = 6U;
             EgCore_TriggerEntityAttachment(
                 actor,
@@ -292,7 +292,7 @@ void EgScript_UpdateGuardedAttackAction(EgScriptW8Actor *actor, EgScriptW8State 
     case 4:
         state->phase_09 = actor->model_data_110->config_24->entries_80[state->mode_b6].anim_00;
         if (state->mode_b6 == 0U
-            && g_egscript_w8_guard_cancel_angle < func_001B03C0(state->angle_14, g_egcore_hud_default_scale)) {
+            && g_egscript_w8_guard_cancel_angle < EgUtil_AngleAbsDiff(state->angle_14, g_egcore_hud_default_scale)) {
             state->flag_66 = 0U;
             state->prev_phase_08 = 0xFEU;
             return;
@@ -637,11 +637,11 @@ static s32 egscript_w8_distribute_durability_wear(s32 equip_slot, s32 amount) {
 
     if (broke_any != 0) {
         EgAnim_RecalcPartyEquipStats();
-        func_001A8470(&g_egfield_spawn_pos, g_egfield_warp_sound_handle, 0x0F, -1, 0, 0x3F, -1, -1, 0);
+        EgWorld_PlaySoundEffectAtTarget(&g_egfield_spawn_pos, g_egfield_warp_sound_handle, 0x0F, -1, 0, 0x3F, -1, -1, 0);
     } else {
         g_egactor_slot_entries[0].val_06 =
             (u16)(g_egactor_slot_entries[0].val_06 - (u16)remaining_amount);
-        func_001A8470(&g_egfield_spawn_pos, g_egfield_warp_sound_handle, 0x11, -1, 0, 0x3F, -1, -1, 0);
+        EgWorld_PlaySoundEffectAtTarget(&g_egfield_spawn_pos, g_egfield_warp_sound_handle, 0x11, -1, 0, 0x3F, -1, -1, 0);
     }
     return remaining_amount + wear_budget;
 }
@@ -710,7 +710,7 @@ s32 EgScript_UpdateEquipDurability(s32 equip_slot, s32 mode, s32 amount) {
         item = egscript_w8_inv_item(equip_slot, party, item_id);
         if (item->max_durability_1c != 0U && g_egactor_slot_entries[slot_idx].broken_05 == 0U) {
             egscript_w8_dispatch_break_fx(equip_slot, equip_slot, 0);
-            func_001A8470(&g_egfield_spawn_pos, g_egfield_warp_sound_handle, 0x0F, -1, 0, 0x3F, -1, -1, 0);
+            EgWorld_PlaySoundEffectAtTarget(&g_egfield_spawn_pos, g_egfield_warp_sound_handle, 0x0F, -1, 0, 0x3F, -1, -1, 0);
             g_egactor_slot_entries[slot_idx].broken_05 = 1U;
             EgAnim_RecalcPartyEquipStats();
         }

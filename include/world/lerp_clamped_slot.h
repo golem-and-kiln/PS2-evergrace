@@ -60,21 +60,21 @@ extern s32 g_egworld_w6_sound_mode_flag;
 extern s32 g_egworld_w6_active_bgm_id;
 
 /* External callees */
-extern void func_001A7160(s32 *handle);
+extern void EgWorld_RestoreBanksAndStopSoundHandle(s32 *handle);
 extern void EgWorld_StartStageBgm(s32 bgm_id);
 extern void EgWorld_StopPendingVoice(void);
 extern void EgWorld_ReloadSoundHandleBank(s32 *handle_out, const u8 *seq_data, s32 bank_param);
 extern s32 EgWorld_TriggerDefaultUiSfx(void);
 extern s32 EgWorld_PollAndReleaseActiveVoice(s32 wait_flag);
-extern void func_001A97B8(s32 bank_idx, s32 param);
+extern void EgWorld_SetSoundBankAuxParam(s32 bank_idx, s32 param);
 extern void EgWorld_SetMainSoundBanksVolume(s32 volume);
-extern s32 func_001A9990(s32 voice_id, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6);
-extern void func_001A99D8(s32 voice_id);
-extern void func_001A99F8(s32 slot);
+extern s32 EgWorld_AllocSoundStreamSlot(s32 voice_id, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6);
+extern void EgWorld_FreeSoundStreamSlot(s32 voice_id);
+extern void EgWorld_SendSoundStreamSlot(s32 slot);
 extern s32 Math_StepTowardS8(s32 target, s8 *current, s32 step);
 extern s32 Math_StepTowardS16(s32 target, s16 *current, s32 step);
 extern s32 Math_StepTowardS32(s32 target, s32 *current, s32 step);
-extern s32 func_001B6698(s32 mode, s32 cmd, ...);
+extern s32 EgUtil_SendSoundRpcCmd(s32 mode, s32 cmd, ...);
 extern s32 EgUtil_ReleaseSoundVoice(s32 channel);
 extern void FlushCache(s32 mode);
 

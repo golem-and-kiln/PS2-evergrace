@@ -23,6 +23,34 @@ typedef struct EgUtilCardSlotInfo {
     s32 error_code;
 } EgUtilCardSlotInfo;
 
+typedef struct EgUtilMcDirEntry {
+    u8 raw_bytes[0x40];
+} EgUtilMcDirEntry;
+
+typedef struct EgUtilMcOpState {
+    u8 header_bytes[0x80];
+    s32 port;
+    s32 slot;
+    s32 active;
+    s32 step;
+    s32 reserved_90;
+    s32 dir_entry_count;
+    s32 status_code;
+    s32 retry_count;
+    const char *path;
+    char *cur_dir;
+    u32 dir_mode;
+    s32 dir_max_entries;
+    EgUtilMcDirEntry *dir_table;
+    u32 extra_b4;
+    void *data_ptr;
+} EgUtilMcOpState;
+
+typedef union EgUtilCardState {
+    EgUtilCardSlotInfo slot_info;
+    EgUtilMcOpState op;
+} EgUtilCardState;
+
 typedef struct EgUtilCdStreamState {
     u8 mode;
     u8 pad_01[3];
@@ -100,7 +128,7 @@ _Static_assert(sizeof(EgUtilSifTransferCtrl) == 0x1C, "EgUtilSifTransferCtrl siz
 _Static_assert(sizeof(EgUtilIopSlot) == 0x20, "EgUtilIopSlot size");
 _Static_assert(sizeof(EgUtilIopSoundMgr) == 0x4CC, "EgUtilIopSoundMgr size");
 
-extern EgUtilCardSlotInfo g_egutil_card_slot_info;
+extern EgUtilCardState g_egutil_card_state;
 extern EgUtilCdStreamState g_egutil_cd_stream;
 extern EgUtilFontTexInfo g_egutil_font_tex_info;
 extern EgUtilTexFlushPacket g_egutil_texflush_packet;
@@ -108,7 +136,7 @@ extern const u32 g_egutil_font_tex_data[];
 extern const u32 g_egutil_font_clut_data[];
 extern EgUtilSifDmaEntry g_egutil_sif_dma_entry;
 extern EgUtilSifTransferCtrl g_egutil_sif_xfer_ctrl;
-extern EgUtilIopSoundMgr *g_egutil_iop_sound_mgr;
+extern EgUtilIopSoundMgr *g_egutil_slot_table;
 
 extern s32 SCE__sceCdRead(u32 lbn, u32 sectors, void *buf, u32 *mode);
 extern s32 SCE__sceCdSeek(u32 lbn);
@@ -120,7 +148,7 @@ extern void sceGsExecLoadImage(EgUtilGsLoadImage *gs_img, const u32 *src_addr);
 extern s32 sceSifDmaStat(s32 id);
 extern s32 sceSifSetDma(EgUtilSifDmaEntry *sdd, s32 len);
 extern s32 sceSifFreeIopHeap(u32 addr);
-extern void EgUtil_CommitIopChunk(s32 mode, s32 cmd, u32 iop_dst, u32 size);
+extern s32 EgUtil_SendSoundRpcCmd(s32 sync_mode, s32 rpc_cmd, u32 p0, u32 p1, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6, u32 p7);
 
 s32 EgUtil_CheckCardInfo(s32 bank, s32 slot);
 s32 EgUtil_PollCdStream(s32 wait_until_done);

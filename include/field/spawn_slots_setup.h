@@ -161,11 +161,10 @@ extern u8 g_egfield_spawn_slots_m[40];
 extern u8 g_egfield_spawn_slots_n[40];
 extern u8 g_egfield_spawn_slots_o[40];
 
-extern void Memory_ZeroWords(u32 *dst, u32 word_count);
+extern void Memory_ZeroWords(void *dst, u32 word_count);
 extern s32 EgWorld_StepFloatTowards(f32 *value, f32 target, f32 step);
 extern s32 EgWorld_LerpStepFloatTowards(f32 *value, f32 target, f32 ratio, f32 min_step);
 extern void EgWorld_PlaySoundEffect(s32 voice_handle, s32 slot, s32 volume, s32 pan, s32 pitch, s32 flags);
-extern s32 EgField_CancelActiveEntityAction(EgFieldEntity *entity, s32 mode);
 extern void EgField_ProcessActorGroundProbe(struct EgFieldActor *actor, struct EgFieldPushWork *push_work, f32 diameter, f32 step_height);
 extern void EgField_ResolveActorCollisions(struct EgFieldActor *actor, struct EgFieldPushWork *push_work, f32 diameter, f32 step_height);
 extern void EgAnim_EnqueueRenderPacket(EgMenuDrawPacketFull *packet);

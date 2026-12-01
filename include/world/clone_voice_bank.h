@@ -35,7 +35,6 @@ struct EgWorldMenuArrowTask {
     u8 cursor_active;
 };
 
-extern EgWorldVoiceBankSlot g_egworld_voice_bank_slots[17];
 extern EgWorldMenuSpritePreset g_egworld_right_arrow_presets[4];
 extern EgWorldMenuSpritePreset g_egworld_left_arrow_presets[2];
 extern f32 g_egworld_angle_half_pos;
@@ -43,11 +42,10 @@ extern f32 g_egworld_angle_half_neg;
 extern f32 g_egworld_angle_full_sub;
 extern f32 g_egworld_angle_full_add;
 
-extern s32 EgWorld_StartVoiceStream(s32 slot_index, s32 bank_id, s32 stream_param_a, s32 stream_param_b);
+extern s32 EgUtil_LoadSoundBankMem(s32 slot_index, s32 bank_id, s32 stream_param_a, s32 stream_param_b);
 extern void FlushCache(s32 mode);
-extern f32 EgWorld_WrapAngle(f32 angle);
-extern f32 EgWorld_StepAngleTowards(f32 *angle_out, f32 target_angle, f32 step);
-extern EgWorldMenuArrowTask *EgWorld_AllocMenuTask(void);
+extern f32 EgUtil_WrapAngle(f32 angle);
+extern void *PoolAlpha_AllocSlot(void);
 extern EgWorldMenuSpriteTask *EgWorld_CreateMenuSpriteTask(
     const u64 *header_desc,
     const s32 *uv_params,
@@ -56,7 +54,7 @@ extern EgWorldMenuSpriteTask *EgWorld_CreateMenuSpriteTask(
     s32 alpha,
     u32 tint_rgb,
     u32 layer_flags);
-extern void EgWorld_UpdateMenuArrowsTask(EgWorldMenuArrowTask *task);
+extern void EgWorld_UpdateMenuArrowPairTask(EgWorldMenuArrowTask *task);
 
 s32 EgWorld_CloneVoiceBankSlot(s32 stream_param_a, s32 stream_param_b, s32 src_slot);
 f32 EgWorld_StepWrappedAngle(f32 *angle_out, f32 target_angle, f32 step);

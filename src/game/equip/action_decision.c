@@ -48,7 +48,7 @@ s32 EgEquip_UpdateActionDecision(EgEquipW10Actor *actor, EgEquipW10ActionState *
         return 0;
     }
 
-    if (func_0013B480(local_actor, action, local_actor->rig->descriptor->aggro_flag_108) != 0) {
+    if (EgEquip_ProcessActorDamageReaction(local_actor, action, local_actor->rig->descriptor->aggro_flag_108) != 0) {
         action->sub_flag_66 = 1;
         return 0;
     }
@@ -90,7 +90,7 @@ s32 EgEquip_UpdateActionDecision(EgEquipW10Actor *actor, EgEquipW10ActionState *
                 action->mode_08 = 2;
                 action->status_09 = (u8)Equip_GetSlotAttribute(local_actor, action, 0);
             }
-            func_00139AC0(local_actor, action, 0);
+            EgEquip_SetupActionMoveProbe(local_actor, action, 0);
             return evade_result;
         }
     }
@@ -122,7 +122,7 @@ s32 EgEquip_UpdateActionDecision(EgEquipW10Actor *actor, EgEquipW10ActionState *
         if (evade_result != 3) {
             if (ally_evade != 0) {
                 action->mode_08 = 7;
-                if (func_00139AC0(local_actor, action, 1) == 0) {
+                if (EgEquip_SetupActionMoveProbe(local_actor, action, 1) == 0) {
                     action->mode_08 = initial_mode;
                 } else {
                     action->sub_flag_66 = 0;
@@ -131,7 +131,7 @@ s32 EgEquip_UpdateActionDecision(EgEquipW10Actor *actor, EgEquipW10ActionState *
             }
         } else if (action->ally_geom_28.dist_3d_10 < action->target_geom_0c.dist_3d_10) {
             action->mode_08 = 7;
-            if (func_00139AC0(local_actor, action, 1) == 0) {
+            if (EgEquip_SetupActionMoveProbe(local_actor, action, 1) == 0) {
                 action->mode_08 = initial_mode;
             } else {
                 action->sub_flag_66 = 0;
@@ -187,7 +187,7 @@ s32 EgEquip_UpdateActionDecision(EgEquipW10Actor *actor, EgEquipW10ActionState *
             action->target_geom_0c.dist_xz_0c < g_egequip_w10_engage_dist_limit &&
             g_egfield_player_status.target_actor_f8 == local_actor &&
             (phase_mask & 0x400U) != 0) {
-            f32 yaw_diff = func_001B03C0(
+            f32 yaw_diff = EgUtil_AngleAbsDiff(
                 action->target_geom_0c.yaw_08,
                 g_egfield_player_status.target_actor_f8->angle);
             u8 counter_zone = local_actor->rig->descriptor->counter_zone_f7;

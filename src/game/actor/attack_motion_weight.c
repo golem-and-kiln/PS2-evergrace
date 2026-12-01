@@ -64,11 +64,11 @@ static f32 EgActor_WeightByFacing(
     }
 
     jitter = ((f32)rand() * rand_scale) * (1.0f / 2147483648.0f);
-    angle_diff = func_001B03C0(ai_ext->target_yaw, body->yaw);
+    angle_diff = EgUtil_AngleAbsDiff(ai_ext->target_yaw, body->yaw);
     if (angle_limit < angle_diff) {
         return ((best_score * 0.0f) + jitter) + far_bias;
     }
-    angle_diff = func_001B03C0(ai_ext->target_yaw, body->yaw);
+    angle_diff = EgUtil_AngleAbsDiff(ai_ext->target_yaw, body->yaw);
     return ((best_score * ((angle_limit - angle_diff) / angle_limit)) + jitter) + near_bias;
 }
 
@@ -76,7 +76,7 @@ void EgActor_SelectFlankAngle(EgActorEntity *entity, EgActorAiState *ai_state) {
     EgActorBodyW3 *body = (EgActorBodyW3 *)entity;
     EgActorAiExt *ai_ext = (EgActorAiExt *)ai_state;
     f32 probe_dist = g_egactor_flank_probe_dist;
-    f32 player_yaw = g_egactor_player_transform.yaw;
+    f32 player_yaw = g_egfield_spawn_pos.yaw;
     EgActorVec4 probe_vecs[2];
     s32 hit_sum;
 
@@ -89,16 +89,16 @@ void EgActor_SelectFlankAngle(EgActorEntity *entity, EgActorAiState *ai_state) {
     probe_vecs[1].w = 1.0f;
 
     probe_vecs[0].y = atan2f(
-        (g_egactor_player_transform.pos_x + (CRT__cosf(player_yaw) * probe_dist)) - body->pos_x,
-        (g_egactor_player_transform.pos_z - (sinf(player_yaw) * probe_dist)) - body->pos_z
+        (g_egfield_spawn_pos.pos_x + (CRT__cosf(player_yaw) * probe_dist)) - body->pos_x,
+        (g_egfield_spawn_pos.pos_z - (sinf(player_yaw) * probe_dist)) - body->pos_z
     );
-    hit_sum = func_00131C18(entity, probe_vecs, probe_dist, 0, 0, 0);
+    hit_sum = EgEquip_ProbeSegmentAgainstWorld(entity, probe_vecs, probe_dist, 0, 0, 0);
 
     probe_vecs[1].y = atan2f(
-        (g_egactor_player_transform.pos_x - (CRT__cosf(player_yaw) * probe_dist)) - body->pos_x,
-        (g_egactor_player_transform.pos_z + (sinf(player_yaw) * probe_dist)) - body->pos_z
+        (g_egfield_spawn_pos.pos_x - (CRT__cosf(player_yaw) * probe_dist)) - body->pos_x,
+        (g_egfield_spawn_pos.pos_z + (sinf(player_yaw) * probe_dist)) - body->pos_z
     );
-    hit_sum += func_00131C18(entity, probe_vecs, probe_dist, 0, 0, 0);
+    hit_sum += EgEquip_ProbeSegmentAgainstWorld(entity, probe_vecs, probe_dist, 0, 0, 0);
 
     if (hit_sum == 1) {
         ai_ext->flank_yaw = probe_vecs[1].y;
@@ -134,14 +134,14 @@ void EgActor_UpdateWarpScaleAndPos(EgActorEntity *entity, EgActorAiState *ai_sta
         body->scale_z = shrink;
         if (ai_ext->warp_timer == 12U) {
             f32 dist = (((f32)rand() * 1000.0f) * (1.0f / 2147483648.0f)) * g_egactor_warp_dist_scale;
-            f32 player_yaw = g_egactor_player_transform.yaw;
-            f32 new_x = g_egactor_player_transform.pos_x - (dist * sinf(player_yaw));
+            f32 player_yaw = g_egfield_spawn_pos.yaw;
+            f32 new_x = g_egfield_spawn_pos.pos_x - (dist * sinf(player_yaw));
             f32 new_z;
 
             body->pos_x = new_x;
-            new_z = g_egactor_player_transform.pos_z - (dist * CRT__cosf(player_yaw));
+            new_z = g_egfield_spawn_pos.pos_z - (dist * CRT__cosf(player_yaw));
             body->pos_z = new_z;
-            body->yaw = atan2f(g_egactor_player_transform.pos_x - new_x, g_egactor_player_transform.pos_z - new_z);
+            body->yaw = atan2f(g_egfield_spawn_pos.pos_x - new_x, g_egfield_spawn_pos.pos_z - new_z);
         }
     } else {
         f32 grow = (ai_ext->base_scale * (f32)((s32)ai_ext->warp_timer - 12)) / 12.0f;
@@ -272,7 +272,7 @@ f32 EgActor_CalcSpecialAttackWeight(EgActorEntity *entity, EgActorAiState *ai_st
 }
 
 s32 EgActor_SpawnPartnerEntity(EgActorSpawnSlot *source_slot) {
-    void *saved_ctx = g_egactor_active_spawn_ctx;
+    void *saved_ctx = g_egcore_draw_slice_cursor;
     s32 template_index;
     s32 slot_index;
 
@@ -283,28 +283,28 @@ s32 EgActor_SpawnPartnerEntity(EgActorSpawnSlot *source_slot) {
     }
 
     for (slot_index = 0; slot_index < EG_ACTOR_SPAWN_SLOT_COUNT; slot_index += 1) {
-        EgActorSpawnSlot *spawned = &g_egactor_spawn_slots[slot_index];
+        EgActorSpawnSlot *spawned = &g_egboot_static_nodes_220[slot_index];
 
         if (spawned->profile == NULL) {
-            const EgActorPlayerFull *player_full = (const EgActorPlayerFull *)&g_egactor_player_transform;
+            const EgActorPlayerFull *player_full = (const EgActorPlayerFull *)&g_egfield_spawn_pos;
             const EgActorModelRes *model_res = g_egactor_spawn_templates[template_index].model_res;
             f32 angle;
 
-            g_egactor_active_spawn_ctx = g_egactor_spawn_ctx_table[slot_index];
-            func_0011E458(spawned, &g_egactor_spawn_templates[template_index], 3, 0, 0, 0);
+            g_egcore_draw_slice_cursor = g_egequip_work_buffer_ptrs[slot_index];
+            EgCore_InitEntitySlot(spawned, &g_egactor_spawn_templates[template_index], 3, 0, 0, 0);
 
-            angle = atan2f(g_egactor_player_transform.pos_x - source_slot->pos.x, g_egactor_player_transform.pos_z - source_slot->pos.z);
-            g_egactor_active_spawn_ctx = saved_ctx;
+            angle = atan2f(g_egfield_spawn_pos.pos_x - source_slot->pos.x, g_egfield_spawn_pos.pos_z - source_slot->pos.z);
+            g_egcore_draw_slice_cursor = saved_ctx;
             spawned->slot_index = (s16)slot_index;
             spawned->entity_flags = source_slot->entity_flags;
             spawned->pos.x = source_slot->pos.x + (sinf(angle) * 1000.0f);
-            spawned->pos.y = g_egactor_player_transform.pos_y - player_full->height_offset;
+            spawned->pos.y = g_egfield_spawn_pos.pos_y - player_full->height_offset;
             spawned->pos.z = source_slot->pos.z + (CRT__cosf(angle) * 1000.0f);
             spawned->pos.w = 1.0f;
             spawned->model_id = model_res->model_id;
             spawned->yaw = source_slot->yaw;
             spawned->rot_w = 1.0f;
-            g_egactor_spawn_ai_states[slot_index].base_scale = model_res->base_scale;
+            g_egcore_model_specs[slot_index].base_scale = model_res->base_scale;
             spawned->scale.x = 1.0f;
             spawned->scale.y = 1.0f;
             spawned->scale.z = 1.0f;
@@ -313,8 +313,8 @@ s32 EgActor_SpawnPartnerEntity(EgActorSpawnSlot *source_slot) {
             spawned->color_r = model_res->color_r;
             spawned->color_b = model_res->color_b;
             spawned->prev_pos = spawned->pos;
-            func_001382C8(spawned);
-            func_001B0488(&spawned->spawn_offset, &g_egactor_spawn_offsets[template_index], 4);
+            EgEquip_InitActorByPattern(spawned);
+            Memory_CopyWords(&spawned->spawn_offset, &g_egactor_spawn_offsets[template_index], 4);
             spawned->active_flag = 1U;
             spawned->ground_y = spawned->pos.y;
             spawned->state_flag = 0U;
@@ -331,7 +331,7 @@ void EgActor_StepAttackMotionA(EgActorEntity *entity, EgActorAiState *ai_state) 
     EgActorAiExt *ai_ext = (EgActorAiExt *)ai_state;
 
     ai_ext->action_id = body->profile->stats->attacks[ai_ext->attack_slot].action_id;
-    func_00120920(entity, (u32)ai_ext->action_id, 0);
+    EgField_UpdateEntityAnim(entity, (u32)ai_ext->action_id, 0);
     EgActor_ApplyMotionStepW3(body);
     EgActor_FinishAttackCooldown(body, ai_ext);
 }
@@ -341,7 +341,7 @@ void EgActor_StepAttackMotionB(EgActorEntity *entity, EgActorAiState *ai_state) 
     EgActorAiExt *ai_ext = (EgActorAiExt *)ai_state;
 
     ai_ext->action_id = body->profile->stats->attacks[ai_ext->attack_slot].action_id;
-    func_00120920(entity, (u32)ai_ext->action_id, 0);
+    EgField_UpdateEntityAnim(entity, (u32)ai_ext->action_id, 0);
     EgActor_ApplyMotionStepW3(body);
     EgActor_FinishAttackCooldown(body, ai_ext);
 }
@@ -352,7 +352,7 @@ void EgActor_StepLeapAttackMotion(EgActorEntity *entity, EgActorAiState *ai_stat
     EgActorMotionCtrl *motion_ctrl;
 
     if (ai_ext->attack_slot != 1U) {
-        func_001AF660(
+        EgWorld_LerpStepWrappedAngleClamped(
             &body->yaw,
             ai_ext->target_yaw,
             body->profile->stats->turn_rate * g_egactor_leap_turn_scale,
@@ -362,13 +362,13 @@ void EgActor_StepLeapAttackMotion(EgActorEntity *entity, EgActorAiState *ai_stat
     }
 
     if (ai_ext->attack_slot == 2U) {
-        func_001AF378(&body->pos_y, body->ground_y, 20.0f);
+        EgWorld_StepFloatTowards(&body->pos_y, body->ground_y, 20.0f);
         body->pos_x += sinf(body->yaw) * 50.0f;
         body->pos_z += CRT__cosf(body->yaw) * 50.0f;
     }
 
     ai_ext->action_id = body->profile->stats->attacks[ai_ext->attack_slot].action_id;
-    func_00120920(entity, (u32)ai_ext->action_id, 1);
+    EgField_UpdateEntityAnim(entity, (u32)ai_ext->action_id, 1);
 
     motion_ctrl = body->motion_ctrl;
     if (motion_ctrl->current_action == ai_ext->action_id && motion_ctrl->frame_index >= motion_ctrl->frame_count) {
@@ -398,8 +398,8 @@ void EgActor_StepTrackingAttackMotion(EgActorEntity *entity, EgActorAiState *ai_
     EgActorAiExt *ai_ext = (EgActorAiExt *)ai_state;
 
     ai_ext->action_id = body->profile->stats->attacks[ai_ext->attack_slot].action_id;
-    func_00120920(entity, (u32)ai_ext->action_id, 0);
-    func_001AF4D0(&body->yaw, ai_ext->target_yaw, (body->profile->stats->turn_rate * g_egactor_melee_turn_scale) * 0.5f);
+    EgField_UpdateEntityAnim(entity, (u32)ai_ext->action_id, 0);
+    EgWorld_StepWrappedAngle(&body->yaw, ai_ext->target_yaw, (body->profile->stats->turn_rate * g_egactor_melee_turn_scale) * 0.5f);
     EgActor_ApplyMotionStepW3(body);
     EgActor_FinishAttackCooldown(body, ai_ext);
 }

@@ -294,8 +294,8 @@ extern void EgRender_UpdateEmitterSlot(EgRenderW12Entity *entity, EgRenderW12Tas
 extern void EgRender_UpdateAmbientParticle(EgRenderW12SlotPool *pool);
 extern void EgRender_EmitAmbientSlotPool(EgRenderW12SlotPool *pool);
 extern void EgRender_UpdateAmbientSlotPool(EgRenderW12SlotPool *pool);
-extern void func_00193BF0(u32 handle, s16 tex_id, s16 x, s16 y, s16 width, s16 height);
-extern void func_00193CA8(
+extern void EgAnim_EnqueueTexUpload(u32 handle, s16 tex_id, s16 x, s16 y, s16 width, s16 height);
+extern void EgAnim_EnqueueWaveTexUpload(
     u32 handle,
     s16 tex_id,
     s16 x,

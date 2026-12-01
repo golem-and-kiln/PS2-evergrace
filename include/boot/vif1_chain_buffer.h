@@ -93,8 +93,8 @@ extern u8 *g_egboot_scratch_bank_ptr_2;
 extern u8 *g_egboot_scratch_bank_ptr_3;
 
 extern void FlushCache(s32 mode);
-extern u8 *func_00106FF0(EgBootDmaTag *tag);
-extern void func_001B0418(void *arena_base, u32 arena_size);
+extern EgBootDmaTag *EgBoot_BuildVif1DefaultPacket(EgBootDmaTag *tag, EgBootDmaTag *packet_tags);
+extern void Memory_ZeroWords(void *arena_base, u32 arena_size);
 
 void EgBoot_ResetSlotTables(void);
 s32 EgBoot_IsVifModeEnabled(void);

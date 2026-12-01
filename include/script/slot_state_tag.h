@@ -54,16 +54,17 @@ typedef struct EgScriptTargetEntity {
     EgScriptTargetCursor target_cursor;
 } EgScriptTargetEntity;
 
-typedef struct EgScriptSideSlot {
-    u8 status;
-    u8 detail[7];
-} EgScriptSideSlot;
+typedef struct EgScriptSideSlotData {
+    u8 category_slots[5];
+    u8 reserved_05[2];
+    u8 equipped_item_id;
+} EgScriptSideSlotData;
 
-typedef struct EgScriptSystemControl {
-    u32 active_side_flags;
-    u8 body_bytes[0x7F];
-    EgScriptSideSlot side_slots[2];
-} EgScriptSystemControl;
+typedef struct EgScriptPartyState {
+    u32 active_side;
+    u8 reserved_04[0x78];
+    EgScriptSideSlotData side_slots[2];
+} EgScriptPartyState;
 
 typedef struct EgScriptPartyStatus {
     u8 header_bytes[0x13];
@@ -71,26 +72,26 @@ typedef struct EgScriptPartyStatus {
 } EgScriptPartyStatus;
 
 extern EgScriptOverlayConfig g_egscript_overlay_config;
-extern s8 g_egscript_slot_tags[80];
+extern s8 g_egactor_lookup_table_b[80];
 extern EgScriptCombatEffectSlot g_egscript_combat_effect_slots[4];
 extern u8 g_egscript_gs_upload_state;
 extern s32 g_egscript_gs_upload_pending;
 extern EgScriptRenderBufferConfig g_egscript_render_buffer_config;
-extern u32 g_egscript_primary_heap_cursor;
-extern u32 g_egscript_secondary_heap_cursor;
+extern u32 g_egcore_draw_pool_cursor;
+extern u32 g_egcore_draw_slice_cursor;
 extern EgScriptRenderSlot *g_egscript_render_slot_pool;
-extern EgScriptSystemControl g_egscript_system_control;
-extern EgScriptPartyStatus g_egscript_party_status;
+extern EgScriptPartyState g_egcore_party_status;
+extern EgScriptPartyStatus g_egcore_hud_overlay;
 
-extern s32 func_0014DD00(s32 side_flag, s32 limit);
-extern s32 func_0014DDA8(s32 side_flag, s32 limit, s32 current_index, s32 direction);
-extern void func_001524A0(s32 wait_mode);
-extern void func_00163620(void);
-extern void func_0016D210(s32 event_type, s32 status_code, s32 side_flag);
-extern void func_0016D528(s32 trigger_flag);
-extern void func_001B0418(void *slot_buffer, s32 word_count);
-extern u32 func_001B05D8(u32 address, s32 alignment);
-extern s32 func_001B0790(s32 channel);
+extern s32 EgActor_FindSlotResult(s32 side_flag, s32 limit);
+extern s32 EgScript_StepActiveSlotItemId(s32 side_flag, s32 limit, s32 current_index, s32 direction);
+extern void EgMenu_DrawTransitionScreen(s32 wait_mode);
+extern void EgMenu_ResetPlayerRigEffects(void);
+extern void FadeSlot_Allocate(s32 event_type, s32 status_code, s32 side_flag);
+extern void EgCombat_UpdateAllRenderSlots(s32 trigger_flag);
+extern void Memory_ZeroWords(void *slot_buffer, s32 word_count);
+extern u32 Memory_AlignUp(u32 address, s32 alignment);
+extern s32 EgUtil_PollCdStream(s32 channel);
 
 void EgScript_InitOverlayState(s32 show_alpha);
 s32 EgScript_AllocSlotTag(s32 tag);

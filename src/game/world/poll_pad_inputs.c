@@ -147,7 +147,7 @@ void EgWorld_PollPadInputsAndSyncSlots(void) {
     f32 clamp_max;
     s32 slot_idx;
 
-    func_001B4BE0();
+    EgUtil_PollPadSlots();
 
     deadzone = g_egworld_w9_stick_deadzone;
     inv_span = g_egworld_w9_stick_inv_span;
@@ -162,7 +162,7 @@ void EgWorld_PollPadInputsAndSyncSlots(void) {
         s32 btn_idx;
 
         if (slot_idx == 0) {
-            func_001A9C98(pad_slot);
+            EgWorld_UpdatePadActuator(pad_slot);
         }
 
         chan_state = EgUtil_GetChannelState(slot_idx, 0);
@@ -335,12 +335,12 @@ void EgWorld_RenderModelPreviewViewport(
     f32 shared_scalar;
 
     g_egcore_gif_cursor = g_egcore_gif_buffers[g_egcore_gif_buffer_index];
-    func_001020E0(0x47, 1, 0, 0, 2, 0, 0, 1, 1);
+    EgBoot_SetGsTest(0x47, 1, 0, 0, 2, 0, 0, 1, 1);
     EgCore_EmitDmaAaLine(rect->x, rect->y, rect->w, rect->h, 0x80, 0, 0);
     EgCore_FlushGifPacket(0x14);
     sceGsSyncPath(0, 0);
 
-    func_001020E0(0x47, 1, 5, 0x80, 1, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 5, 0x80, 1, 0, 0, 1, 3);
     saved_env = g_egfield_env_matrices;
     g_egfield_w8_cam_pos = *cam_pos;
     g_egmenu_fx_zero_vec.x = 0.0f;
@@ -378,23 +378,23 @@ void EgWorld_RenderModelPreviewViewport(
         g_egworld_w7_mesh_ctx.pos_offset.z = (max_span - center_z) + 500.0f;
         g_egworld_w7_mesh_ctx.pos_offset.w = 1.0f;
         g_egworld_w7_mesh_ctx.rot_vec = *rot_vec;
-        func_00106650(&g_egworld_w7_mesh_ctx);
+        EgBoot_UploadNodeEquipTexture(&g_egworld_w7_mesh_ctx);
         sceGsSyncPath(0, 0);
-        func_00106778(&g_egworld_w7_mesh_ctx, 0, EgBoot_UpdateNodeTransformModeB);
+        EgBoot_DispatchNodeRender(&g_egworld_w7_mesh_ctx, 0, EgBoot_UpdateNodeTransformModeB);
     } else if (mode == 3) {
         g_egworld_w7_mesh_ctx.pos_offset.x = -center_x;
         g_egworld_w7_mesh_ctx.pos_offset.y = -center_y;
         g_egworld_w7_mesh_ctx.pos_offset.z = (max_span - center_z) + 500.0f;
         g_egworld_w7_mesh_ctx.pos_offset.w = 1.0f;
         g_egworld_w7_mesh_ctx.rot_vec = *rot_vec;
-        func_00106650(&g_egworld_w7_mesh_ctx);
+        EgBoot_UploadNodeEquipTexture(&g_egworld_w7_mesh_ctx);
         EgField_CancelActiveEntityAction(&g_egworld_w7_mesh_ctx, 1);
-        func_00106778(&g_egworld_w7_mesh_ctx, 0, EgBoot_UpdateNodeTransformFlip);
+        EgBoot_DispatchNodeRender(&g_egworld_w7_mesh_ctx, 0, EgBoot_UpdateNodeTransformFlip);
         sceGsSyncPath(0, 0);
     }
 
     EgBoot_SetGsAlpha(0x42, 0, 1, 0, 1, 0);
-    func_001020E0(0x47, 1, 5, 0x80, 1, 0, 0, 1, 3);
+    EgBoot_SetGsTest(0x47, 1, 5, 0x80, 1, 0, 0, 1, 3);
     EgBoot_SetGsClamp(8, 1, 1, 0, 0, 0, 0);
     eg_world_w9_restore_scissor_dma();
 
@@ -704,7 +704,7 @@ s32 EgWorld_LoadSoundBankSequence(const u8 *seq_data, s32 bgm_id) {
         }
     }
 
-    bank_hw_id = func_001B6CD8();
+    bank_hw_id = EgUtil_FindFreeSoundSlot();
     bank_ptr->bank_id_a = (s16)bank_hw_id;
     if (bgm_id != -1) {
         EgUtil_SetSlotValue((u32)(s32)bank_ptr->bank_id_a, bgm_id);
@@ -712,9 +712,9 @@ s32 EgWorld_LoadSoundBankSequence(const u8 *seq_data, s32 bgm_id) {
 
     load_res = EgUtil_LoadSoundBank(
         slot_idx,
-        eg_w9_ptr_to_u32(hdr_base),
+        (u32)(uintptr_t)hdr_base,
         (u32)size_a,
-        eg_w9_ptr_to_u32(addr_a),
+        (u32)(uintptr_t)addr_a,
         size_b,
         0);
     if (load_res < 0) {
@@ -722,25 +722,25 @@ s32 EgWorld_LoadSoundBankSequence(const u8 *seq_data, s32 bgm_id) {
         if (bgm_id != -1) {
             EgUtil_SetSlotValue((u32)(s32)bank_ptr->bank_id_a, bgm_id);
         }
-        fallback_id = func_001B71D8(slot_idx, hdr_base, (u32)size_a, addr_a, size_b, 0);
+        fallback_id = EgUtil_LoadSoundBankDirect(slot_idx, hdr_base, (u32)size_a, addr_a, size_b, 0);
         bank_ptr->bank_id_a = (s16)fallback_id;
         skip_voice_start = (((u32)fallback_id & 0x8000U) == 0U) ? 1 : 0;
     }
 
     if (flag_val != 0) {
-        bank_ptr->bank_id_b = (s16)func_001B8060(slot_idx, (s32)bank_ptr->bank_id_a, addr_b, flag_val);
+        bank_ptr->bank_id_b = (s16)EgUtil_LoadSoundBankMem(slot_idx, (s32)bank_ptr->bank_id_a, addr_b, flag_val);
         bank_ptr->field_0c = 0;
     } else {
         s32 scaled_vol = (s16)(((g_egworld_w9_bgm_master_vol << 7) - g_egworld_w9_bgm_master_vol) / 100);
-        func_001B7C50((s32)bank_ptr->bank_id_a, 0x64);
-        func_001B7C90((s32)bank_ptr->bank_id_a, scaled_vol);
+        EgUtil_SendSoundSlotCmd1040((s32)bank_ptr->bank_id_a, 0x64);
+        EgUtil_SetSoundSlotVolume((s32)bank_ptr->bank_id_a, scaled_vol);
     }
 
     if (skip_voice_start == 0) {
         if (bgm_id == -1) {
-            func_001B76D8((s32)bank_ptr->bank_id_a, 0);
+            EgUtil_TransferSoundBankToSpu((s32)bank_ptr->bank_id_a, 0);
         } else {
-            func_001B7740((s32)bank_ptr->bank_id_a, 0, bgm_id);
+            EgUtil_CommitSoundBankToSpu((s32)bank_ptr->bank_id_a, 0, bgm_id);
         }
         g_egworld_w9_active_voice_slot = (s32)bank_ptr->bank_id_a;
     }

@@ -21,8 +21,8 @@ void EgCombat_DispatchUnitEvent(EgCombatUnit *unit, s32 unused_kind, s32 unused_
 }
 
 void EgCombat_UpdateScreenMetrics(void) {
-    u32 shifted_offset = g_egcombat_screen_base_y + EGCOMBAT_VRAM_PAGE_OFFSET;
-    u32 span = g_egcombat_screen_span;
+    u32 shifted_offset = g_egboot_main_heap_ptr + EGCOMBAT_VRAM_PAGE_OFFSET;
+    u32 span = g_egcore_draw_pool_cursor;
 
     g_egcombat_screen_metrics.secondary_span = span;
     g_egcombat_screen_metrics.shifted_offset = shifted_offset;
@@ -80,13 +80,13 @@ void EgCombat_SwapPrimaryQueueRows(void) {
 
 void EgCombat_AttachEffectUpdaterA(EgCombatEffectTask *task) {
     if (task->owner->state != EGCOMBAT_EFFECT_STATE_LOCKED) {
-        task->update_fn = EgCombat_UpdateEffectA;
+        task->update_fn = EgMenu_StepDetailPanelClose;
     }
 }
 
 void EgCombat_AttachEffectUpdaterB(EgCombatEffectTask *task) {
     if (task->owner->state != EGCOMBAT_EFFECT_STATE_LOCKED) {
-        task->update_fn = EgCombat_UpdateEffectB;
+        task->update_fn = EgMenu_UpdateEffectPreviewPanel;
     }
 }
 

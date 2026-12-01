@@ -21,9 +21,7 @@ typedef struct EgRenderStaticActiveInfo {
     EgRenderStaticDetail *detail_24;
 } EgRenderStaticActiveInfo;
 
-extern f32 EgRender_Sinf(f32 angle);
-extern f32 EgRender_Cosf(f32 angle);
-extern f32 EgRender_Sqrtf(f32 value);
+extern f32 sqrtf(f32 value);
 
 s32 EgRender_StepDynamicStaticMotionAnim(void *unused_ctx, EgRenderMotionAnimNode *motion_anim_node);
 s32 EgRender_FindNthNearestStaticHost(EgRenderVec4f *origin, s32 rank_index);

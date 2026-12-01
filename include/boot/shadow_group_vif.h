@@ -216,18 +216,18 @@ extern void EgBoot_UploadGsTexture(
     s32 height,
     s32 psm);
 extern void *EgAnim_InitGridSpritesB(u16 packed_id, void *dst);
-extern void func_00111F28(EgBootW16SceneNode220 *node, u32 tbp_addr, u32 flags, f32 shadow_scale);
-extern void func_00112368(
+extern void EgCore_RenderEntityModel(EgBootW16SceneNode220 *node, u32 tbp_addr, u32 flags, f32 shadow_scale);
+extern void EgCore_DrawEntityMeshPass(
     EgBootW16SceneNode220 *parent,
     EgBootW16SceneNode *child,
     u32 render_target_addr,
     u32 flags,
     f32 scale);
-extern void func_00112A60(
+extern void EgCore_DrawEntityShadowVolume(
     EgBootW16SceneNode200 *ent,
     const EgBootW16SceneNode220 *node,
     f32 shadow_scale);
-extern void func_00112D90(
+extern void EgCore_DrawEntityShadowProjective(
     EgBootW16SceneNode220 *node,
     const EgBootW16Vec4 *target_pos,
     f32 scale);
@@ -239,10 +239,6 @@ static inline EgBootW16Qword *egboot_w16_gif_buf(u32 buf_idx) {
 
 static inline void *egboot_w16_scratchpad_ptr(void) {
     return (void *)(uintptr_t)EGBOOT_W16_SCRATCHPAD_ADDR;
-}
-
-static inline u32 egboot_w16_ptr_to_u32(const void *ptr) {
-    return (u32)(uintptr_t)ptr;
 }
 
 static inline u32 egboot_w16_qwc_diff(const EgBootW16Qword *end_ptr, const EgBootW16Qword *base_ptr) {

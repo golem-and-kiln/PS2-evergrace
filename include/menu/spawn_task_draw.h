@@ -41,7 +41,10 @@ typedef struct EgMenuEntityFull {
 
 typedef struct EgMenuSubEntity {
     u8 pad_head[0x110];
-    s32 active;
+    union {
+        s32 active;
+        void *rig_part;
+    };
     u8 pad_tail[0x3C];
 } EgMenuSubEntity;
 
@@ -54,7 +57,14 @@ typedef struct EgMenuRenderCommand {
 } EgMenuRenderCommand;
 
 typedef struct EgMenuRootContext {
-    EgMenuSubEntity header;
+    union {
+        struct {
+            f32 x;
+            f32 y;
+            f32 z;
+        };
+        EgMenuSubEntity header;
+    };
     EgMenuRenderCommand cmd;
     u8 pad_ctx[0x128];
     f32 scale_a;
@@ -113,16 +123,16 @@ typedef struct EgMenuCallbackTable {
 } EgMenuCallbackTable;
 
 extern EgMenuEntityFull g_egmenu_task_entities[EG_MENU_TASK_COUNT];
-extern EgMenuRootContext g_egmenu_root_context;
-extern EgMenuSubEntity g_egmenu_sub_entities[EG_MENU_SUB_ENTITY_COUNT];
+extern EgMenuRootContext g_egfield_spawn_pos;
+extern EgMenuSubEntity g_egfield_equip_slots[];
 extern EgMenuCallbackTable g_egmenu_callback_table;
 extern EgMenuTaskUpdateCallback g_egmenu_default_task_cb;
-extern s32 g_egmenu_suppress_draw;
+extern s32 g_egcore_overlay_locked;
 
-extern s32 EgMenu_ComputeDrawTransform(EgMenuDrawPacketFull *packet, EgMenuRootContext *root_ctx);
-extern s32 EgMenu_CheckPacketVisibility(EgMenuVec4 *vec_in, EgMenuRootContext *root_ctx, EgMenuVec4 *vec_out, EgMenuVec4 *stack_vec, f32 depth, f32 scale_b, f32 scale_a);
-extern void EgMenu_SubmitDrawPacket(EgMenuEntityFull *entity, EgMenuRootContext *root_ctx, EgMenuDrawPacketFull *packet, EgMenuVec4 *stack_vec);
-extern void EgMenu_FlushDrawPacket(EgMenuDrawPacketFull *packet);
+extern s32 EgActor_ComputeHitDamage(EgMenuDrawPacketFull *packet, EgMenuRootContext *root_ctx);
+extern s32 EgEquip_TestCylinderSegment(EgMenuVec4 *vec_in, EgMenuRootContext *root_ctx, EgMenuVec4 *vec_out, EgMenuVec4 *stack_vec, f32 depth, f32 scale_b, f32 scale_a);
+extern void EgActor_SpawnImpactEffect(EgMenuEntityFull *entity, EgMenuRootContext *root_ctx, EgMenuDrawPacketFull *packet, EgMenuVec4 *stack_vec);
+extern void EgAnim_EnqueueRenderPacket(EgMenuDrawPacketFull *packet);
 extern void EgMenu_ProcessDrawPacketStage2(EgMenuDrawPacketFull *packet);
 extern void EgMenu_ProcessDrawPacketStage3(EgMenuDrawPacketFull *packet);
 extern void EgMenu_ProcessDrawPacketStage4(EgMenuDrawPacketFull *packet);

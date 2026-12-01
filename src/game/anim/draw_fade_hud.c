@@ -25,7 +25,7 @@ void EgAnim_RenderStreamOverlay(void) {
         return;
     }
 
-    func_00192818(
+    EgAnim_DrawTextGrid(
         mon->glyph_buf_c8,
         mon->attr_buf_488,
         g_eganim_stream_box_x,
@@ -121,7 +121,7 @@ void EgAnim_ProcessDrawQueue(void) {
                 0x13
             );
         } else if (mode == 2U) {
-            func_001030E8(
+            EgBoot_CopyGsVramImage(
                 (s32)entry->tbp_04,
                 (s32)entry->val_06,
                 (s32)entry->w_08,
@@ -214,7 +214,7 @@ void EgAnim_RecalcPartyEquipStats(void) {
 
     for (i = 4; i >= 0; i--) {
         party_idx = (s32)(g_egcore_party_status.flags_00 & 1U);
-        slot_counts[i] = func_0014EEE8(i, (s32)g_eganim_overlay_bank_slots[party_idx][i], 2);
+        slot_counts[i] = EgScript_GetOrSetSlotBrokenFlag(i, (s32)g_eganim_overlay_bank_slots[party_idx][i], 2);
     }
 
     div0 = slot_counts[0] * 3 + 1;
@@ -623,7 +623,7 @@ void EgAnim_UpdateStatusTimersAndRegen(void) {
     rem = g_egequip_default_state_id % 1800U;
     for (i = 4; i >= 0; i--) {
         if (rem == (u32)(s32)g_egcore_hud_overlay.timer_targets[i]) {
-            func_0014E490(i, 2, 0);
+            EgScript_UpdateEquipDurability(i, 2, 0);
         }
     }
 
@@ -934,7 +934,7 @@ EgAnimW7DetailSpriteWidget *EgAnim_CreateDetailSpriteWidget(
     rect.y = pos_y - 2;
     rect.w = 0x5E;
     rect.h = 0x5E;
-    widget->panel = func_001A1D18(&rect, 0x00C0A020U, 0x00605010U, 0x00101010U, layer_z);
+    widget->panel = EgWorld_CreateWindowRectTask(&rect, 0x00C0A020U, 0x00605010U, 0x00101010U, layer_z);
 
     icon_id = g_eganim_icon_lookup[item_id];
     slot_mod = item_id % 15;
@@ -954,7 +954,7 @@ EgAnimW7DetailSpriteWidget *EgAnim_CreateDetailSpriteWidget(
 
     widget->tex0_20 = tex0;
     eganim_w7_write_tex0_at(tex_entry, tex0);
-    func_00121778(tex_entry);
+    EgField_UploadTexAndClut(tex_entry);
 
     if (init_now != 0) {
         TaskNode_ResetTransform(widget->panel);

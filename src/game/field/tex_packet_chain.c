@@ -41,7 +41,7 @@ static s32 EgField_CanUseActiveEquipSkill(void) {
     u8 hud_slot = g_egcore_hud_overlay.active_slot[parity];
     u8 item_id = g_egcore_party_status.slot_7c[parity][hud_slot];
 
-    return (func_0014EEE8((s32)hud_slot, (u32)item_id, 2) == 0) ? 1 : 0;
+    return (EgScript_GetOrSetSlotBrokenFlag((s32)hud_slot, (u32)item_id, 2) == 0) ? 1 : 0;
 }
 
 static void EgField_CollectShadowPass(
