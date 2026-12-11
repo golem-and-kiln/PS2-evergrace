@@ -53,6 +53,8 @@ Compiled Windows/Linux PC port builds and mods for **Evergrace** will be publish
 
 ## Legal & Clean-Room Notice
 
+This is an unofficial clean-room project and is not affiliated with or endorsed by the original publisher or rights holders.
+
 This repository contains **no copyrighted game assets, retail binaries, raw disassembly, static recompilation output, or Sony SDK files**.
 
 To verify or build against the target binary locally, you must provide your own legally dumped NTSC-U copy of *Evergrace* (`SLUS_200.16`) matching:
