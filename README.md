@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>Evergrace (SLUS-20016) — Semantic C99 Decompilation</h1>
+  <h1>Evergrace (SLUS-20016) — Golem Project</h1>
   <p>
     <img src="docs/progress/badge-progress.svg" alt="Progress Status" />
     <img src="docs/progress/badge-named.svg" alt="Named Symbols" />
@@ -10,7 +10,7 @@
 
 ---
 
-Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, and hardware documentation for **Evergrace** (NTSC-U, `SLUS_200.16`).
+**`evergrace-golem`** is the Golem repository for **Evergrace** (NTSC-U, `SLUS_200.16`) — housing its clean-room semantic C99 decompilation, recovered type definitions, symbol maps, hardware docs, PC port builds, and mods for **Golem Play**.
 
 > **Start Here:** New to this codebase? Read the plain-English **[Explorer's Guide (`docs/GUIDE.md`)](docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
@@ -46,6 +46,10 @@ Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, 
 - `config/` — Symbol tables (`symbol_addrs.txt`), function catalogs, and override manifests
 - `docs/` — Explorer's Guide (`GUIDE.md`), architecture notes, hardware atlases, and progress badges
 - `bridge/` — Auto-generated ABI glue connecting C99 units to a local recompiler (no manual editing needed)
+
+## PC Port & Golem Play Releases
+
+Compiled Windows/Linux PC port builds and mods for **Evergrace** will be published via this repository's GitHub Releases for automatic installation and updates in **Golem Play** (paired with your own legally dumped NTSC-U `SLUS_200.16` disc image).
 
 ## Legal & Clean-Room Notice
 
