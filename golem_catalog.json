@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "gameId": "ps2-evergrace",
+  "gameKey": "evergrace",
+  "displayTitle": "Evergrace",
+  "platform": "ps2",
+  "platformLabel": "PlayStation 2",
+  "releaseDate": "2000-04-27",
+  "releaseYear": "2000",
+  "developer": "FromSoftware",
+  "publisher": "FromSoftware",
+  "genre": "Action RPG",
+  "summary": "Evergrace is a 2000 action role-playing game developed by FromSoftware for the PlayStation 2 following Darius and Sharline across the fallen empire of Edinbury.",
+  "libretroSystem": "Sony_-_PlayStation_2",
+  "libretroName": "Evergrace (USA)",
+  "wikipediaSlug": "EverGrace",
+  "steamGridDbGameId": 5258768
+}
