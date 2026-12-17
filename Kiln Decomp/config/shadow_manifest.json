@@ -1,0 +1,396 @@
+{
+  "platform": "ps2",
+  "float_epsilon": 0.0001,
+  "functions": [
+    {
+      "name": "Math_StepTowardS8",
+      "address": "0x001AEF58",
+      "oracle_symbol": "sub_001AEF58",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "target",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "current",
+          "type": "s8 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": true
+        },
+        {
+          "name": "step",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "Math_StepTowardU8",
+      "address": "0x001AF060",
+      "oracle_symbol": "sub_001AF060",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "target",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "current",
+          "type": "u8 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": true
+        },
+        {
+          "name": "step",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "Math_StepTowardS16",
+      "address": "0x001AF168",
+      "oracle_symbol": "sub_001AF168",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "target",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "current",
+          "type": "s16 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": true
+        },
+        {
+          "name": "step",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "Math_StepTowardS32",
+      "address": "0x001AF270",
+      "oracle_symbol": "sub_001AF270",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "target",
+          "type": "s32",
+          "reg_kind": "gpr"
+        },
+        {
+          "name": "current",
+          "type": "s32 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": true
+        },
+        {
+          "name": "step",
+          "type": "s32",
+          "reg_kind": "gpr"
+        }
+      ]
+    },
+    {
+      "name": "MovieOut_IsQueueEmpty",
+      "address": "0x001B36D0",
+      "oracle_symbol": "sub_001B36D0",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "queue",
+          "type": "const EgMovieOutQueue *",
+          "reg_kind": "ptr",
+          "struct_size": 20,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "EgUtil_IsThresholdReached",
+      "address": "0x001B1948",
+      "oracle_symbol": "sub_001B1948",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "state",
+          "type": "const EgUtilThresholdState *",
+          "reg_kind": "ptr",
+          "struct_size": 84,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "EgUtil_ResetRingBuffer",
+      "address": "0x001B1560",
+      "oracle_symbol": "sub_001B1560",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "ring",
+          "type": "EgUtilRingBuffer *",
+          "reg_kind": "ptr",
+          "struct_size": 327692,
+          "inout": true
+        }
+      ]
+    },
+    {
+      "name": "MovieVideo_ResetStatus",
+      "address": "0x001b30e0",
+      "oracle_symbol": "sub_001b30e0",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "video_state",
+          "type": "EgUtilW14MovieVideoState *",
+          "reg_kind": "ptr",
+          "struct_size": 184,
+          "inout": true
+        }
+      ]
+    },
+    {
+      "name": "MovieVideo_RequestStop",
+      "address": "0x001b3120",
+      "oracle_symbol": "sub_001b3120",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "video_state",
+          "type": "EgUtilW14MovieVideoState *",
+          "reg_kind": "ptr",
+          "struct_size": 184,
+          "inout": true
+        }
+      ]
+    },
+    {
+      "name": "MovieVideo_GetStatus",
+      "address": "0x001b3130",
+      "oracle_symbol": "sub_001b3130",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "video_state",
+          "type": "const EgUtilW14MovieVideoState *",
+          "reg_kind": "ptr",
+          "struct_size": 184,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "MovieOut_Reset",
+      "address": "0x001b36c0",
+      "oracle_symbol": "sub_001b36c0",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "ring_state",
+          "type": "EgUtilW14MovieRingState *",
+          "reg_kind": "ptr",
+          "struct_size": 20,
+          "inout": true
+        }
+      ]
+    },
+    {
+      "name": "MovieOut_IsEmpty",
+      "address": "0x001b37b0",
+      "oracle_symbol": "sub_001b37b0",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "ring_state",
+          "type": "const EgUtilW14MovieRingState *",
+          "reg_kind": "ptr",
+          "struct_size": 20,
+          "inout": false
+        }
+      ]
+    },
+    {
+      "name": "Movie_OnMpegDefaultCb",
+      "address": "0x001b3430",
+      "oracle_symbol": "sub_001b3430",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": []
+    },
+    {
+      "name": "EgWorld_StepFloatTowards",
+      "address": "0x001AF378",
+      "oracle_symbol": "sub_001AF378",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": true
+        },
+        {
+          "name": "target",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "step",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "EgWorld_LerpStepFloatTowards",
+      "address": "0x001AF400",
+      "oracle_symbol": "sub_001AF400",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32 *",
+          "reg_kind": "ptr",
+          "struct_size": 4,
+          "inout": true
+        },
+        {
+          "name": "target",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "ratio",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "min_step",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "EgWorld_LerpStepFloatClamped",
+      "address": "0x001AF460",
+      "oracle_symbol": "sub_001AF460",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        {
+          "name": "value",
+          "type": "f32 *",
+          "reg_kind": "ptr",
+          "struct_size": 4,
+          "inout": true
+        },
+        {
+          "name": "target",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "ratio",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "min_step",
+          "type": "f32",
+          "reg_kind": "fpr"
+        },
+        {
+          "name": "max_step",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "EgField_EvalHermiteVec4",
+      "address": "0x001216E0",
+      "oracle_symbol": "sub_001216E0",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        {
+          "name": "out_vec",
+          "type": "EgFieldW8Vec4 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": true
+        },
+        {
+          "name": "p0",
+          "type": "const EgFieldW8Vec4 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": false
+        },
+        {
+          "name": "p1",
+          "type": "const EgFieldW8Vec4 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": false
+        },
+        {
+          "name": "m0",
+          "type": "const EgFieldW8Vec4 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": false
+        },
+        {
+          "name": "m1",
+          "type": "const EgFieldW8Vec4 *",
+          "reg_kind": "ptr",
+          "struct_size": 16,
+          "inout": false
+        },
+        {
+          "name": "t",
+          "type": "f32",
+          "reg_kind": "fpr"
+        }
+      ]
+    },
+    {
+      "name": "EgEquip_ReturnZero",
+      "address": "0x001395C0",
+      "oracle_symbol": "sub_001395C0",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": []
+    }
+  ]
+}

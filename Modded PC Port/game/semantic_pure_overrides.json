@@ -1,0 +1,384 @@
+{
+  "platform": "ps2",
+  "sources": [
+    "src/game/core_utils.c",
+    "src/game/math_and_data.c"
+  ],
+  "extracted_sources": [
+    {
+      "file": "src/game/core/quad_viewport_probe.c",
+      "functions": ["EgCore_IsIndexedQuadInViewport"]
+    },
+    {
+      "file": "src/game/field/upload_tex_clut.c",
+      "functions": ["EgField_EvalHermiteVec4"]
+    },
+    {
+      "file": "src/game/menu/create_node_draw.c",
+      "functions": ["EgMenu_FormatSignedInt"]
+    },
+    {
+      "file": "src/game/menu/slot_task_alloc.c",
+      "functions": ["EgMenu_LagrangeInterpolate"]
+    },
+    {
+      "file": "src/game/render/stream_read_packet.c",
+      "functions": ["EgRender_DecrementCounterNode"]
+    },
+    {
+      "file": "src/game/anim/cmd_camera_offset.c",
+      "functions": ["EgAnim_CmdSetChannelFloatFromInt"]
+    },
+    {
+      "file": "src/game/anim/op_table_float.c",
+      "functions": [
+        "EgAnim_OpFloatToIntRegister",
+        "EgAnim_OpAbsIntRegister",
+        "EgAnim_OpAbsFloatRegister"
+      ]
+    },
+    {
+      "file": "src/game/world/fade_flag_channel.c",
+      "functions": ["EgWorld_StepFloatTowards"]
+    },
+    {
+      "file": "src/game/util/channel_start_trigger.c",
+      "functions": [
+        "EgUtil_FillWords",
+        "EgUtil_IsThresholdReached",
+        "EgUtil_ResetRingBuffer"
+      ]
+    },
+    {
+      "file": "src/game/util/queue_card_op.c",
+      "functions": ["EgUtil_UpdateButtonRepeat"]
+    },
+    {
+      "file": "src/game/util/mc_queue_movie.c",
+      "statics": ["egutil_w6_copy_split_span"],
+      "functions": [
+        "EgUtil_CopyVideoRingBuffers",
+        "EgUtil_CopyAudioRingBuffers"
+      ]
+    }
+  ],
+  "include_dirs": [
+    "include",
+    "src/game"
+  ],
+  "float_epsilon": 0.0001,
+  "functions": [
+    {
+      "name": "Memory_ZeroWords",
+      "address": "0x001B0418",
+      "oracle_symbol": "sub_001B0418_0x1b0418",
+      "return_type": "void",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "dst", "type": "u32 *", "reg_kind": "ptr", "struct_size": 16, "inout": true },
+        { "name": "word_count", "type": "u32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "Memory_CopyWords",
+      "address": "0x001B0488",
+      "oracle_symbol": "sub_001B0488_0x1b0488",
+      "return_type": "void",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "dst", "type": "u32 *", "reg_kind": "ptr", "struct_size": 16, "inout": true },
+        { "name": "src", "type": "const u32 *", "reg_kind": "ptr", "struct_size": 16, "inout": false },
+        { "name": "word_count", "type": "u32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "Memory_AlignUp",
+      "address": "0x001B05D8",
+      "oracle_symbol": "sub_001B05D8_0x1b05d8",
+      "return_type": "u32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        { "name": "value", "type": "u32", "reg_kind": "gpr" },
+        { "name": "alignment", "type": "u32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "Memory_CopyBytes",
+      "address": "0x001B04C0",
+      "oracle_symbol": "sub_001B04C0_0x1b04c0",
+      "return_type": "void",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "dst", "type": "u8 *", "reg_kind": "ptr", "struct_size": 16, "inout": true },
+        { "name": "src", "type": "const u8 *", "reg_kind": "ptr", "struct_size": 16, "inout": false },
+        { "name": "byte_count", "type": "u32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "Memory_SwapWords",
+      "address": "0x001B0568",
+      "oracle_symbol": "sub_001B0568_0x1b0568",
+      "return_type": "void",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "first", "type": "u32 *", "reg_kind": "ptr", "struct_size": 16, "inout": true },
+        { "name": "second", "type": "u32 *", "reg_kind": "ptr", "struct_size": 16, "inout": true },
+        { "name": "word_count", "type": "u32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "Math_StepTowardS8",
+      "address": "0x001AEF58",
+      "oracle_symbol": "sub_001AEF58_0x1aef58",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "target", "type": "s32", "reg_kind": "gpr" },
+        { "name": "current", "type": "s8 *", "reg_kind": "ptr", "struct_size": 1, "inout": true },
+        { "name": "step", "type": "s32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "Math_StepTowardU8",
+      "address": "0x001AF060",
+      "oracle_symbol": "sub_001AF060_0x1af060",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "target", "type": "s32", "reg_kind": "gpr" },
+        { "name": "current", "type": "u8 *", "reg_kind": "ptr", "struct_size": 1, "inout": true },
+        { "name": "step", "type": "s32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "Math_StepTowardS16",
+      "address": "0x001AF168",
+      "oracle_symbol": "sub_001AF168_0x1af168",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "target", "type": "s32", "reg_kind": "gpr" },
+        { "name": "current", "type": "s16 *", "reg_kind": "ptr", "struct_size": 2, "inout": true },
+        { "name": "step", "type": "s32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "Math_StepTowardS32",
+      "address": "0x001AF270",
+      "oracle_symbol": "sub_001AF270_0x1af270",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "target", "type": "s32", "reg_kind": "gpr" },
+        { "name": "current", "type": "s32 *", "reg_kind": "ptr", "struct_size": 4, "inout": true },
+        { "name": "step", "type": "s32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "MovieOut_IsQueueEmpty",
+      "address": "0x001B36D0",
+      "oracle_symbol": "sub_001B36D0_0x1b36d0",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "queue", "type": "const EgMovieOutQueue *", "reg_kind": "ptr", "struct_size": 20, "inout": false }
+      ]
+    },
+    {
+      "name": "EgCore_IsIndexedQuadInViewport",
+      "address": "0x00115008",
+      "oracle_symbol": "sub_00115008_0x115008",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        { "name": "start", "type": "const EgCoreIndexedVert *", "reg_kind": "ptr" },
+        { "name": "end", "type": "const EgCoreIndexedVert *", "reg_kind": "ptr" },
+        { "name": "coords", "type": "const EgCoreScreenVec *", "reg_kind": "ptr" }
+      ]
+    },
+    {
+      "name": "EgField_EvalHermiteVec4",
+      "address": "0x001216E0",
+      "oracle_symbol": "sub_001216E0_0x1216e0",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "out_vec", "type": "EgFieldW8Vec4 *", "reg_kind": "ptr", "struct_size": 16, "inout": true },
+        { "name": "p0", "type": "const EgFieldW8Vec4 *", "reg_kind": "ptr" },
+        { "name": "p1", "type": "const EgFieldW8Vec4 *", "reg_kind": "ptr" },
+        { "name": "m0", "type": "const EgFieldW8Vec4 *", "reg_kind": "ptr" },
+        { "name": "m1", "type": "const EgFieldW8Vec4 *", "reg_kind": "ptr" },
+        { "name": "t", "type": "f32", "reg_kind": "fpr" }
+      ]
+    },
+    {
+      "name": "EgMenu_FormatSignedInt",
+      "address": "0x00164518",
+      "oracle_symbol": "sub_00164518_0x164518",
+      "return_type": "void",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "buf", "type": "char *", "reg_kind": "ptr" },
+        { "name": "value", "type": "s32", "reg_kind": "gpr" },
+        { "name": "width", "type": "s32", "reg_kind": "gpr" },
+        { "name": "show_plus", "type": "s32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "EgMenu_LagrangeInterpolate",
+      "address": "0x00179AF8",
+      "oracle_symbol": "sub_00179AF8_0x179af8",
+      "return_type": "f32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        { "name": "x_values", "type": "const f32 *", "reg_kind": "ptr" },
+        { "name": "y_values", "type": "const f32 *", "reg_kind": "ptr" },
+        { "name": "count", "type": "s32", "reg_kind": "gpr" },
+        { "name": "target_x", "type": "f32", "reg_kind": "fpr" }
+      ]
+    },
+    {
+      "name": "EgRender_DecrementCounterNode",
+      "address": "0x0018E398",
+      "oracle_symbol": "sub_0018E398_0x18e398",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "unused_ctx", "type": "void *", "reg_kind": "ptr" },
+        { "name": "node", "type": "EgRenderCounterNode *", "reg_kind": "ptr", "struct_size": 68, "inout": true }
+      ]
+    },
+    {
+      "name": "EgAnim_CmdSetChannelFloatFromInt",
+      "address": "0x00191878",
+      "oracle_symbol": "sub_00191878_0x191878",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "channel", "type": "EgAnimMotionChannel *", "reg_kind": "ptr", "struct_size": 160, "inout": true },
+        { "name": "command", "type": "EgAnimScriptCommand *", "reg_kind": "ptr", "struct_size": 68, "inout": true }
+      ]
+    },
+    {
+      "name": "EgAnim_OpFloatToIntRegister",
+      "address": "0x001918A0",
+      "oracle_symbol": "sub_001918A0_0x1918a0",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "script_ctx", "type": "EgAnimW6ScriptCtx *", "reg_kind": "ptr", "struct_size": 160, "inout": true },
+        { "name": "node", "type": "EgAnimW6FloatRegOp *", "reg_kind": "ptr", "struct_size": 68, "inout": true }
+      ]
+    },
+    {
+      "name": "EgAnim_OpAbsIntRegister",
+      "address": "0x00191BC8",
+      "oracle_symbol": "sub_00191BC8_0x191bc8",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "script_ctx", "type": "EgAnimW6ScriptCtx *", "reg_kind": "ptr", "struct_size": 160, "inout": true },
+        { "name": "node", "type": "EgAnimW6IntRegOp *", "reg_kind": "ptr", "struct_size": 68, "inout": true }
+      ]
+    },
+    {
+      "name": "EgAnim_OpAbsFloatRegister",
+      "address": "0x00191BF0",
+      "oracle_symbol": "sub_00191BF0_0x191bf0",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "script_ctx", "type": "EgAnimW6ScriptCtx *", "reg_kind": "ptr", "struct_size": 160, "inout": true },
+        { "name": "node", "type": "EgAnimW6FloatRegOp *", "reg_kind": "ptr", "struct_size": 68, "inout": true }
+      ]
+    },
+    {
+      "name": "EgWorld_StepFloatTowards",
+      "address": "0x001AF378",
+      "oracle_symbol": "sub_001AF378_0x1af378",
+      "return_type": "s32",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "value", "type": "f32 *", "reg_kind": "ptr", "struct_size": 4, "inout": true },
+        { "name": "target", "type": "f32", "reg_kind": "fpr" },
+        { "name": "step", "type": "f32", "reg_kind": "fpr" }
+      ]
+    },
+    {
+      "name": "EgUtil_FillWords",
+      "address": "0x001B0530",
+      "oracle_symbol": "sub_001B0530_0x1b0530",
+      "return_type": "void",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "dst", "type": "u32 *", "reg_kind": "ptr" },
+        { "name": "fill_value", "type": "u32", "reg_kind": "gpr" },
+        { "name": "word_count", "type": "u32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "EgUtil_IsThresholdReached",
+      "address": "0x001B1948",
+      "oracle_symbol": "sub_001B1948_0x1b1948",
+      "return_type": "s32",
+      "verify_mode": "shadow_pure",
+      "args": [
+        { "name": "state", "type": "const EgUtilThresholdState *", "reg_kind": "ptr" }
+      ]
+    },
+    {
+      "name": "EgUtil_ResetRingBuffer",
+      "address": "0x001B1560",
+      "oracle_symbol": "sub_001B1560_0x1b1560",
+      "return_type": "void",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "ring", "type": "EgUtilRingBuffer *", "reg_kind": "ptr" }
+      ]
+    },
+    {
+      "name": "EgUtil_UpdateButtonRepeat",
+      "address": "0x001B4A78",
+      "oracle_symbol": "sub_001B4A78_0x1b4a78",
+      "return_type": "void",
+      "verify_mode": "shadow_struct",
+      "args": [
+        { "name": "input", "type": "EgUtilInputRepeatState *", "reg_kind": "ptr", "struct_size": 358, "inout": true }
+      ]
+    },
+    {
+      "name": "EgUtil_CopyVideoRingBuffers",
+      "address": "0x001B1428",
+      "oracle_symbol": "sub_001B1428_0x1b1428",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "dst_a", "type": "u8 *", "reg_kind": "ptr" },
+        { "name": "cap_a", "type": "s32", "reg_kind": "gpr" },
+        { "name": "dst_b", "type": "u8 *", "reg_kind": "ptr" },
+        { "name": "cap_b", "type": "s32", "reg_kind": "gpr" },
+        { "name": "src_a", "type": "const u8 *", "reg_kind": "ptr" },
+        { "name": "len_a", "type": "s32", "reg_kind": "gpr" },
+        { "name": "src_b", "type": "const u8 *", "reg_kind": "ptr" },
+        { "name": "len_b", "type": "s32", "reg_kind": "gpr" }
+      ]
+    },
+    {
+      "name": "EgUtil_CopyAudioRingBuffers",
+      "address": "0x001B3528",
+      "oracle_symbol": "sub_001B3528_0x1b3528",
+      "return_type": "s32",
+      "verify_mode": "trace_only",
+      "args": [
+        { "name": "dst_a", "type": "u8 *", "reg_kind": "ptr" },
+        { "name": "cap_a", "type": "s32", "reg_kind": "gpr" },
+        { "name": "dst_b", "type": "u8 *", "reg_kind": "ptr" },
+        { "name": "cap_b", "type": "s32", "reg_kind": "gpr" },
+        { "name": "src_a", "type": "const u8 *", "reg_kind": "ptr" },
+        { "name": "len_a", "type": "s32", "reg_kind": "gpr" },
+        { "name": "src_b", "type": "const u8 *", "reg_kind": "ptr" },
+        { "name": "len_b", "type": "s32", "reg_kind": "gpr" }
+      ]
+    }
+  ]
+}
