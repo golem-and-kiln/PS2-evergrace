@@ -18,7 +18,7 @@
 
 ---
 
-> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`Kiln Decomp/docs/GUIDE.md`)](Kiln%20Decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
+> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`kiln_decomp/docs/GUIDE.md`)](kiln_decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
 ## Kiln Decomp Progress
 
@@ -28,20 +28,20 @@
 
 | Folder | Files | Purpose |
 |---|---:|---|
-| [`Kiln Decomp/src/game/actor/`](Kiln%20Decomp/src/game/actor/) | 11 | Actor allocation, movement weights, hit effects, and entity spawning |
-| [`Kiln Decomp/src/game/ai/`](Kiln%20Decomp/src/game/ai/) | 3 | Enemy/NPC behavior states, pathing, and encounter drops |
-| [`Kiln Decomp/src/game/anim/`](Kiln%20Decomp/src/game/anim/) | 15 | Animation command streams, HUD/text layout tasks, and timing |
-| [`Kiln Decomp/src/game/boot/`](Kiln%20Decomp/src/game/boot/) | 21 | Main loop, display setup, DMA, and scene submission |
-| [`Kiln Decomp/src/game/combat/`](Kiln%20Decomp/src/game/combat/) | 7 | Action timelines, hit detection, and combat prompt flow |
-| [`Kiln Decomp/src/game/core/`](Kiln%20Decomp/src/game/core/) | 19 | Core engine tasks, draw slots, overlays, and mesh submission |
-| [`Kiln Decomp/src/game/equip/`](Kiln%20Decomp/src/game/equip/) | 14 | Weapons, armor, equipment stats, and attachment visuals |
-| [`Kiln Decomp/src/game/field/`](Kiln%20Decomp/src/game/field/) | 12 | Field exploration, player movement, and area interactions |
-| [`Kiln Decomp/src/game/menu/`](Kiln%20Decomp/src/game/menu/) | 13 | Pause menus, inventory UI, status screens, and dialog panels |
-| [`Kiln Decomp/src/game/render/`](Kiln%20Decomp/src/game/render/) | 14 | Scene rendering, particle emitters, lighting, and draw queues |
-| [`Kiln Decomp/src/game/script/`](Kiln%20Decomp/src/game/script/) | 11 | Event scripts, stage triggers, and object state controllers |
-| [`Kiln Decomp/src/game/stage/`](Kiln%20Decomp/src/game/stage/) | 5 | Stage/level loading, fog, ambient lighting, and area setup |
-| [`Kiln Decomp/src/game/util/`](Kiln%20Decomp/src/game/util/) | 17 | Shared helpers, utilities, and low-level runtime support |
-| [`Kiln Decomp/src/game/world/`](Kiln%20Decomp/src/game/world/) | 16 | World state, sound bank/save tasks, and channel management |
+| [`kiln_decomp/src/game/actor/`](kiln_decomp/src/game/actor/) | 11 | Actor allocation, movement weights, hit effects, and entity spawning |
+| [`kiln_decomp/src/game/ai/`](kiln_decomp/src/game/ai/) | 3 | Enemy/NPC behavior states, pathing, and encounter drops |
+| [`kiln_decomp/src/game/anim/`](kiln_decomp/src/game/anim/) | 15 | Animation command streams, HUD/text layout tasks, and timing |
+| [`kiln_decomp/src/game/boot/`](kiln_decomp/src/game/boot/) | 21 | Main loop, display setup, DMA, and scene submission |
+| [`kiln_decomp/src/game/combat/`](kiln_decomp/src/game/combat/) | 7 | Action timelines, hit detection, and combat prompt flow |
+| [`kiln_decomp/src/game/core/`](kiln_decomp/src/game/core/) | 19 | Core engine tasks, draw slots, overlays, and mesh submission |
+| [`kiln_decomp/src/game/equip/`](kiln_decomp/src/game/equip/) | 14 | Weapons, armor, equipment stats, and attachment visuals |
+| [`kiln_decomp/src/game/field/`](kiln_decomp/src/game/field/) | 12 | Field exploration, player movement, and area interactions |
+| [`kiln_decomp/src/game/menu/`](kiln_decomp/src/game/menu/) | 13 | Pause menus, inventory UI, status screens, and dialog panels |
+| [`kiln_decomp/src/game/render/`](kiln_decomp/src/game/render/) | 14 | Scene rendering, particle emitters, lighting, and draw queues |
+| [`kiln_decomp/src/game/script/`](kiln_decomp/src/game/script/) | 11 | Event scripts, stage triggers, and object state controllers |
+| [`kiln_decomp/src/game/stage/`](kiln_decomp/src/game/stage/) | 5 | Stage/level loading, fog, ambient lighting, and area setup |
+| [`kiln_decomp/src/game/util/`](kiln_decomp/src/game/util/) | 17 | Shared helpers, utilities, and low-level runtime support |
+| [`kiln_decomp/src/game/world/`](kiln_decomp/src/game/world/) | 16 | World state, sound bank/save tasks, and channel management |
 
 ## Legal & Clean-Room Notice
 
