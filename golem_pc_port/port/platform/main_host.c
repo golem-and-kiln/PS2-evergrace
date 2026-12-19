@@ -762,7 +762,7 @@ static void parse_options(int argc, char **argv) {
         port_options.disc = port_default_disc_path();
     }
     if (port_options.disc == NULL) {
-        fprintf(stderr, "eg needs your own Evergrace disc: --disc <image.iso or folder> (or EG_DISC)\n");
+        fprintf(stderr, "eg needs your own Evergrace disc: drop your .iso into 'drop rom here', pass --disc <image.iso or folder> (or EG_DISC), or launch via Golem\n");
         usage(argv[0]);
     }
 }

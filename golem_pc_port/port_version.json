@@ -1,6 +1,6 @@
 {
-  "version": "1.0.12",
-  "updatedUtc": "2026-12-15T04:37:35.5574342Z",
-  "notes": "",
-  "contentHash": "7ba4b43e74ab17a3"
+    "version":  "1.0.14",
+    "updatedUtc":  "2026-12-19T20:40:57.0918631Z",
+    "notes":  "Add Up/Down wrap-around navigation in Golem F1 menu and embed redesigned Golem app/window icon.",
+    "contentHash":  "edd2610cef539224"
 }
