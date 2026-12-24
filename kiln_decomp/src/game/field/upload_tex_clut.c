@@ -217,7 +217,7 @@ void EgField_EvalHermiteVec4(EgFieldW8Vec4 *out_vec, const EgFieldW8Vec4 *p0, co
     out_vec->w = p0->w * h00 + p1->w * h01 + m0->w * h10 + m1->w * h11;
 }
 
-s32 EgField_UpdateAnimAndModel(EgCoreModelUnit *actor, s32 anim_id) {
+s32 EgField_UpdateAnimAndModel(UploadTexClutEgCoreModelUnit *actor, s32 anim_id) {
     EgFieldW8Rig *rig = actor->rig;
     EgFieldW8AnimWork *anim_work = actor->anim_work;
     EgFieldW8AnimCtrl *anim_ctrl = rig->anim_ctrl;

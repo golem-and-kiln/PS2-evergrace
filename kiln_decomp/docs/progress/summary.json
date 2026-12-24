@@ -4,7 +4,7 @@
  "platform": "ps2",
  "mode": "semantic",
  "verify": "Semantic C99 + Oracle",
- "generated": "2026-12-13",
+ "generated": "2026-12-24",
  "measures": {
   "complete_code": 763492,
   "complete_code_percent": 100.0,
@@ -21,6 +21,8 @@
   "named_code": 0,
   "named_functions": 2363,
   "oracle_verified_functions": 1488,
+  "oracle_shadow_functions": 181,
+  "oracle_trace_only_functions": 1307,
   "oracle_shadow_calls": 144,
   "oracle_shadow_mismatches": 0,
   "shadow_verified": true,
@@ -93,7 +95,9 @@
   "unresolved_extern_unique": 0,
   "unresolved_externs_sample": [],
   "lint_findings": 0,
-  "lint_by_rule": {}
+  "lint_by_rule": {},
+  "nul_corrupt_files": 0,
+  "nul_corrupt_sample": []
  },
  "readability": {
   "total_structs": 2347,
@@ -119,6 +123,7 @@
   "raw_float_constants": 0,
   "local_declarations": 0,
   "local_declarations_in_headers": 0,
+  "local_volatile": 7,
   "total_globals": 1873,
   "named_globals": 1873
  },
@@ -134,11 +139,32 @@
   "max_file_lines": 1639,
   "c_file_count": 183,
   "export_ready": true,
-  "export_dir": "<path/to/evergrace-decomp>",
+  "export_dir": "exports/evergrace-decomp",
   "hex_globals_sample": [],
   "shadow_calls": 144,
   "shadow_mismatches": 0,
   "shadow_verified": true
+ },
+ "standards": {
+  "version": "2026-12-24.1",
+  "refuse_total": 0,
+  "refuse_by_rule": {},
+  "flag_total": 6220,
+  "flag_by_rule": {
+   "todo_fields": 0,
+   "trace_only_overrides": 1307,
+   "untagged_provenance": 4236,
+   "local_volatile": 7,
+   "raw_case_labels": 616,
+   "plain_pointer_casts": 54,
+   "partial_files": 0
+  },
+  "exceptions_applied": 0,
+  "provenance": {
+   "tagged_symbols": 0,
+   "untagged_named_symbols": 4236,
+   "by_source": {}
+  }
  },
  "units": [
   {

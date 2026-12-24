@@ -91,16 +91,16 @@ void EgCore_SubmitZBufMaskClearPacket(void) {
     g_egcore_gif_buffer_index = (g_egcore_gif_buffer_index < 1U) ? 1U : 0U;
 }
 
-EgCoreTaskSlot *EgCore_AllocTaskSlot64(
+OverlayGifPacketEgCoreTaskSlot *EgCore_AllocTaskSlot64(
     s32 param_0c,
-    const EgCoreQuadword *vec_a,
-    const EgCoreQuadword *vec_c,
-    const EgCoreQuadword *vec_b,
+    const OverlayGifPacketEgCoreQuadword *vec_a,
+    const OverlayGifPacketEgCoreQuadword *vec_c,
+    const OverlayGifPacketEgCoreQuadword *vec_b,
     u8 kind,
     u8 slot_flags,
     f32 val_04) {
     u32 idx;
-    EgCoreTaskSlot *slot;
+    OverlayGifPacketEgCoreTaskSlot *slot;
 
     for (idx = 0U; idx < EGCORE_TASK_SLOT_COUNT; idx++) {
         slot = &g_egcore_task_slots[idx];
@@ -181,7 +181,7 @@ void EgCore_EmitDmaAaLine(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 color, s
     }
 }
 
-void EgCore_EmitDmaBoxOutline(const EgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 alpha, s32 color, s32 z_val) {
+void EgCore_EmitDmaBoxOutline(const EmitDmaSubmitEgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 alpha, s32 color, s32 z_val) {
     u32 *cur;
     u32 rgba_word;
     s32 vert_idx;

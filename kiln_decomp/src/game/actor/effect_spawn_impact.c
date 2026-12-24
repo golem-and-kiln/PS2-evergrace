@@ -56,7 +56,7 @@ void EgActor_SpawnImpactEffect(EgActorEntity *attacker, EgActorEntity *defender,
         } else if (def_type == 3) {
             u32 party_bit = g_egcore_party_status.status_word & 1u;
             u8 main_slot = g_egcore_party_status.slots[party_bit].main_slot;
-            EgActorInvItem *item = g_egscript_inventory_blocks[(u32)main_slot * 2u + party_bit];
+            EffectSpawnImpactEgActorInvItem *item = g_egscript_inventory_blocks[(u32)main_slot * 2u + party_bit];
 
             tier = (s32)item->effect_tier;
             if ((u32)(tier - 1) >= 3u) {
@@ -157,15 +157,15 @@ void EgActor_SpawnImpactEffect(EgActorEntity *attacker, EgActorEntity *defender,
         defender);
 }
 
-s32 EgActor_SpawnOrbitEffect(s32 effect_id, s32 attach_node, EgActorOrbitParam *param, EgActorEntity *parent_entity) {
-    EgActorVec4 tmp_pos;
-    EgActorVec4 tmp_rot;
-    EgActorVec4 tmp_scale;
-    EgActorVec4 local_rot;
-    EgActorVec4 *rot_ptr;
+s32 EgActor_SpawnOrbitEffect(s32 effect_id, s32 attach_node, EffectSpawnImpactEgActorOrbitParam *param, EgActorEntity *parent_entity) {
+    EffectSpawnImpactEgActorVec4 tmp_pos;
+    EffectSpawnImpactEgActorVec4 tmp_rot;
+    EffectSpawnImpactEgActorVec4 tmp_scale;
+    EffectSpawnImpactEgActorVec4 local_rot;
+    EffectSpawnImpactEgActorVec4 *rot_ptr;
     EgActorTask *task = NULL;
     EgActorEntity *entity_slot = NULL;
-    EgActorOrbitPayload *payload = NULL;
+    EffectSpawnImpactEgActorOrbitPayload *payload = NULL;
     s32 slot_index;
     s32 entry_index;
     f32 val;
@@ -352,7 +352,7 @@ void EgActor_ResetMatchingEquipEffects(EgActorEntity *entity, EgActorTask *task)
 
     for (slot_idx = 0; slot_idx < EG_ACTOR_ENTITY_COUNT; slot_idx++) {
         EgActorEntity *cand_entity = &g_egmenu_task_entities[slot_idx];
-        EgActorEntityData *data_ptr = cand_entity->data_ptr;
+        EffectSpawnImpactEgActorEntityData *data_ptr = cand_entity->data_ptr;
         EgActorTask *cand_task;
         EgActorTaskCallback cb;
         s32 free_count;
@@ -420,20 +420,20 @@ void EgActor_ResetMatchingEquipEffects(EgActorEntity *entity, EgActorTask *task)
 }
 
 s32 EgActor_SpawnTrailEffect(s32 unused_a, s32 unused_b, EgActorTrailParam *param, EgActorEntity *parent_entity) {
-    EgActorVec4 vec_a;
-    EgActorVec4 vec_b;
-    EgActorVec4 vec_c;
-    EgActorVec4 selected_color;
-    EgActorVec4 palette_1;
-    EgActorVec4 palette_2;
-    EgActorVec4 palette_3;
-    EgActorVec4 palette_4;
+    EffectSpawnImpactEgActorVec4 vec_a;
+    EffectSpawnImpactEgActorVec4 vec_b;
+    EffectSpawnImpactEgActorVec4 vec_c;
+    EffectSpawnImpactEgActorVec4 selected_color;
+    EffectSpawnImpactEgActorVec4 palette_1;
+    EffectSpawnImpactEgActorVec4 palette_2;
+    EffectSpawnImpactEgActorVec4 palette_3;
+    EffectSpawnImpactEgActorVec4 palette_4;
     s32 slot_idx;
     EgActorTask *task;
     EgActorTrailPayload *payload;
     u32 party_bit;
     u8 inv_idx;
-    EgActorInvItem *item;
+    EffectSpawnImpactEgActorInvItem *item;
     u16 item_flags;
     s32 i;
 
@@ -544,13 +544,13 @@ s32 EgActor_SpawnTrailEffect(s32 unused_a, s32 unused_b, EgActorTrailParam *para
 }
 
 void EgActor_UpdateAttachedEffect(EgActorEntity *entity, EgActorTask *task) {
-    EgActorVec4 saved_pos;
-    EgActorVec4 saved_rot;
-    EgActorAttachedPayload *payload = &task->payload.attached;
+    EffectSpawnImpactEgActorVec4 saved_pos;
+    EffectSpawnImpactEgActorVec4 saved_rot;
+    EffectSpawnImpactEgActorAttachedPayload *payload = &task->payload.attached;
     s32 keep_alive = 0;
     EgActorEntity *parent_entity;
-    EgActorEntityData *parent_data;
-    EgActorEntityData *saved_data_ptr = NULL;
+    EffectSpawnImpactEgActorEntityData *parent_data;
+    EffectSpawnImpactEgActorEntityData *saved_data_ptr = NULL;
     s32 i;
 
     if (task->active == 1) {

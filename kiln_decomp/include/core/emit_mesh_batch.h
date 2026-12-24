@@ -45,14 +45,14 @@ typedef struct EgCoreMeshDrawHeader {
     EgCoreMeshBatch *first_batch;
 } EgCoreMeshDrawHeader;
 
-typedef struct EgCoreBoxOutlineSpec {
+typedef struct EmitMeshBatchEgCoreBoxOutlineSpec {
     s16 w;
     s16 h;
     f32 u0;
     f32 v0;
     f32 u1;
     f32 v1;
-} EgCoreBoxOutlineSpec;
+} EmitMeshBatchEgCoreBoxOutlineSpec;
 
 typedef struct EgCoreMapRegion {
     f32 min_z;
@@ -67,7 +67,7 @@ typedef struct EgCoreMapRegion {
     s16 tex_h;
 } EgCoreMapRegion;
 
-typedef struct EgCoreHudTexConfig {
+typedef struct EmitMeshBatchEgCoreHudTexConfig {
     s16 pad_00;
     s16 region_count;
     s32 pad_04;
@@ -75,9 +75,9 @@ typedef struct EgCoreHudTexConfig {
     s16 tex_h_shift;
     s32 tint_color;
     EgCoreMapRegion regions[1];
-} EgCoreHudTexConfig;
+} EmitMeshBatchEgCoreHudTexConfig;
 
-typedef struct EgCoreHudOverlay {
+typedef struct EmitMeshBatchEgCoreHudOverlay {
     f32 pulse_value;
     u32 window_tint_word;
     u8 pad_08;
@@ -94,9 +94,9 @@ typedef struct EgCoreHudOverlay {
     s16 prev_hp_value;
     u8 pad_1a[10];
     f32 scale;
-} EgCoreHudOverlay;
+} EmitMeshBatchEgCoreHudOverlay;
 
-typedef struct EgCorePartyStatus {
+typedef struct EmitMeshBatchEgCorePartyStatus {
     u32 active_side;
     u32 pad_04[8];
     s16 cur_hp;
@@ -109,7 +109,7 @@ typedef struct EgCorePartyStatus {
     u32 pad_70;
     s32 scores[2];
     u8 bank_slots[2][8];
-} EgCorePartyStatus;
+} EmitMeshBatchEgCorePartyStatus;
 
 typedef struct EgCoreEntityInfo {
     u8 pad_00[0x12];
@@ -171,11 +171,11 @@ extern u32 g_egcore_gif_buffer_index;
 extern u32 *g_egcore_gif_cursor;
 extern s32 g_egequip_reward_table;
 extern u32 g_egequip_default_state_id;
-extern const EgCoreHudTexConfig *g_egcore_hud_tex_cfg;
+extern const EmitMeshBatchEgCoreHudTexConfig *g_egcore_hud_tex_cfg;
 extern EgCoreEntityBody *g_egboot_entity_b_list;
 extern s32 g_egboot_entity_b_count;
-extern EgCoreHudOverlay g_egcore_hud_overlay;
-extern EgCorePartyStatus g_egcore_party_status;
+extern EmitMeshBatchEgCoreHudOverlay g_egcore_hud_overlay;
+extern EmitMeshBatchEgCorePartyStatus g_egcore_party_status;
 extern f32 g_egfield_spawn_pos[3];
 extern f32 g_egactor_player_pos_y;
 extern f32 g_egcore_hud_default_scale;
@@ -195,7 +195,7 @@ extern const u64 g_egcore_w8_tex0_28b8;
 extern const u64 g_egcore_w8_tex0_28c0;
 extern const u64 g_egcore_hud_gif_tex0;
 extern const u64 g_egcore_w8_tex0_28d8;
-extern EgCoreBoxOutlineSpec g_egcore_w8_hud_boxes[EGCORE_HUD_BOX_COUNT];
+extern EmitMeshBatchEgCoreBoxOutlineSpec g_egcore_w8_hud_boxes[EGCORE_HUD_BOX_COUNT];
 extern const f32 g_egcore_w8_radar_range_margin;
 extern const f32 g_egcore_w8_fov_step;
 extern const f32 g_egcore_w8_fov_half_angle;
@@ -212,14 +212,14 @@ extern void EgBoot_SetGsAlpha(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 fix);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern void *EgCore_BeginGifTexPacket(const u64 *tex0_data);
 extern void EgCore_EmitDmaAaLine(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 color, s32 z_val);
-extern void EgCore_EmitDmaBoxOutline(const EgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 alpha, s32 color, s32 z_val);
+extern void EgCore_EmitDmaBoxOutline(const EmitMeshBatchEgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 alpha, s32 color, s32 z_val);
 extern void EgCore_EmitDmaLineQuad(s32 x0, s32 y0, s32 x1, s32 y1, s32 mode, s32 c0, s32 c1, s32 z_val);
 extern void EgCore_DrawDigitString(s32 value, s32 flags, s32 x, s32 y, s32 color, s32 z_val);
 extern s32 EgWorld_StepWrappedAngle(f32 *angle, f32 target, f32 step);
 
 extern void EgBoot_SetGsTest(s32 reg, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern void EgCore_DrawAttachmentOverlays(s32 mode);
-extern void EgCore_EmitDmaTexSprite(const u64 *tex0, const EgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 mode, s32 color, s32 z_val);
+extern void EgCore_EmitDmaTexSprite(const u64 *tex0, const EmitMeshBatchEgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 mode, s32 color, s32 z_val);
 extern void EgCore_EmitDmaShadedTriangle(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 mode, s32 c0, s32 c1, s32 c2, s32 z_val);
 extern void EgCore_DrawFormattedText(const u8 *str, s32 x, s32 y, s32 z_val, s32 color, s32 flags, s32 wave_flag);
 extern s32 EgAi_UpdateSlotEntryCount(s32 a0, s32 a1, s32 a2);

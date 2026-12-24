@@ -17,7 +17,7 @@ static void egboot_w6_send_gs_ad_packet(volatile EgBootGsAdPacket *pkt, u32 phys
     }
 }
 
-static void egboot_w6_write_sprite_vertex(EgBootSpriteQword *out_qword, s32 screen_x, s32 screen_y) {
+static void egboot_w6_write_sprite_vertex(GsTextureDisplayEgBootSpriteQword *out_qword, s32 screen_x, s32 screen_y) {
     out_qword->w[0] = (u32)((screen_x + EGBOOT_SCREEN_OFF_X_FIXED) << 4);
     out_qword->w[1] = (u32)((screen_y + EGBOOT_SCREEN_OFF_Y_FIXED) << 4);
     out_qword->w[2] = 0U;
@@ -232,10 +232,10 @@ void EgBoot_SubmitParticleDrawTasks(void) {
     }
 }
 
-EgBootSpriteQword *EgBoot_AppendSpriteGifQuad(
-    EgBootSpriteQword *out_pkt,
-    const EgBootSpriteQword *uv_pair,
-    const EgBootSpriteQword *rgba_qword,
+GsTextureDisplayEgBootSpriteQword *EgBoot_AppendSpriteGifQuad(
+    GsTextureDisplayEgBootSpriteQword *out_pkt,
+    const GsTextureDisplayEgBootSpriteQword *uv_pair,
+    const GsTextureDisplayEgBootSpriteQword *rgba_qword,
     s32 x0,
     s32 y0,
     s32 width,

@@ -260,7 +260,7 @@ void EgCore_DrawFormattedText(const u8 *text, s32 x, s32 y, s32 z, s32 flags, s3
     }
 }
 
-void EgCore_ApplyDynamicLightAttenuation(EgCoreEntity *entity, const EgCoreMeshDrawHeader *mesh, s32 bone_idx, EgCoreVec4 *dst_colors) {
+void EgCore_ApplyDynamicLightAttenuation(EgCoreEntity *entity, const EntityEvalPartEgCoreMeshDrawHeader *mesh, s32 bone_idx, EgCoreVec4 *dst_colors) {
     EgCoreAnimState *anim = entity->anim_state;
     EgCoreEntityLightState *light_state = entity->light_state;
     u8 flags = anim->flags;

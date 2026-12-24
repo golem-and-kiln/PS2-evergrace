@@ -6,12 +6,12 @@
 #define EGFIELD_DMAC_D2_CHCR (*(volatile u32 *)0x1000A000)
 #define EGFIELD_GIF_STAT     (*(volatile u32 *)0x10003020)
 
-typedef struct EgFieldVec4 {
+typedef struct StatePositiveMod16000EgFieldVec4 {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} EgFieldVec4;
+} StatePositiveMod16000EgFieldVec4;
 
 typedef struct EgFieldSkeletonNode {
     u8 bone_id;
@@ -37,8 +37,8 @@ typedef struct EgFieldSkeletonDesc {
 
 typedef struct EgFieldAnimBone {
     u8 reserved_00[0x80];
-    EgFieldVec4 pos;
-    EgFieldVec4 rot;
+    StatePositiveMod16000EgFieldVec4 pos;
+    StatePositiveMod16000EgFieldVec4 rot;
     struct EgFieldAnimBone *parent;
     struct EgFieldAnimBone *child;
     struct EgFieldAnimBone *sibling;
@@ -270,7 +270,7 @@ extern s32 g_egfield_upper_bone_indices[2];
 extern s32 g_egfield_guard_effect_id;
 extern u8 g_egfield_pad_mode;
 extern u8 *g_egfield_pad_pressure_ptr;
-extern EgFieldVec4 g_egfield_unit_vec4;
+extern StatePositiveMod16000EgFieldVec4 g_egfield_unit_vec4;
 
 extern f32 g_egfield_bounds_max_y_init;
 extern f32 g_egfield_bounds_min_y_init;
@@ -312,14 +312,14 @@ void *memset(void *dst, s32 value, size_t size);
 void EgCore_UpdateModelMatrixAndQuad(struct EgFieldActor *actor, s32 mode);
 void EgField_TagNodeChains(struct EgFieldActor *actor);
 s32 ActorModel_HasPartTag(struct EgFieldActor *actor, s32 anim_id);
-void EgField_ComputeBoneWorldTransform(struct EgFieldActor *actor, EgFieldAnimBone *bone, s32 mode, EgFieldVec4 *out_angles);
+void EgField_ComputeBoneWorldTransform(struct EgFieldActor *actor, EgFieldAnimBone *bone, s32 mode, StatePositiveMod16000EgFieldVec4 *out_angles);
 s32 EgEquip_CheckSpecialActionCondition(EgFieldCombatActor *attacker);
 void EgMenu_CancelDefaultTask(void);
-void EgEquip_CollectSurfaceContacts(struct EgFieldActor *actor, void *other_actor, EgFieldVec4 *delta);
+void EgEquip_CollectSurfaceContacts(struct EgFieldActor *actor, void *other_actor, StatePositiveMod16000EgFieldVec4 *delta);
 void EgEquip_ResolveGroundAndCeilingHits(struct EgFieldActor *actor, EgFieldPushWork *push_work, f32 step_height);
 void EgWorld_PlaySoundEffectAtPos(u8 *pos_data, s32 effect_id, s32 count, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8);
 void EgWorld_EnqueuePendingEntry(s32 force_a, s32 force_b);
-void EgUtil_StepAngleVec3Linear(EgFieldVec4 *target_vec, EgFieldVec4 *cur_vec, f32 factor, f32 max_step);
+void EgUtil_StepAngleVec3Linear(StatePositiveMod16000EgFieldVec4 *target_vec, StatePositiveMod16000EgFieldVec4 *cur_vec, f32 factor, f32 max_step);
 f32 EgUtil_AngleSignedDiff(f32 target, f32 current);
 void Memory_CopyWords(void *dst, const void *src, s32 word_count);
 void *Memory_AlignUp(void *cursor, s32 alignment);

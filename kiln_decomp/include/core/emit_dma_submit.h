@@ -17,14 +17,14 @@ typedef struct EgCoreHudTexConfig {
     s16 width_log2;
 } EgCoreHudTexConfig;
 
-typedef struct EgCoreBoxOutlineSpec {
+typedef struct EmitDmaSubmitEgCoreBoxOutlineSpec {
     s16 width;
     s16 height;
     f32 u0;
     f32 v0;
     f32 u1;
     f32 v1;
-} EgCoreBoxOutlineSpec;
+} EmitDmaSubmitEgCoreBoxOutlineSpec;
 
 extern u64 g_eganim_zbuf_restore_b;
 extern u64 g_egcore_hud_gif_tex0;
@@ -40,18 +40,18 @@ extern void EgWorld_ClearEquipAlertCount(void);
 
 void EgCore_SubmitBlendModePacket(void);
 void EgCore_SubmitZBufMaskClearPacket(void);
-EgCoreTaskSlot *EgCore_AllocTaskSlot64(
+OverlayGifPacketEgCoreTaskSlot *EgCore_AllocTaskSlot64(
     s32 param_0c,
-    const EgCoreQuadword *vec_a,
-    const EgCoreQuadword *vec_c,
-    const EgCoreQuadword *vec_b,
+    const OverlayGifPacketEgCoreQuadword *vec_a,
+    const OverlayGifPacketEgCoreQuadword *vec_c,
+    const OverlayGifPacketEgCoreQuadword *vec_b,
     u8 kind,
     u8 slot_flags,
     f32 val_04);
 void EgCore_RefreshHudAndTriggerEffect(void);
 void EgCore_ClearHudTempBuffer(void);
 void EgCore_EmitDmaAaLine(s32 x0, s32 y0, s32 dx, s32 dy, s32 mode, s32 color, s32 z_val);
-void EgCore_EmitDmaBoxOutline(const EgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 alpha, s32 color, s32 z_val);
+void EgCore_EmitDmaBoxOutline(const EmitDmaSubmitEgCoreBoxOutlineSpec *box, s32 x, s32 y, s32 alpha, s32 color, s32 z_val);
 void EgCore_EmitDmaLineQuad(s32 x0, s32 y0, s32 x1, s32 y1, s32 mode, s32 c0, s32 c1, s32 z_val);
 
 #endif /* EG_CORE_EMIT_DMA_SUBMIT_H */

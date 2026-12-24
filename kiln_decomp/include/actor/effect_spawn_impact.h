@@ -13,33 +13,33 @@
 #define EG_ACTOR_TRAIL_CTRL_COUNT 31
 #define EG_ACTOR_RAND_INV_SCALE 0x1.0p-30f
 
-typedef struct EgActorEntity EgActorEntity;
-typedef struct EgActorTask EgActorTask;
+typedef struct EffectSpawnImpactEgActorEntity EgActorEntity;
+typedef struct EffectSpawnImpactEgActorTask EgActorTask;
 
 typedef void (*EgActorTaskCallback)(EgActorEntity *entity, EgActorTask *task);
 
-typedef struct EgActorVec4 {
+typedef struct EffectSpawnImpactEgActorVec4 {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} EgActorVec4;
+} EffectSpawnImpactEgActorVec4;
 
-typedef struct EgActorEntityData {
+typedef struct EffectSpawnImpactEgActorEntityData {
     u8 header_byte;
     u8 reserved_01;
     s16 id;
     u8 reserved_04[0x20];
     u8 *bone_table;
-} EgActorEntityData;
+} EffectSpawnImpactEgActorEntityData;
 
-struct EgActorEntity {
-    EgActorVec4 pos;
+struct EffectSpawnImpactEgActorEntity {
+    EffectSpawnImpactEgActorVec4 pos;
     u8 reserved_010[0x10];
-    EgActorVec4 rot;
+    EffectSpawnImpactEgActorVec4 rot;
     u8 reserved_030[0xDC];
     u32 alpha_raw;
-    EgActorEntityData *data_ptr;
+    EffectSpawnImpactEgActorEntityData *data_ptr;
     u32 reserved_114;
     u8 *subtype_ptr;
     u8 reserved_11c[0x20];
@@ -51,25 +51,25 @@ struct EgActorEntity {
     u8 reserved_147[0x69];
 };
 
-typedef struct EgActorSubSlot {
+typedef struct EffectSpawnImpactEgActorSubSlot {
     u8 reserved_000[0x110];
-    EgActorEntityData *data_ptr;
+    EffectSpawnImpactEgActorEntityData *data_ptr;
     u8 reserved_114[0x3C];
-} EgActorSubSlot;
+} EffectSpawnImpactEgActorSubSlot;
 
-typedef struct EgActorModelSpec {
+typedef struct EffectSpawnImpactEgActorModelSpec {
     u8 reserved_00[0x08];
     u8 header_byte_08;
     u8 reserved_09[0x63];
     s32 active_id;
     u8 reserved_70[0x80];
-} EgActorModelSpec;
+} EffectSpawnImpactEgActorModelSpec;
 
-typedef struct EgActorEffectEntry {
+typedef struct EffectSpawnImpactEgActorEffectEntry {
     s16 reserved_00;
     s16 effect_id;
     u8 reserved_04[0x3C];
-} EgActorEffectEntry;
+} EffectSpawnImpactEgActorEffectEntry;
 
 typedef struct EgActorAttachedDesc {
     s32 timers[EG_ACTOR_ATTACH_SLOT_COUNT];
@@ -78,7 +78,7 @@ typedef struct EgActorAttachedDesc {
     u64 mask;
 } EgActorAttachedDesc;
 
-typedef struct EgActorAttachedPayload {
+typedef struct EffectSpawnImpactEgActorAttachedPayload {
     s32 frame_counter;
     s32 effect_id;
     s32 mode_or_idx;
@@ -89,12 +89,12 @@ typedef struct EgActorAttachedPayload {
     u32 reserved_1c;
     s16 child_slots[EG_ACTOR_ATTACH_SLOT_COUNT];
     u8 reserved_68[0x278];
-    EgActorVec4 override_rot;
-    EgActorVec4 override_pos;
+    EffectSpawnImpactEgActorVec4 override_rot;
+    EffectSpawnImpactEgActorVec4 override_pos;
     u8 reserved_300[0x10];
-} EgActorAttachedPayload;
+} EffectSpawnImpactEgActorAttachedPayload;
 
-typedef struct EgActorOrbitParam {
+typedef struct EffectSpawnImpactEgActorOrbitParam {
     u32 reserved_00;
     f32 range_a_max;
     f32 range_a_min;
@@ -105,9 +105,9 @@ typedef struct EgActorOrbitParam {
     f32 angle_step;
     u8 reserved_50[0x0C];
     s32 lock_mode;
-} EgActorOrbitParam;
+} EffectSpawnImpactEgActorOrbitParam;
 
-typedef struct EgActorOrbitPayload {
+typedef struct EffectSpawnImpactEgActorOrbitPayload {
     u32 reserved_00;
     f32 rand_a;
     f32 rand_b;
@@ -118,7 +118,7 @@ typedef struct EgActorOrbitPayload {
     f32 zero_34;
     f32 zero_38;
     u8 reserved_3c[0x14];
-    EgActorVec4 base_rot;
+    EffectSpawnImpactEgActorVec4 base_rot;
     f32 param_14;
     u32 reserved_64;
     f32 init_scale_128;
@@ -130,10 +130,10 @@ typedef struct EgActorOrbitPayload {
     u32 reserved_80;
     u8 action_mode;
     u8 reserved_85[0x03];
-    EgActorEntityData *parent_data_ptr;
+    EffectSpawnImpactEgActorEntityData *parent_data_ptr;
     s32 attach_node;
-    EgActorVec4 base_pos;
-} EgActorOrbitPayload;
+    EffectSpawnImpactEgActorVec4 base_pos;
+} EffectSpawnImpactEgActorOrbitPayload;
 
 typedef struct EgActorTrailParam {
     s32 max_step;
@@ -154,14 +154,14 @@ typedef struct EgActorCleanupPayload {
 } EgActorCleanupPayload;
 
 typedef union EgActorTaskPayload {
-    EgActorAttachedPayload attached;
-    EgActorOrbitPayload orbit;
+    EffectSpawnImpactEgActorAttachedPayload attached;
+    EffectSpawnImpactEgActorOrbitPayload orbit;
     EgActorTrailPayload trail;
     EgActorCleanupPayload cleanup;
     u8 raw_bytes[0x310];
 } EgActorTaskPayload;
 
-struct EgActorTask {
+struct EffectSpawnImpactEgActorTask {
     EgActorTaskCallback callback;
     s32 reserved_04;
     s16 slot_id;
@@ -186,9 +186,9 @@ struct EgActorTask {
 
 typedef struct EgActorTrailState {
     u8 reserved_0000[0x40];
-    EgActorVec4 colors[EG_ACTOR_TRAIL_COLOR_COUNT];
+    EffectSpawnImpactEgActorVec4 colors[EG_ACTOR_TRAIL_COLOR_COUNT];
     u8 reserved_07c0[0x10];
-    EgActorVec4 base_rot;
+    EffectSpawnImpactEgActorVec4 base_rot;
     u8 reserved_07e0[0xF20];
     f32 ctrl_x_a[EG_ACTOR_TRAIL_CTRL_COUNT];
     f32 ctrl_x_b[EG_ACTOR_TRAIL_CTRL_COUNT];
@@ -207,18 +207,18 @@ typedef struct EgActorPartySlotPair {
     u8 alt_slot;
 } EgActorPartySlotPair;
 
-typedef struct EgActorPartyStatus {
+typedef struct EffectSpawnImpactEgActorPartyStatus {
     u32 status_word;
     u8 reserved_04[0x78];
     EgActorPartySlotPair slots[2];
-} EgActorPartyStatus;
+} EffectSpawnImpactEgActorPartyStatus;
 
-typedef struct EgActorInvItem {
+typedef struct EffectSpawnImpactEgActorInvItem {
     u8 reserved_00[0x03];
     u8 effect_tier;
     u8 reserved_04[0x40];
     u16 flags;
-} EgActorInvItem;
+} EffectSpawnImpactEgActorInvItem;
 
 typedef struct EgActorHitInfo {
     u16 flags;
@@ -248,24 +248,24 @@ typedef struct EgActorCallbackTable {
 
 extern s32 g_egequip_default_state_id;
 extern EgActorEntity g_egfield_spawn_pos;
-extern EgActorSubSlot g_egfield_equip_slots[EG_ACTOR_SUB_COUNT];
-extern EgActorSubSlot g_egmenu_alt_sub_entities[EG_ACTOR_SUB_COUNT];
-extern EgActorModelSpec g_egcore_model_specs[];
+extern EffectSpawnImpactEgActorSubSlot g_egfield_equip_slots[EG_ACTOR_SUB_COUNT];
+extern EffectSpawnImpactEgActorSubSlot g_egmenu_alt_sub_entities[EG_ACTOR_SUB_COUNT];
+extern EffectSpawnImpactEgActorModelSpec g_egcore_model_specs[];
 extern EgActorTask g_egmenu_tasks[EG_ACTOR_ENTITY_COUNT];
 extern u8 *g_egmenu_asset_table_b[256];
 extern u8 g_egactor_w6_dispatch_lut[256];
 extern EgActorEntity g_egmenu_task_entities[EG_ACTOR_ENTITY_COUNT];
-extern EgActorVec4 g_egmenu_fx_default_scale;
+extern EffectSpawnImpactEgActorVec4 g_egmenu_fx_default_scale;
 extern u8 g_egequip_global_action_mode;
-extern EgActorVec4 g_egmenu_fx_zero_vec;
-extern EgActorEffectEntry *g_egscript_render_slot_pool;
+extern EffectSpawnImpactEgActorVec4 g_egmenu_fx_zero_vec;
+extern EffectSpawnImpactEgActorEffectEntry *g_egscript_render_slot_pool;
 extern s8 g_egactor_lookup_table_b[EG_ACTOR_TABLE_COUNT];
 extern EgActorCallbackTable g_egmenu_callback_table;
-extern EgActorVec4 g_egactor_w6_trail_palette_vecs[EG_ACTOR_TRAIL_PALETTE_COUNT];
+extern EffectSpawnImpactEgActorVec4 g_egactor_w6_trail_palette_vecs[EG_ACTOR_TRAIL_PALETTE_COUNT];
 extern EgActorTrailState g_egmenu_fx_trail_state;
 extern s8 g_egequip_equip_match_mode;
-extern EgActorPartyStatus g_egcore_party_status;
-extern EgActorInvItem *g_egscript_inventory_blocks[];
+extern EffectSpawnImpactEgActorPartyStatus g_egcore_party_status;
+extern EffectSpawnImpactEgActorInvItem *g_egscript_inventory_blocks[];
 extern s32 g_egmenu_free_slot_count;
 
 extern s32 rand(void);
@@ -273,15 +273,15 @@ extern void Entity_ResetSlot(u32 slot_index);
 extern void Memory_ZeroWords(u32 *dst, u32 word_count);
 extern s32 EgRender_DispatchEffectSlot(s32 mode, s32 param_a, s32 param_b, void *arg_a, void *arg_b);
 extern void EgMenu_UpdateTrailEffect(EgActorEntity *entity, EgActorTask *task);
-extern void EgCore_InitEntitySlot(EgActorEntity *slot, EgActorEffectEntry *entry, s32 mode, EgActorVec4 *pos, EgActorVec4 *rot, EgActorVec4 *scale);
-extern void EgCore_EvalEntityPartTransformA(EgActorEntity *entity, EgActorEntityData *data_ptr, s32 attach_node, EgActorVec4 *out_pos, EgActorVec4 *out_rot);
-extern void EgCore_EvalEntityPartTransformB(EgActorSubSlot *sub_slot, EgActorEntityData *data_ptr, s32 node_id, EgActorVec4 *out_pos, EgActorVec4 *out_rot);
+extern void EgCore_InitEntitySlot(EgActorEntity *slot, EffectSpawnImpactEgActorEffectEntry *entry, s32 mode, EffectSpawnImpactEgActorVec4 *pos, EffectSpawnImpactEgActorVec4 *rot, EffectSpawnImpactEgActorVec4 *scale);
+extern void EgCore_EvalEntityPartTransformA(EgActorEntity *entity, EffectSpawnImpactEgActorEntityData *data_ptr, s32 attach_node, EffectSpawnImpactEgActorVec4 *out_pos, EffectSpawnImpactEgActorVec4 *out_rot);
+extern void EgCore_EvalEntityPartTransformB(EffectSpawnImpactEgActorSubSlot *sub_slot, EffectSpawnImpactEgActorEntityData *data_ptr, s32 node_id, EffectSpawnImpactEgActorVec4 *out_pos, EffectSpawnImpactEgActorVec4 *out_rot);
 
 static inline void eg_actor_zero_trail_state(void) {
     Memory_ZeroWords((u32 *)(void *)&g_egmenu_fx_trail_state, 0x680u);
 }
 
-static inline u8 *eg_actor_entity_data_offset(EgActorEntityData *data_ptr, u32 offset) {
+static inline u8 *eg_actor_entity_data_offset(EffectSpawnImpactEgActorEntityData *data_ptr, u32 offset) {
     return ((u8 *)data_ptr) + offset;
 }
 
@@ -290,7 +290,7 @@ static inline s32 eg_actor_dispatch_effect_host(s32 mode, EgActorEntity *host, s
 }
 
 void EgActor_SpawnImpactEffect(EgActorEntity *attacker, EgActorEntity *defender, EgActorHitInfo *hit_info, EgActorEntity *effect_host);
-s32 EgActor_SpawnOrbitEffect(s32 effect_id, s32 attach_node, EgActorOrbitParam *param, EgActorEntity *parent_entity);
+s32 EgActor_SpawnOrbitEffect(s32 effect_id, s32 attach_node, EffectSpawnImpactEgActorOrbitParam *param, EgActorEntity *parent_entity);
 void EgActor_ResetMatchingEquipEffects(EgActorEntity *entity, EgActorTask *task);
 s32 EgActor_SpawnTrailEffect(s32 unused_a, s32 unused_b, EgActorTrailParam *param, EgActorEntity *parent_entity);
 void EgActor_UpdateAttachedEffect(EgActorEntity *entity, EgActorTask *task);

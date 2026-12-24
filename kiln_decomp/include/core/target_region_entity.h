@@ -44,17 +44,17 @@ typedef struct EgCoreHudProjBlock {
     f32 yaw_angle;
 } EgCoreHudProjBlock;
 
-typedef struct EgCoreHudStripVertex {
+typedef struct TargetRegionEntityEgCoreHudStripVertex {
     u32 lead_words[5];
     s32 y;
     u32 pad_18;
     u32 flags;
-} EgCoreHudStripVertex;
+} TargetRegionEntityEgCoreHudStripVertex;
 
-typedef struct EgCoreHudStripQuad {
+typedef struct TargetRegionEntityEgCoreHudStripQuad {
     u32 header[4];
-    EgCoreHudStripVertex verts[4];
-} EgCoreHudStripQuad;
+    TargetRegionEntityEgCoreHudStripVertex verts[4];
+} TargetRegionEntityEgCoreHudStripQuad;
 
 extern u32 *g_egcore_gif_buffers[2];
 extern u32 g_egcore_gif_buffer_index;
@@ -62,7 +62,7 @@ extern u64 g_egcore_zbuf_base_page;
 extern EgCoreVec4f g_egcore_xform_offset;
 extern EgCoreVec4f g_egfield_identity_matrix[4];
 extern const f32 g_egcore_tilt_angle_x;
-extern EgCoreHudStripQuad *g_egcore_hud_strip_quads;
+extern TargetRegionEntityEgCoreHudStripQuad *g_egcore_hud_strip_quads;
 extern EgCoreHudProjBlock g_egboot_camera_view;
 extern f32 g_egcore_compass_orbit_radius;
 extern f32 g_egcore_compass_height_scale;
@@ -80,7 +80,7 @@ static inline void EgCore_SendGifPacketWords(const void *pkt, s32 qwc) {
     GifDma_SendScratchpadChain((u32)(uintptr_t)pkt, (u32)qwc);
 }
 
-static inline void EgCore_StartHudStripGifDma(EgCoreHudStripQuad *quads, u32 qwc, u32 dma_mode, s32 skip_cache_flush) {
+static inline void EgCore_StartHudStripGifDma(TargetRegionEntityEgCoreHudStripQuad *quads, u32 qwc, u32 dma_mode, s32 skip_cache_flush) {
     EgBoot_StartGifDma((u32)(uintptr_t)quads, qwc, dma_mode, skip_cache_flush);
 }
 

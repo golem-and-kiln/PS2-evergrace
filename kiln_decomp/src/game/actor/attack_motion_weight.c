@@ -16,7 +16,7 @@ static void EgActor_ApplyMotionStepW3(EgActorBodyW3 *body) {
 }
 
 static void EgActor_FinishAttackCooldown(EgActorBodyW3 *body, EgActorAiExt *ai_ext) {
-    EgActorMotionCtrl *motion_ctrl = body->motion_ctrl;
+    MotionCalcWeightEgActorMotionCtrl *motion_ctrl = body->motion_ctrl;
 
     if (motion_ctrl->current_action == ai_ext->action_id && motion_ctrl->frame_index >= motion_ctrl->frame_count) {
         u16 base_cooldown = body->profile->stats->attacks[ai_ext->attack_slot].cooldown;
@@ -349,7 +349,7 @@ void EgActor_StepAttackMotionB(EgActorEntity *entity, EgActorAiState *ai_state) 
 void EgActor_StepLeapAttackMotion(EgActorEntity *entity, EgActorAiState *ai_state) {
     EgActorBodyW3 *body = (EgActorBodyW3 *)entity;
     EgActorAiExt *ai_ext = (EgActorAiExt *)ai_state;
-    EgActorMotionCtrl *motion_ctrl;
+    MotionCalcWeightEgActorMotionCtrl *motion_ctrl;
 
     if (ai_ext->attack_slot != 1U) {
         EgWorld_LerpStepWrappedAngleClamped(

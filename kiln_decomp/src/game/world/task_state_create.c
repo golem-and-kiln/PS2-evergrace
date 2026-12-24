@@ -269,7 +269,7 @@ EgWorldShopMenuTask *EgWorld_CreateShopMenuTask(void) {
 }
 
 void EgWorld_ApplyLoadedSaveState(void *save_buffer_raw) {
-    EgWorldSaveBuffer *save_buffer = save_buffer_raw;
+    TaskStateCreateEgWorldSaveBuffer *save_buffer = save_buffer_raw;
     u32 active_char;
     s32 has_item_10;
     s32 has_item_1d;

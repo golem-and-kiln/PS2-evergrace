@@ -13,12 +13,12 @@
 #define EGBOOT_DMAC_MADR_MASK 0x7FFFFFFFU
 #define EGBOOT_GROUP_TAG_PREFIX 0x15000000U
 
-typedef struct EgBootVec4 {
+typedef struct Vif1ChainBufferEgBootVec4 {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} EgBootVec4;
+} Vif1ChainBufferEgBootVec4;
 
 typedef struct EgBootPacketSlot {
     u32 pad_00[2];
@@ -73,7 +73,7 @@ extern u8 g_egboot_vif_packet_buffers[2][EGBOOT_VIF_PACKET_BUF_SIZE];
 extern u8 g_egboot_vif_mode_flag;
 extern EgBootDmaTag g_egboot_vif_chain_tags[2][2];
 extern EgBootDmaTag g_egboot_vif_main_tags[EGBOOT_SLOT_TABLE_LEN];
-extern EgBootVec4 g_egboot_vec4_scale;
+extern Vif1ChainBufferEgBootVec4 g_egboot_vec4_scale;
 extern EgBootDmaTag g_egboot_gif_default_tag;
 extern u32 g_egboot_vif_buffer_index;
 extern u8 *g_egboot_vif_packet_cursor;
@@ -101,7 +101,7 @@ s32 EgBoot_IsVifModeEnabled(void);
 void EgBoot_WriteGroupTag(EgBootPacketGroup *group, u32 tag_param);
 void EgBoot_InitVif1BufferChain(void);
 s32 EgBoot_HasActiveSiblingWithChildren(EgBootSceneNode *node, EgBootSceneNode *first_candidate);
-void EgBoot_ScaleVec4ByConst(const EgBootVec4 *src, s32 unused_param, EgBootVec4 *dst);
+void EgBoot_ScaleVec4ByConst(const Vif1ChainBufferEgBootVec4 *src, s32 unused_param, Vif1ChainBufferEgBootVec4 *dst);
 void EgBoot_StartGifDma(u32 src_addr, u32 qwc, u32 dma_mode, s32 skip_cache_flush);
 void EgBoot_KickVif1MainChain(void);
 void EgBoot_KickVif1BufferChain(void);

@@ -56,7 +56,7 @@ void EgWorld_WrapMoverPosition(EgWorldWrappedMover *mover) {
     }
 }
 
-s32 EgWorld_StepVec3Towards(const EgWorldVec3 *target, EgWorldVec3 *current, f32 step) {
+s32 EgWorld_StepVec3Towards(const Vec3TowardsRemappedEgWorldVec3 *target, Vec3TowardsRemappedEgWorldVec3 *current, f32 step) {
     f32 delta_x = current->x - target->x;
     f32 delta_y = current->y - target->y;
     f32 delta_z = current->z - target->z;
@@ -66,7 +66,7 @@ s32 EgWorld_StepVec3Towards(const EgWorldVec3 *target, EgWorldVec3 *current, f32
     f32 pitch;
     f32 yaw;
     f32 horiz_step;
-    EgWorldVec3 prev;
+    Vec3TowardsRemappedEgWorldVec3 prev;
 
     if ((delta_x == 0.0f) && (delta_y == 0.0f) && (delta_z == 0.0f)) {
         return -1;
@@ -122,7 +122,7 @@ s32 EgWorld_StepVec3Towards(const EgWorldVec3 *target, EgWorldVec3 *current, f32
     return 0;
 }
 
-s32 EgWorld_LerpStepVec3Towards(const EgWorldVec3 *target, EgWorldVec3 *current, f32 ratio, f32 min_step) {
+s32 EgWorld_LerpStepVec3Towards(const Vec3TowardsRemappedEgWorldVec3 *target, Vec3TowardsRemappedEgWorldVec3 *current, f32 ratio, f32 min_step) {
     f32 delta_x = current->x - target->x;
     f32 delta_y = current->y - target->y;
     f32 delta_z = current->z - target->z;
@@ -133,7 +133,7 @@ s32 EgWorld_LerpStepVec3Towards(const EgWorldVec3 *target, EgWorldVec3 *current,
     f32 pitch;
     f32 yaw;
     f32 horiz_step;
-    EgWorldVec3 prev;
+    Vec3TowardsRemappedEgWorldVec3 prev;
 
     if ((delta_x == 0.0f) && (delta_y == 0.0f) && (delta_z == 0.0f)) {
         return -1;

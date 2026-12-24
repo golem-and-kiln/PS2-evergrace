@@ -117,7 +117,7 @@ void EgCore_BuildEntityTransformMatrix(
 }
 
 void EgCore_UpdateCompassStripQuads(void) {
-    EgCoreHudStripQuad *quads = g_egcore_hud_strip_quads;
+    TargetRegionEntityEgCoreHudStripQuad *quads = g_egcore_hud_strip_quads;
     EgCoreVec4f world_vec;
     f32 sin_yaw;
     f32 cos_yaw;

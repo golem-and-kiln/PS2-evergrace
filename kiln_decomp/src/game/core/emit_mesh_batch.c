@@ -147,7 +147,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
     EgBoot_SubmitGifTriplet(0x14, 8, 1);
 
     if (mode == 0 && eg_should_draw_radar(g_egequip_reward_table) != 0) {
-        const EgCoreHudTexConfig *cfg = g_egcore_hud_tex_cfg;
+        const EmitMeshBatchEgCoreHudTexConfig *cfg = g_egcore_hud_tex_cfg;
         s32 alpha_val = (s32)g_egcore_hud_overlay.alpha;
         s32 region_idx = (s32)cfg->region_count - 1;
         f32 reg_min_x = 0.0f;
@@ -662,7 +662,7 @@ void EgCore_DrawHudOverlayAndRadar(s32 mode) {
 
         for (idx = 4; idx >= 0; idx--) {
             if (slot_values[idx] > 0 || slot_flags[idx] != 0 || slot_dirty[idx] != 0) {
-                const EgCoreBoxOutlineSpec *icon_box = &g_egcore_w8_hud_boxes[14 + idx];
+                const EmitMeshBatchEgCoreBoxOutlineSpec *icon_box = &g_egcore_w8_hud_boxes[14 + idx];
                 s32 base_y = (s32)g_egcore_hud_overlay.pos_x + y_off + (s32)g_egcore_hud_overlay.alpha;
 
                 EgCore_EmitDmaBoxOutline(icon_box, 0x1F7, base_y + 2, 0x7F, 0x20, z_fg);

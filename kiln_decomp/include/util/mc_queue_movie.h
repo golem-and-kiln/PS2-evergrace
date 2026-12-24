@@ -28,9 +28,9 @@
 #define EGUTIL_MC_CMD_OP8 8
 #define EGUTIL_MC_CMD_OP12 12
 
-typedef struct EgUtilVec3 {
+typedef struct McQueueMovieEgUtilVec3 {
     f32 comp[3];
-} EgUtilVec3;
+} McQueueMovieEgUtilVec3;
 
 typedef struct EgUtilMovieBufs {
     u8 raw_bytes[0x800];
@@ -44,8 +44,8 @@ extern s32 g_egutil_movie_disp_zero_3;
 extern s32 g_egutil_movie_disp_zero_4;
 extern EgUtilMovieBufs g_egutil_movie_gif_pkt_buf;
 
-extern s32 EgWorld_LerpStepVec3Towards(const EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step);
-extern s32 EgWorld_ClampedLerpStepVec3Towards(const EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
+extern s32 EgWorld_LerpStepVec3Towards(const McQueueMovieEgUtilVec3 *target, McQueueMovieEgUtilVec3 *current, f32 ratio, f32 min_step);
+extern s32 EgWorld_ClampedLerpStepVec3Towards(const McQueueMovieEgUtilVec3 *target, McQueueMovieEgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
 extern f32 EgUtil_WrapAngle(f32 angle);
 
 extern void Movie_HeapInit(u32 heap_base, u32 heap_size);
@@ -64,8 +64,8 @@ extern u32 GsPacket_AddFrame(u32 pkt_addr, s32 fbp, s32 fbw, s32 psm, s32 fbmsk)
 extern u32 GsPacket_AddTest(u32 pkt_addr, s32 ate, s32 atst, s32 aref, s32 afail, s32 date, s32 datm, s32 zte, s32 ztst);
 extern u32 GsPacket_AddClamp(u32 pkt_addr, s32 wms, s32 wmt, s32 minu, s32 maxu, s32 minv, s32 maxv);
 
-s32 EgUtil_StepAngleVec3Linear(EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step);
-s32 EgUtil_StepAngleVec3Smooth(EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
+s32 EgUtil_StepAngleVec3Linear(McQueueMovieEgUtilVec3 *target, McQueueMovieEgUtilVec3 *current, f32 ratio, f32 min_step);
+s32 EgUtil_StepAngleVec3Smooth(McQueueMovieEgUtilVec3 *target, McQueueMovieEgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
 u32 EgUtil_MovieHeapAlloc(u32 alloc_size, u32 align);
 s32 EgUtil_StartMovieSession(const char *movie_path, u32 heap_base, u32 heap_size, s32 audio_flag, s32 callback_arg);
 s32 EgUtil_StartMoviePlayback(const char *movie_path, s32 audio_flag, s32 callback_arg);

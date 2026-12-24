@@ -67,9 +67,9 @@ typedef struct EgBootW6ParticleSlot {
     u32 pad_168[2];
 } EgBootW6ParticleSlot;
 
-typedef struct EgBootSpriteQword {
+typedef struct GsTextureDisplayEgBootSpriteQword {
     u32 w[4];
-} EgBootSpriteQword;
+} GsTextureDisplayEgBootSpriteQword;
 
 typedef struct EgBootScriptFlags {
     u8 active;
@@ -86,7 +86,7 @@ typedef struct EgBootOverlayCfgHead {
 
 _Static_assert(sizeof(EgBootGsAdPacket) == 0x20, "EgBootGsAdPacket size");
 _Static_assert(sizeof(EgBootW6DisplayEnv) == 0x300, "EgBootW6DisplayEnv size");
-_Static_assert(sizeof(EgBootSpriteQword) == 0x10, "EgBootSpriteQword size");
+_Static_assert(sizeof(GsTextureDisplayEgBootSpriteQword) == 0x10, "EgBootSpriteQword size");
 
 extern EgBootW6DisplayEnv g_egcore_display_env;
 extern s32 g_egcore_display_env_flag;
@@ -131,10 +131,10 @@ void EgBoot_UploadGsTexture(void *src, s32 tbp, s32 dsax, s32 dsay, s32 width, s
 s32 EgBoot_DownloadGsTexture(void *dst, s32 sbp, s32 ssax, s32 ssay, s32 width, s32 height, s32 psm);
 void EgBoot_InitGraphicsState(void);
 void EgBoot_SubmitParticleDrawTasks(void);
-EgBootSpriteQword *EgBoot_AppendSpriteGifQuad(
-    EgBootSpriteQword *out_pkt,
-    const EgBootSpriteQword *uv_pair,
-    const EgBootSpriteQword *rgba_qword,
+GsTextureDisplayEgBootSpriteQword *EgBoot_AppendSpriteGifQuad(
+    GsTextureDisplayEgBootSpriteQword *out_pkt,
+    const GsTextureDisplayEgBootSpriteQword *uv_pair,
+    const GsTextureDisplayEgBootSpriteQword *rgba_qword,
     s32 x0,
     s32 y0,
     s32 width,

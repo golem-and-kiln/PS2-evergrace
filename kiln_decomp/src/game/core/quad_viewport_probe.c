@@ -96,11 +96,11 @@ void EgCore_SelectModelAnimClip(EgCoreModelUnit *model_unit, s32 clip_id) {
     }
 }
 
-void EgCore_UpdateActorAttachStatus(EgCoreEntityBody *entity, s32 new_status) {
+void EgCore_UpdateActorAttachStatus(OverlayGifPacketEgCoreEntityBody *entity, s32 new_status) {
     u32 i;
 
     for (i = 0; i < EGCORE_ATTACH_SLOT_COUNT; i++) {
-        EgCoreAttachSlot *slot = &g_egcore_attach_slots[i];
+        OverlayGifPacketEgCoreAttachSlot *slot = &g_egcore_attach_slots[i];
 
         if (slot->status != 0U && slot->owner == entity && slot->status >= 9U) {
             slot->status = (u8)new_status;
@@ -109,7 +109,7 @@ void EgCore_UpdateActorAttachStatus(EgCoreEntityBody *entity, s32 new_status) {
     }
 
     for (i = 0; i < EGCORE_ATTACH_SLOT_COUNT; i++) {
-        EgCoreAttachSlot *slot = &g_egcore_attach_slots[i];
+        OverlayGifPacketEgCoreAttachSlot *slot = &g_egcore_attach_slots[i];
 
         if (slot->status == 0U) {
             slot->status = (u8)new_status;
@@ -270,7 +270,7 @@ void EgCore_CollectTaskSlotContacts(EgCoreEntityProbe *entity, EgCoreProbeVolume
     }
 
     for (i = 0; i < EGCORE_TASK_SLOT_COUNT; i++) {
-        EgCoreTaskSlot *slot = &g_egcore_task_slots[i];
+        OverlayGifPacketEgCoreTaskSlot *slot = &g_egcore_task_slots[i];
 
         if (slot->active != 0U && (slot->slot_flags & 2U) == 0U) {
             slot_col = EgCore_AddEnvContact(entity, probe, slot, slot_col, radius, half_height);

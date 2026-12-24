@@ -128,13 +128,13 @@ typedef struct EgWorldPartyState {
     u16 equip_d[2];
 } EgWorldPartyState;
 
-typedef struct EgWorldSaveBuffer {
+typedef struct TaskStateCreateEgWorldSaveBuffer {
     u8 reserved_0000[0x0240];
     u8 chunk_a[0x1000];
     u8 player_status_raw[0x90];
     u8 party_state_raw[0x70];
     u8 chunk_b[0x0140];
-} EgWorldSaveBuffer;
+} TaskStateCreateEgWorldSaveBuffer;
 
 extern EgWorldMenuUvRect g_egworld_slot_focus_uv;
 extern EgWorldMenuSpritePreset g_egworld_slot_cursor_presets[2];

@@ -302,8 +302,8 @@ void EgCombat_InitEquipDetailPanel(EgCombatEquipMenuState *menu) {
     EgCombatDetailLayout *layout;
     EgCombatInventoryEntry *inv_entry;
     EgCombatInventoryEntry *bonus_entry;
-    EgCombatVec4f vec_a;
-    EgCombatVec4f vec_b;
+    SlotRankPromptEgCombatVec4f vec_a;
+    SlotRankPromptEgCombatVec4f vec_b;
     f32 box_bounds[8];
     s32 rect[4];
     s32 item_group;
@@ -778,7 +778,7 @@ void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, 
 }
 
 void EgCombat_UpdateCursorHighlight(EgCombatCursorHighlight *ctrl) {
-    EgCombatRenderNode *main_node;
+    SlotRankPromptEgCombatRenderNode *main_node;
     u32 cur_mask;
     u32 prev_mask;
     u32 kept_mask;
@@ -903,18 +903,18 @@ void EgCombat_UpdateCursorHighlight(EgCombatCursorHighlight *ctrl) {
     ctrl->prev_mask = ctrl->cur_mask;
 }
 
-void EgCombat_StepWeaponActionTimeline(EgCombatActionActor *actor, s32 anim_id, s32 target_frame, EgCombatAnimTimeline *timeline) {
+void EgCombat_StepWeaponActionTimeline(SlotRankPromptEgCombatActionActor *actor, s32 anim_id, s32 target_frame, SlotRankPromptEgCombatAnimTimeline *timeline) {
     EgCombatAnimScriptStream *script;
     s16 anim_word_off;
     s32 hit_table_word_off;
     u8 *cursor;
     const EgCombatAnimFrameHeader *hdr;
-    const EgCombatAnimFxCmd *fx_cmd;
-    const EgCombatAnimHitCmd *hit_cmd;
-    const EgCombatAnimSndCmd *snd_cmd;
-    EgCombatRenderNode *fx_node;
-    EgCombatVec4f vec_pos;
-    EgCombatVec4f vec_rot;
+    const SlotRankPromptEgCombatAnimFxCmd *fx_cmd;
+    const SlotRankPromptEgCombatAnimHitCmd *hit_cmd;
+    const SlotRankPromptEgCombatAnimSndCmd *snd_cmd;
+    SlotRankPromptEgCombatRenderNode *fx_node;
+    SlotRankPromptEgCombatVec4f vec_pos;
+    SlotRankPromptEgCombatVec4f vec_rot;
     s32 count;
     s32 mode_idx;
     u32 bank_val;
@@ -1017,7 +1017,7 @@ void EgCombat_StepWeaponActionTimeline(EgCombatActionActor *actor, s32 anim_id, 
 
 void EgCombat_UpdateLoadMenuOverlay(EgCombatLoadMenuState *menu_state) {
     u8 *hud_slots;
-    EgCombatTextBoxState *text_box;
+    SlotRankPromptEgCombatTextBoxState *text_box;
     u32 party;
     const EgCombatPartyBgmHeader *bgm_hdr;
     s32 match_res;

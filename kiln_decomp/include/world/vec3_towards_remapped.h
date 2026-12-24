@@ -4,17 +4,17 @@
 #include "common.h"
 #include "world/task_finish_group.h"
 
-typedef struct EgWorldVec3 {
+typedef struct Vec3TowardsRemappedEgWorldVec3 {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} EgWorldVec3;
+} Vec3TowardsRemappedEgWorldVec3;
 
 typedef struct EgWorldWrappedMover {
     u8 reserved_00[0x10];
-    EgWorldVec3 position;
-    EgWorldVec3 velocity;
+    Vec3TowardsRemappedEgWorldVec3 position;
+    Vec3TowardsRemappedEgWorldVec3 velocity;
 } EgWorldWrappedMover;
 
 typedef struct EgWorldWideWord {
@@ -127,8 +127,8 @@ extern void SCE__internal_sub_001D9C50(void *chunk);
 
 void EgWorld_ApplyRemappedTables(s32 mode);
 void EgWorld_WrapMoverPosition(EgWorldWrappedMover *mover);
-s32 EgWorld_StepVec3Towards(const EgWorldVec3 *target, EgWorldVec3 *current, f32 step);
-s32 EgWorld_LerpStepVec3Towards(const EgWorldVec3 *target, EgWorldVec3 *current, f32 ratio, f32 min_step);
+s32 EgWorld_StepVec3Towards(const Vec3TowardsRemappedEgWorldVec3 *target, Vec3TowardsRemappedEgWorldVec3 *current, f32 step);
+s32 EgWorld_LerpStepVec3Towards(const Vec3TowardsRemappedEgWorldVec3 *target, Vec3TowardsRemappedEgWorldVec3 *current, f32 ratio, f32 min_step);
 s32 EgWorld_StepMemCardLoad(EgWorldMemCardTask *task, u8 slot_index, u8 port_index);
 void EgWorld_FlushFadeOutChannels(void);
 s32 EgWorld_ReleaseSoundBank(s32 slot_index);

@@ -1,7 +1,7 @@
 #include "util/mc_queue_movie.h"
 #include <string.h>
 
-static void egutil_w6_wrap_angle_pair(EgUtilVec3 *target, EgUtilVec3 *current) {
+static void egutil_w6_wrap_angle_pair(McQueueMovieEgUtilVec3 *target, McQueueMovieEgUtilVec3 *current) {
     s32 idx;
     f32 target_angle;
     f32 cur_angle;
@@ -86,12 +86,12 @@ static s32 egutil_w6_mc_begin(s32 port, s32 slot, s32 active, s32 status_code, c
     return 0;
 }
 
-s32 EgUtil_StepAngleVec3Linear(EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step) {
+s32 EgUtil_StepAngleVec3Linear(McQueueMovieEgUtilVec3 *target, McQueueMovieEgUtilVec3 *current, f32 ratio, f32 min_step) {
     egutil_w6_wrap_angle_pair(target, current);
     return EgWorld_LerpStepVec3Towards(target, current, ratio, min_step);
 }
 
-s32 EgUtil_StepAngleVec3Smooth(EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step) {
+s32 EgUtil_StepAngleVec3Smooth(McQueueMovieEgUtilVec3 *target, McQueueMovieEgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step) {
     egutil_w6_wrap_angle_pair(target, current);
     return EgWorld_ClampedLerpStepVec3Towards(target, current, ratio, min_step, max_step);
 }

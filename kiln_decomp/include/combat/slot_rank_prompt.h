@@ -10,24 +10,24 @@
 #define EGCOMBAT_W6_TARGET_LIST_ROWS 10
 #define EGCOMBAT_W6_HUD_GLYPH_BASE_IDX 51
 
-struct EgCombatRenderNode;
+struct SlotRankPromptEgCombatRenderNode;
 
-typedef struct EgCombatVec4f {
+typedef struct SlotRankPromptEgCombatVec4f {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} EgCombatVec4f;
+} SlotRankPromptEgCombatVec4f;
 
-typedef struct EgCombatWindowSpriteStyle {
+typedef struct SlotRankPromptEgCombatWindowSpriteStyle {
     u8 header[8];
     u8 uv_data[24];
-} EgCombatWindowSpriteStyle;
+} SlotRankPromptEgCombatWindowSpriteStyle;
 
 typedef struct EgCombatBadgeStylePair {
-    EgCombatWindowSpriteStyle primary;
+    SlotRankPromptEgCombatWindowSpriteStyle primary;
     u8 reserved_20[0x40];
-    EgCombatWindowSpriteStyle secondary;
+    SlotRankPromptEgCombatWindowSpriteStyle secondary;
 } EgCombatBadgeStylePair;
 
 typedef struct EgCombatHudGlyphSpec {
@@ -43,7 +43,7 @@ typedef struct EgCombatHudTexEntry {
     u64 qword;
 } EgCombatHudTexEntry;
 
-typedef struct EgCombatTextBoxState {
+typedef struct SlotRankPromptEgCombatTextBoxState {
     u8 state;
     u8 text_alpha;
     s16 pos_x;
@@ -53,9 +53,9 @@ typedef struct EgCombatTextBoxState {
     u8 target_height;
     u8 cur_height;
     const char *text;
-} EgCombatTextBoxState;
+} SlotRankPromptEgCombatTextBoxState;
 
-typedef struct EgCombatPadInput {
+typedef struct SlotRankPromptEgCombatPadInput {
     u8 dir[4];
     u8 btn_confirm;
     u8 btn_cross;
@@ -64,7 +64,7 @@ typedef struct EgCombatPadInput {
     u8 btn_l1;
     u8 btn_r1;
     u8 reserved_0a[6];
-} EgCombatPadInput;
+} SlotRankPromptEgCombatPadInput;
 
 typedef struct EgCombatPartyEquipSlots {
     u8 category_slots[7];
@@ -132,33 +132,33 @@ typedef struct EgCombatSubsysRequest {
     u8 ready_flag;
 } EgCombatSubsysRequest;
 
-typedef struct EgCombatStageObject {
+typedef struct SlotRankPromptEgCombatStageObject {
     u8 reserved_00[0x12];
     s16 sort_depth;
     u8 reserved_14[0x1C];
-} EgCombatStageObject;
+} SlotRankPromptEgCombatStageObject;
 
-typedef struct EgCombatRenderTargetEntry {
+typedef struct SlotRankPromptEgCombatRenderTargetEntry {
     void *actor;
     const char *name_ptr;
     s32 slot_index;
     s32 sort_depth;
     u32 flags;
-} EgCombatRenderTargetEntry;
+} SlotRankPromptEgCombatRenderTargetEntry;
 
-typedef struct EgCombatRenderTargetList {
-    EgCombatRenderTargetEntry entries[128];
+typedef struct SlotRankPromptEgCombatRenderTargetList {
+    SlotRankPromptEgCombatRenderTargetEntry entries[128];
     s32 count;
-} EgCombatRenderTargetList;
+} SlotRankPromptEgCombatRenderTargetList;
 
-typedef struct EgCombatFadeTask {
+typedef struct SlotRankPromptEgCombatFadeTask {
     void *callback;
     u8 reserved_04[0x0C];
     u8 payload[0x30];
     s32 mode;
-} EgCombatFadeTask;
+} SlotRankPromptEgCombatFadeTask;
 
-typedef struct EgCombatRenderNode {
+typedef struct SlotRankPromptEgCombatRenderNode {
     void *callback;
     u8 reserved_04[4];
     u8 node_type;
@@ -183,7 +183,7 @@ typedef struct EgCombatRenderNode {
     s32 priority;
     u8 reserved_40[8];
     s32 param_48;
-} EgCombatRenderNode;
+} SlotRankPromptEgCombatRenderNode;
 
 typedef struct EgCombatEquipSlotMenu {
     u8 mode;
@@ -225,14 +225,14 @@ typedef struct EgCombatDetailLayout {
 typedef struct EgCombatDetailPanel {
     u8 reserved_00[0x10];
     EgCombatDetailLayout *layout;
-    EgCombatRenderNode *bg_node;
-    EgCombatRenderNode *title_node;
-    EgCombatRenderNode *desc_node;
-    EgCombatRenderNode *sub_node;
-    EgCombatRenderNode *extra_nodes[3];
-    EgCombatRenderNode *border_node;
-    EgCombatRenderNode *header_node_a;
-    EgCombatRenderNode *header_node_b;
+    SlotRankPromptEgCombatRenderNode *bg_node;
+    SlotRankPromptEgCombatRenderNode *title_node;
+    SlotRankPromptEgCombatRenderNode *desc_node;
+    SlotRankPromptEgCombatRenderNode *sub_node;
+    SlotRankPromptEgCombatRenderNode *extra_nodes[3];
+    SlotRankPromptEgCombatRenderNode *border_node;
+    SlotRankPromptEgCombatRenderNode *header_node_a;
+    SlotRankPromptEgCombatRenderNode *header_node_b;
     s32 reserved_3c;
     s32 item_id;
     s32 rect_params[4];
@@ -301,11 +301,11 @@ typedef struct EgCombatTargetListCtrl {
     void (*callback)(struct EgCombatTargetListCtrl *ctrl);
     u8 reserved_04[0x0C];
     EgCombatListPanelHeader *header;
-    EgCombatRenderNode *name_nodes[EGCOMBAT_W6_TARGET_LIST_ROWS];
-    EgCombatRenderNode *value_nodes[EGCOMBAT_W6_TARGET_LIST_ROWS];
-    EgCombatRenderNode *confirm_node;
-    EgCombatRenderNode *up_arrow_node;
-    EgCombatRenderNode *down_arrow_node;
+    SlotRankPromptEgCombatRenderNode *name_nodes[EGCOMBAT_W6_TARGET_LIST_ROWS];
+    SlotRankPromptEgCombatRenderNode *value_nodes[EGCOMBAT_W6_TARGET_LIST_ROWS];
+    SlotRankPromptEgCombatRenderNode *confirm_node;
+    SlotRankPromptEgCombatRenderNode *up_arrow_node;
+    SlotRankPromptEgCombatRenderNode *down_arrow_node;
     s32 cursor_idx;
     s32 prev_cursor_idx;
     s32 scroll_idx;
@@ -320,11 +320,11 @@ typedef struct EgCombatCursorHighlight {
     u8 close_flag;
     u8 tint_alpha;
     u8 reserved_0c[4];
-    EgCombatRenderNode *main_node;
-    EgCombatRenderNode *aux_node_14;
-    EgCombatRenderNode *aux_node_18;
-    EgCombatRenderNode *border_a;
-    EgCombatRenderNode *border_b;
+    SlotRankPromptEgCombatRenderNode *main_node;
+    SlotRankPromptEgCombatRenderNode *aux_node_14;
+    SlotRankPromptEgCombatRenderNode *aux_node_18;
+    SlotRankPromptEgCombatRenderNode *border_a;
+    SlotRankPromptEgCombatRenderNode *border_b;
     s32 pos_x;
     s32 pos_y;
     s32 anim_phase;
@@ -347,19 +347,19 @@ typedef struct EgCombatActorMeshHeader {
     s32 *sound_banks;
 } EgCombatActorMeshHeader;
 
-typedef struct EgCombatActorMeshCtx {
+typedef struct SlotRankPromptEgCombatActorMeshCtx {
     u8 reserved_00[0x24];
     u8 *equip_data;
-} EgCombatActorMeshCtx;
+} SlotRankPromptEgCombatActorMeshCtx;
 
 typedef struct EgCombatActorSubData {
     u8 reserved_00[4];
     u8 mode_byte;
 } EgCombatActorSubData;
 
-typedef struct EgCombatActionActor {
+typedef struct SlotRankPromptEgCombatActionActor {
     u8 reserved_00[0x110];
-    EgCombatActorMeshCtx *mesh_ctx;
+    SlotRankPromptEgCombatActorMeshCtx *mesh_ctx;
     u8 reserved_114[4];
     EgCombatActorSubData *sub_data;
     u8 reserved_11c[0x20];
@@ -369,23 +369,23 @@ typedef struct EgCombatActionActor {
     u8 reserved_142[0x3E];
     s32 voice_active;
     s32 active_voice_id;
-} EgCombatActionActor;
+} SlotRankPromptEgCombatActionActor;
 
-typedef struct EgCombatAnimScriptHeader {
+typedef struct SlotRankPromptEgCombatAnimScriptHeader {
     s16 anim_offsets[80];
     s32 hit_table_word_offset;
-} EgCombatAnimScriptHeader;
+} SlotRankPromptEgCombatAnimScriptHeader;
 
 typedef union EgCombatAnimScriptStream {
-    EgCombatAnimScriptHeader header;
+    SlotRankPromptEgCombatAnimScriptHeader header;
     s32 words[1];
     u8 bytes[1];
 } EgCombatAnimScriptStream;
 
-typedef struct EgCombatAnimTimeline {
+typedef struct SlotRankPromptEgCombatAnimTimeline {
     EgCombatAnimScriptStream *script;
     u8 *cursor;
-} EgCombatAnimTimeline;
+} SlotRankPromptEgCombatAnimTimeline;
 
 typedef struct EgCombatAnimFrameHeader {
     union {
@@ -398,28 +398,28 @@ typedef struct EgCombatAnimFrameHeader {
     u8 reserved_07;
 } EgCombatAnimFrameHeader;
 
-typedef struct EgCombatAnimFxCmd {
+typedef struct SlotRankPromptEgCombatAnimFxCmd {
     u8 bone_id;
     u8 fx_type;
     u16 param_a;
     u16 scale_tenths;
     u16 param_b;
-} EgCombatAnimFxCmd;
+} SlotRankPromptEgCombatAnimFxCmd;
 
-typedef struct EgCombatAnimHitCmd {
+typedef struct SlotRankPromptEgCombatAnimHitCmd {
     u8 arg_c;
     u8 arg_a;
     u8 arg_b;
     u8 reserved_03;
     s32 table_idx;
-} EgCombatAnimHitCmd;
+} SlotRankPromptEgCombatAnimHitCmd;
 
-typedef struct EgCombatAnimSndCmd {
+typedef struct SlotRankPromptEgCombatAnimSndCmd {
     u8 bank_raw;
     u8 sfx_id;
     u8 param;
     s8 pitch_byte;
-} EgCombatAnimSndCmd;
+} SlotRankPromptEgCombatAnimSndCmd;
 
 typedef struct EgCombatLoadMenuState {
     u8 reserved_00[0x391];
@@ -434,7 +434,7 @@ typedef struct EgCombatLoadMenuState {
     u8 alt_state;
     u8 reserved_3fc[0xD4];
     u8 hud_slots[8];
-    EgCombatTextBoxState text_box;
+    SlotRankPromptEgCombatTextBoxState text_box;
     u8 slot_alpha;
     u8 reserved_4e9;
     u8 confirm_flag;
@@ -447,20 +447,20 @@ typedef struct EgCombatModelSpec {
     u8 reserved_80[0x70];
 } EgCombatModelSpec;
 
-extern EgCombatPadInput g_egcombat_color_slots;
+extern SlotRankPromptEgCombatPadInput g_egcombat_color_slots;
 extern s32 g_egfield_warp_sound_handle;
 extern EgCombatPartyStatus g_egcore_party_status;
 extern EgCombatInventoryBlock g_egscript_inventory_blocks[460];
 extern EgCombatHudOverlay g_egcore_hud_overlay;
 extern u32 g_egcombat_w6_prompt_slot_table[EGCOMBAT_W6_PROMPT_SLOT_COUNT];
-extern EgCombatVec4f g_egcombat_w6_default_rect_vec;
+extern SlotRankPromptEgCombatVec4f g_egcombat_w6_default_rect_vec;
 extern EgCombatMenuCameraState *g_egcombat_w6_menu_camera_ptr;
 extern u8 g_egcombat_w6_str_equip_hint[24];
 extern u8 g_egcombat_w6_str_item_prefix[16];
 extern u8 g_egcombat_w6_str_category_names[16][8];
-extern EgCombatWindowSpriteStyle g_egcombat_dialog_title[2];
+extern SlotRankPromptEgCombatWindowSpriteStyle g_egcombat_dialog_title[2];
 extern EgCombatBadgeStylePair g_egcombat_w6_badge_style_pair;
-extern EgCombatRenderTargetList g_egcombat_render_targets;
+extern SlotRankPromptEgCombatRenderTargetList g_egcombat_render_targets;
 extern EgCombatHudTexEntry g_egcombat_w6_hud_slot_tex_pair[2];
 extern EgCombatHudGlyphSpec g_egcombat_w6_hud_glyph_table[56];
 extern EgCombatModelSpec g_egcore_model_specs[1];
@@ -488,12 +488,12 @@ extern s32 FlagTable_GetBit(s32 group_index, s32 bit_index);
 extern void FlagTable_SetBit(s32 group_index, s32 bit_index, s32 enabled);
 extern void atof(s32 sound_id);
 extern s32 EgStage_StepEquipPreviewLoad(s32 mode);
-extern EgCombatRenderNode *EgMenu_CreateBodyVecNode(s32 type_id, const s32 *rect, const f32 *bounds, const EgCombatVec4f *vec_a, const EgCombatVec4f *vec_b);
+extern SlotRankPromptEgCombatRenderNode *EgMenu_CreateBodyVecNode(s32 type_id, const s32 *rect, const f32 *bounds, const SlotRankPromptEgCombatVec4f *vec_a, const SlotRankPromptEgCombatVec4f *vec_b);
 extern void EgScript_SelectRenderSlot(s32 slot_index);
-extern EgCombatRenderNode *EgMenu_CreateTextNode(s32 x, s32 y, const char *text, s32 alpha, s32 priority, s32 flags);
-extern EgCombatRenderNode *EgMenu_CreateNumberNode(s32 x, s32 y, s32 value, s32 digits, s32 zero_pad, s32 alpha, u32 color, s32 priority);
-extern EgCombatRenderNode *EgMenu_CreateSpriteNode(const void *tex_a, const void *tex_b, s32 x, s32 y, s32 priority, u32 color, s32 alpha);
-extern EgCombatRenderNode *EgMenu_CreateSlideTask(
+extern SlotRankPromptEgCombatRenderNode *EgMenu_CreateTextNode(s32 x, s32 y, const char *text, s32 alpha, s32 priority, s32 flags);
+extern SlotRankPromptEgCombatRenderNode *EgMenu_CreateNumberNode(s32 x, s32 y, s32 value, s32 digits, s32 zero_pad, s32 alpha, u32 color, s32 priority);
+extern SlotRankPromptEgCombatRenderNode *EgMenu_CreateSpriteNode(const void *tex_a, const void *tex_b, s32 x, s32 y, s32 priority, u32 color, s32 alpha);
+extern SlotRankPromptEgCombatRenderNode *EgMenu_CreateSlideTask(
     const void *style_a,
     const void *style_b,
     s32 x,
@@ -504,26 +504,26 @@ extern EgCombatRenderNode *EgMenu_CreateSlideTask(
     s32 alpha,
     u32 color_a,
     u32 color_b);
-extern void EgCombat_InitFadeTask(EgCombatFadeTask *task);
+extern void EgCombat_InitFadeTask(SlotRankPromptEgCombatFadeTask *task);
 extern void EgCore_EmitDmaTexSprite(const void *tex_spec, const void *glyph_uv, s32 x, s32 y, u8 alpha, u32 color, s32 mode);
-extern void EgCore_EvalEntityPartTransformA(EgCombatActionActor *actor, void *mesh_ctx, u8 bone_id, EgCombatVec4f *out_pos, EgCombatVec4f *out_rot);
-extern EgCombatRenderNode *EgActor_AllocDrawPacket(
-    EgCombatActionActor *actor,
+extern void EgCore_EvalEntityPartTransformA(SlotRankPromptEgCombatActionActor *actor, void *mesh_ctx, u8 bone_id, SlotRankPromptEgCombatVec4f *out_pos, SlotRankPromptEgCombatVec4f *out_rot);
+extern SlotRankPromptEgCombatRenderNode *EgActor_AllocDrawPacket(
+    SlotRankPromptEgCombatActionActor *actor,
     s32 fx_type,
     s32 param_a,
     s32 param_b,
-    const EgCombatVec4f *pos,
-    const EgCombatVec4f *vel,
+    const SlotRankPromptEgCombatVec4f *pos,
+    const SlotRankPromptEgCombatVec4f *vel,
     void (*cb)(void *, void *),
     f32 scale);
-extern void EgRender_DispatchEffectSlot(s32 arg_a, s32 arg_b, s32 arg_c, const s32 *table_entry, EgCombatActionActor *actor);
+extern void EgRender_DispatchEffectSlot(s32 arg_a, s32 arg_b, s32 arg_c, const s32 *table_entry, SlotRankPromptEgCombatActionActor *actor);
 extern s32 RangeRule_CheckValue(u32 category_id, s32 group_id, s32 test_value);
-extern s32 EgWorld_PlaySoundEffectAtTarget(EgCombatActionActor *actor, u32 bank_val, s32 sfx_id, s32 param, s32 pitch, s32 vol, s32 pan, s32 aux, s32 flags);
+extern s32 EgWorld_PlaySoundEffectAtTarget(SlotRankPromptEgCombatActionActor *actor, u32 bank_val, s32 sfx_id, s32 param, s32 pitch, s32 vol, s32 pan, s32 aux, s32 flags);
 extern void EgCore_FlushGifPacket(s32 eop_back_words);
 extern void EgWorld_RunSelectMenuLoop(s32 mode);
 extern void EgBoot_SetGsTex1(s32 reg, s32 lcm, s32 mxl, s32 mmag, s32 mmin, s32 mtba, s32 mip_l, s32 mip_k);
-extern void EgCombat_UpdateAndDrawTextBox(EgCombatTextBoxState *box, s32 draw_mode);
-extern s32 EgWorld_UpdateMemCardMenu(EgCombatSubsysRequest *req, EgCombatTextBoxState *box, u32 flag);
+extern void EgCombat_UpdateAndDrawTextBox(SlotRankPromptEgCombatTextBoxState *box, s32 draw_mode);
+extern s32 EgWorld_UpdateMemCardMenu(EgCombatSubsysRequest *req, SlotRankPromptEgCombatTextBoxState *box, u32 flag);
 extern void EgScript_InitOverlayState(s32 show_alpha);
 extern void EgWorld_StartStageBgm(s32 bgm_id);
 extern void EgWorld_SetBgmMasterVolume(s32 se_vol);
@@ -545,7 +545,7 @@ static inline s32 egcombat_w6_pad_repeat_18(u8 val) {
     return (val == 1U) || ((val >= EGCOMBAT_W6_PAD_REPEAT_MIN_18) && ((val & 7U) == 0U));
 }
 
-static inline u32 egcombat_w6_pad_confirm_group_nonzero(const EgCombatPadInput *pad) {
+static inline u32 egcombat_w6_pad_confirm_group_nonzero(const SlotRankPromptEgCombatPadInput *pad) {
     u32 packed = (u32)pad->btn_confirm | ((u32)pad->btn_cross << 8) | ((u32)pad->btn_cancel << 24);
     return packed;
 }
@@ -566,7 +566,7 @@ static inline const u8 *egcombat_w6_cbytes_add(const u8 *ptr, s32 offset) {
     return ptr + offset;
 }
 
-static inline u32 egcombat_w6_node_low24(const EgCombatRenderNode *node) {
+static inline u32 egcombat_w6_node_low24(const SlotRankPromptEgCombatRenderNode *node) {
     u32 val = (u32)node->pos_x | ((u32)(u16)node->pos_y << 16);
     return val & 0xFF00FFFFU;
 }
@@ -575,36 +575,36 @@ static inline const EgCombatAnimFrameHeader *egcombat_w6_frame_header(const u8 *
     return (const EgCombatAnimFrameHeader *)(const void *)ptr;
 }
 
-static inline const EgCombatAnimFxCmd *egcombat_w6_fx_cmd(const u8 *ptr) {
-    return (const EgCombatAnimFxCmd *)(const void *)ptr;
+static inline const SlotRankPromptEgCombatAnimFxCmd *egcombat_w6_fx_cmd(const u8 *ptr) {
+    return (const SlotRankPromptEgCombatAnimFxCmd *)(const void *)ptr;
 }
 
-static inline const EgCombatAnimHitCmd *egcombat_w6_hit_cmd(const u8 *ptr) {
-    return (const EgCombatAnimHitCmd *)(const void *)ptr;
+static inline const SlotRankPromptEgCombatAnimHitCmd *egcombat_w6_hit_cmd(const u8 *ptr) {
+    return (const SlotRankPromptEgCombatAnimHitCmd *)(const void *)ptr;
 }
 
-static inline const EgCombatAnimSndCmd *egcombat_w6_snd_cmd(const u8 *ptr) {
-    return (const EgCombatAnimSndCmd *)(const void *)ptr;
+static inline const SlotRankPromptEgCombatAnimSndCmd *egcombat_w6_snd_cmd(const u8 *ptr) {
+    return (const SlotRankPromptEgCombatAnimSndCmd *)(const void *)ptr;
 }
 
-static inline const EgCombatActorMeshHeader *egcombat_w6_mesh_header(const EgCombatAnimTimeline *timeline) {
+static inline const EgCombatActorMeshHeader *egcombat_w6_mesh_header(const SlotRankPromptEgCombatAnimTimeline *timeline) {
     return (const EgCombatActorMeshHeader *)(const void *)timeline->script;
 }
 
-static inline u8 *egcombat_w6_timeline_offset(EgCombatAnimTimeline *timeline, s32 word_offset) {
+static inline u8 *egcombat_w6_timeline_offset(SlotRankPromptEgCombatAnimTimeline *timeline, s32 word_offset) {
     return timeline->script->bytes + (word_offset << 2);
 }
 
-static inline const s32 *egcombat_w6_timeline_words_at(const EgCombatAnimTimeline *timeline, s32 word_offset) {
+static inline const s32 *egcombat_w6_timeline_words_at(const SlotRankPromptEgCombatAnimTimeline *timeline, s32 word_offset) {
     return &timeline->script->words[word_offset];
 }
 
-static inline u32 egcombat_w6_actor_sound_bank(const EgCombatActionActor *actor, s32 bank_idx) {
+static inline u32 egcombat_w6_actor_sound_bank(const SlotRankPromptEgCombatActionActor *actor, s32 bank_idx) {
     const EgCombatActorMeshHeader *hdr = (const EgCombatActorMeshHeader *)(const void *)actor->mesh_ctx;
     return (u32)hdr->sound_banks[bank_idx];
 }
 
-static inline void egcombat_w6_set_render_node_tint(EgCombatRenderNode *node, u32 rgb) {
+static inline void egcombat_w6_set_render_node_tint(SlotRankPromptEgCombatRenderNode *node, u32 rgb) {
     node->tint_rgb_38 = (s32)rgb;
 }
 
@@ -612,8 +612,8 @@ static inline const EgCombatPartyBgmHeader *egcombat_w6_party_bgm(const EgCombat
     return (const EgCombatPartyBgmHeader *)(const void *)status;
 }
 
-static inline EgCombatFadeTask *egcombat_w6_panel_as_fade_task(EgCombatListPanelHeader *hdr) {
-    return (EgCombatFadeTask *)(void *)hdr;
+static inline SlotRankPromptEgCombatFadeTask *egcombat_w6_panel_as_fade_task(EgCombatListPanelHeader *hdr) {
+    return (SlotRankPromptEgCombatFadeTask *)(void *)hdr;
 }
 
 static inline u8 *egcombat_w6_gif_buf_ptr(u32 addr) {
@@ -631,7 +631,7 @@ void EgCombat_UpdateRenderTargetList(EgCombatTargetListCtrl *ctrl);
 void EgCombat_HandleItemGridInput(EgCombatEquipMenuState *menu);
 void EgCombat_DrawEquipHudSlots(s32 slot_a, s32 slot_b, s32 slot_c, s32 slot_d, u8 *slot_states);
 void EgCombat_UpdateCursorHighlight(EgCombatCursorHighlight *ctrl);
-void EgCombat_StepWeaponActionTimeline(EgCombatActionActor *actor, s32 anim_id, s32 target_frame, EgCombatAnimTimeline *timeline);
+void EgCombat_StepWeaponActionTimeline(SlotRankPromptEgCombatActionActor *actor, s32 anim_id, s32 target_frame, SlotRankPromptEgCombatAnimTimeline *timeline);
 void EgCombat_UpdateLoadMenuOverlay(EgCombatLoadMenuState *menu_state);
 
 #endif /* EG_COMBAT_SLOT_RANK_PROMPT_H */

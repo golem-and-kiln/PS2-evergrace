@@ -75,12 +75,12 @@ typedef struct EgCoreBoneArray {
     const EgCoreBone *bones;
 } EgCoreBoneArray;
 
-typedef struct EgCoreMeshDrawHeader {
+typedef struct EntityEvalPartEgCoreMeshDrawHeader {
     u8 pad_00[0x38];
     u16 vert_count;
     u16 pad_3a;
     const EgCoreVec4 *verts;
-} EgCoreMeshDrawHeader;
+} EntityEvalPartEgCoreMeshDrawHeader;
 
 typedef struct EgCoreEntityLightState {
     u8 count;
@@ -92,7 +92,7 @@ typedef struct EgCoreEntityLightState {
 
 typedef struct EgCoreEntity EgCoreEntity;
 
-typedef void (*EgCoreLightCallback)(EgCoreEntity *entity, const EgCoreMeshDrawHeader *mesh, s32 bone_idx, EgCoreVec4 *dst_colors);
+typedef void (*EgCoreLightCallback)(EgCoreEntity *entity, const EntityEvalPartEgCoreMeshDrawHeader *mesh, s32 bone_idx, EgCoreVec4 *dst_colors);
 
 struct EgCoreEntity {
     EgCoreVec4 pos;
@@ -280,7 +280,7 @@ static inline EgCoreMat44 egcore_vu0_mul_mat44(const EgCoreMat44 *lhs, const EgC
 
 /* Lifted function declarations */
 void EgCore_SetupEntityLights(EgCoreEntity *entity);
-void EgCore_ApplyDynamicLightAttenuation(EgCoreEntity *entity, const EgCoreMeshDrawHeader *mesh, s32 bone_idx, EgCoreVec4 *dst_colors);
+void EgCore_ApplyDynamicLightAttenuation(EgCoreEntity *entity, const EntityEvalPartEgCoreMeshDrawHeader *mesh, s32 bone_idx, EgCoreVec4 *dst_colors);
 void EgCore_DrawFormattedText(const u8 *text, s32 x, s32 y, s32 z, s32 flags, s32 skip_lines, s32 pulse_enable);
 void EgCore_EvalEntityPartTransformA(const EgCoreEntity *entity, const EgCoreModelHolder *holder, s32 part_id, EgCoreVec4 *out_pos, EgCoreVec4 *out_dir_angles);
 void EgCore_EvalEntityPartTransformB(const EgCoreEntity *entity, const EgCoreModelHolder *holder, s32 part_id, EgCoreVec4 *out_pos, EgCoreVec4 *out_dir_angles);

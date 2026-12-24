@@ -1,10 +1,10 @@
 #include "common.h"
 #include "field/setup_spawn_slots.h"
 
-void EgField_ScaleMeshToScratchpad(EgFieldMeshHost *mesh_host, const EgFieldVec4 *scale) {
+void EgField_ScaleMeshToScratchpad(SetupSpawnSlotsEgFieldMeshHost *mesh_host, const SetupSpawnSlotsEgFieldVec4 *scale) {
     EgFieldScaledMesh *scaled_mesh = mesh_host->scaled_mesh;
-    EgFieldVec4 *src_vecs = (EgFieldVec4 *)((u8 *)scaled_mesh + ((u32)scaled_mesh->vec_offset_words << 2));
-    EgFieldVec4 *dst_vecs;
+    SetupSpawnSlotsEgFieldVec4 *src_vecs = (SetupSpawnSlotsEgFieldVec4 *)((u8 *)scaled_mesh + ((u32)scaled_mesh->vec_offset_words << 2));
+    SetupSpawnSlotsEgFieldVec4 *dst_vecs;
     u32 vec_count;
     u32 i;
 

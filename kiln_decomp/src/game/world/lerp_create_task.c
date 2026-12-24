@@ -61,10 +61,10 @@ void *EgWorld_CreateParticleQuadTask(
     s32 slot_param,
     const EgWorldW6Quad16 *tex_pair,
     const EgWorldW6Mesh32 *mesh_desc,
-    const EgWorldVec3 *pos_a,
-    const EgWorldVec3 *pos_b,
+    const Vec3TowardsRemappedEgWorldVec3 *pos_a,
+    const Vec3TowardsRemappedEgWorldVec3 *pos_b,
     f32 scale) {
-    EgWorldVec3 local_vec;
+    Vec3TowardsRemappedEgWorldVec3 local_vec;
     EgWorldW6ParticleQuadTask *slot;
 
     memset(&local_vec, 0, sizeof(local_vec));
@@ -177,7 +177,7 @@ void EgWorld_StepMcSlotDelete(EgWorldW6McSlotTask *task, u8 slot_index) {
     }
 }
 
-void EgWorld_SnapshotSaveState(EgWorldSaveBuffer *save_buffer) {
+void EgWorld_SnapshotSaveState(TaskStateCreateEgWorldSaveBuffer *save_buffer) {
     u32 active_char;
     EgWorldW6SaveChunkItem *items;
     s32 i;

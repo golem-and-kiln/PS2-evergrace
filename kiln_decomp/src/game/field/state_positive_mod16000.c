@@ -14,9 +14,9 @@ static f32 EgField_PositiveMod16000(f32 value) {
 }
 
 void EgField_InitActorSkeleton(EgFieldActor *actor) {
-    EgFieldVec4 zero_pos;
-    EgFieldVec4 zero_rot;
-    EgFieldVec4 unit_scale;
+    StatePositiveMod16000EgFieldVec4 zero_pos;
+    StatePositiveMod16000EgFieldVec4 zero_rot;
+    StatePositiveMod16000EgFieldVec4 unit_scale;
     EgFieldActorRigFull *rig;
     EgFieldSkeletonDesc *skel_desc;
     EgFieldAnimWork *anim_work;
@@ -250,7 +250,7 @@ void *EgField_UploadTexClut(EgFieldGsTexHeader *tex_header) {
 void EgField_ComputeRigBounds(EgFieldActorRig *rig, u32 *mesh_table, s32 table_index) {
     EgFieldFullBounds *bounds;
     EgFieldMeshHeader *mesh;
-    EgFieldVec4 *vertices;
+    StatePositiveMod16000EgFieldVec4 *vertices;
     f32 max_xz = 0.0f;
     f32 max_xyz = 0.0f;
     f32 max_y = g_egfield_bounds_max_y_init;
@@ -267,7 +267,7 @@ void EgField_ComputeRigBounds(EgFieldActorRig *rig, u32 *mesh_table, s32 table_i
     g_egcore_draw_slice_cursor += 0x20;
     Memory_ZeroWords(bounds, 8);
 
-    vertices = (EgFieldVec4 *)((u32 *)mesh + mesh->vertex_word_offset);
+    vertices = (StatePositiveMod16000EgFieldVec4 *)((u32 *)mesh + mesh->vertex_word_offset);
     vertex_count = (s32)mesh->vertex_count;
     prim_count = (s32)mesh->tri_count + (s32)mesh->quad_count;
 
@@ -322,8 +322,8 @@ void EgField_UpdateUpperBodyAim(s32 mode_param) {
     EgFieldAnimWork *anim_work = (EgFieldAnimWork *)g_egfield_spawn_pos.anim_ctrl;
     EgFieldAnimBone *bone_a = &anim_work->bones[g_egfield_upper_bone_indices[0]];
     EgFieldAnimBone *bone_b = &anim_work->bones[g_egfield_upper_bone_indices[1]];
-    EgFieldVec4 target_rot;
-    EgFieldVec4 bone_angles;
+    StatePositiveMod16000EgFieldVec4 target_rot;
+    StatePositiveMod16000EgFieldVec4 bone_angles;
 
     if (g_egcore_overlay_locked != 0) {
         target_rot.x = 0.0f;
@@ -537,7 +537,7 @@ s32 EgField_UpdateClimbJumpState(s32 state_id) {
     if (do_forward_step != 0) {
         EgFieldAnimWork *anim_work = (EgFieldAnimWork *)g_egfield_spawn_pos.anim_ctrl;
         EgFieldAnimBone *root_bone = &anim_work->bones[g_egfield_upper_bone_indices[0]];
-        EgFieldVec4 bone_pos;
+        StatePositiveMod16000EgFieldVec4 bone_pos;
 
         EgField_ComputeBoneWorldTransform(&g_egfield_spawn_pos, root_bone->sibling, 0, &bone_pos);
         if ((g_egfield_spawn_pos.y - 200.0f) < bone_pos.y) {
@@ -615,7 +615,7 @@ void EgField_ResolveActorCollisions(EgFieldActor *actor, EgFieldPushWork *push_w
                         EgFieldFullBounds *other_bounds = ((EgFieldActorRigFull *)other->rig)->bounds;
 
                         if (other_bounds->collidable != 0) {
-                            EgFieldVec4 delta;
+                            StatePositiveMod16000EgFieldVec4 delta;
 
                             delta.x = actor->x - other->x;
                             delta.y = actor->y - other->y;
@@ -641,7 +641,7 @@ void EgField_ResolveActorCollisions(EgFieldActor *actor, EgFieldPushWork *push_w
             f32 range = g_egfield_push_radius_x + (dyn->rig->bounds->xz_radius * dyn->scale);
 
             if (abs_x < range && abs_z < range) {
-                EgFieldVec4 delta;
+                StatePositiveMod16000EgFieldVec4 delta;
 
                 delta.x = actor->x - dyn->x;
                 delta.y = actor->y - dyn->y;

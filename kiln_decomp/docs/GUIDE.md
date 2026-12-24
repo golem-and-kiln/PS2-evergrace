@@ -4,9 +4,9 @@ A plain-English map of the **Evergrace** semantic C99 codebase for researchers, 
 
 ## Quick Stats
 
-- **Source Units:** `183` C99 files (`84,312` lines, `0` readability lint findings)
-- **Functions & Symbols:** `1,488` lifted functions / `2,363` named symbols
-- **Recovered Types:** `2,347` structs, `13,773` named fields, `1,873` named globals
+- 183 files totaling 84,312 lines of code
+- 1,488 functions with 2,363 symbols named
+- 2,347 structs, 13,689 fields, 1,873 globals
 
 ## Where to Find Things (`src/game/`)
 

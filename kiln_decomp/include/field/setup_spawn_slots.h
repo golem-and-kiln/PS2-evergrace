@@ -4,14 +4,14 @@
 #include "common.h"
 #include "field/packet_entity_offset.h"
 
-#define EG_FIELD_SCRATCHPAD_VECS ((EgFieldVec4 *)0x70000000)
+#define EG_FIELD_SCRATCHPAD_VECS ((SetupSpawnSlotsEgFieldVec4 *)0x70000000)
 
-typedef struct EgFieldVec4 {
+typedef struct SetupSpawnSlotsEgFieldVec4 {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} EgFieldVec4;
+} SetupSpawnSlotsEgFieldVec4;
 
 typedef struct EgFieldScaledMesh {
     u8 reserved_00[2];
@@ -21,10 +21,10 @@ typedef struct EgFieldScaledMesh {
     u16 reserved_06;
 } EgFieldScaledMesh;
 
-typedef struct EgFieldMeshHost {
+typedef struct SetupSpawnSlotsEgFieldMeshHost {
     u8 reserved_00[0x18];
     EgFieldScaledMesh *scaled_mesh;
-} EgFieldMeshHost;
+} SetupSpawnSlotsEgFieldMeshHost;
 
 typedef struct EgFieldPlayerStatus {
     u32 reserved_00;
@@ -113,14 +113,14 @@ typedef struct EgFieldStageWorkB {
     u32 value_b;
 } EgFieldStageWorkB;
 
-typedef struct EgFieldRenderSettings {
+typedef struct SetupSpawnSlotsEgFieldRenderSettings {
     u32 reserved_00;
     u32 mode_flags;
     f32 draw_dist;
     f32 fog_scale;
-} EgFieldRenderSettings;
+} SetupSpawnSlotsEgFieldRenderSettings;
 
-extern EgFieldVec4 *g_egfield_active_vertex_ptr;
+extern SetupSpawnSlotsEgFieldVec4 *g_egfield_active_vertex_ptr;
 extern EgFieldPlayerStatus g_egfield_player_status;
 extern EgFieldGaugeConfig g_egfield_gauge_cfg;
 extern EgFieldStageWorkA g_egfield_stage_work_a;
@@ -133,7 +133,7 @@ extern f32 g_egfield_clip_dist_far_b;
 extern f32 g_egfield_clip_dist_far_c;
 extern f32 g_egfield_clip_dist_far_d;
 extern f32 g_egfield_fog_scale_table[4];
-extern EgFieldRenderSettings g_egfield_render_settings;
+extern SetupSpawnSlotsEgFieldRenderSettings g_egfield_render_settings;
 extern u8 g_egfield_spawn_slots_c[32];
 extern u8 g_egfield_spawn_slots_d[32];
 extern u8 g_egfield_spawn_slots_e[32];
@@ -146,7 +146,7 @@ s32 rand(void);
 s32 EgRender_DispatchEffectSlot(s32 target, s32 mode, s32 param_b, ...);
 void EgField_UpdateCameraAndSky(s32 layer_mode);
 
-void EgField_ScaleMeshToScratchpad(EgFieldMeshHost *mesh_host, const EgFieldVec4 *scale);
+void EgField_ScaleMeshToScratchpad(SetupSpawnSlotsEgFieldMeshHost *mesh_host, const SetupSpawnSlotsEgFieldVec4 *scale);
 void EgField_UpdateFallDamage(void);
 void EgField_ApplyRootMotion(EgFieldActorEntity *actor);
 s32 EgField_CheckGaugeThreshold(EgFieldGaugeTarget *target, f32 next_value, f32 delta_limit);

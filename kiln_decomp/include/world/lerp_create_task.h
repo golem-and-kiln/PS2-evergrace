@@ -46,9 +46,9 @@ typedef struct EgWorldW6ParticleQuadTask {
     u8 type_id;
     u8 reserved_05[3];
     u32 reserved_08[2];
-    EgWorldVec3 pos_a;
-    EgWorldVec3 pos_b;
-    EgWorldVec3 local_vec;
+    Vec3TowardsRemappedEgWorldVec3 pos_a;
+    Vec3TowardsRemappedEgWorldVec3 pos_b;
+    Vec3TowardsRemappedEgWorldVec3 local_vec;
     EgWorldW6Quad16 tex_pair;
     EgWorldW6Mesh32 mesh_desc;
     f32 scale;
@@ -150,8 +150,8 @@ void *EgWorld_CreateParticleQuadTask(
     s32 slot_param,
     const EgWorldW6Quad16 *tex_pair,
     const EgWorldW6Mesh32 *mesh_desc,
-    const EgWorldVec3 *pos_a,
-    const EgWorldVec3 *pos_b,
+    const Vec3TowardsRemappedEgWorldVec3 *pos_a,
+    const Vec3TowardsRemappedEgWorldVec3 *pos_b,
     f32 scale);
 void EgWorld_SetSoundModeFlag(s32 mode);
 void EgWorld_StartStageBgm(s32 bgm_id);
@@ -163,7 +163,7 @@ void EgWorld_TriggerDefaultUiSfx(void);
 void EgWorld_PlayUiSfxId(u32 sfx_id);
 void EgWorld_ResetChannelZero(void);
 void EgWorld_StepMcSlotDelete(EgWorldW6McSlotTask *task, u8 slot_index);
-void EgWorld_SnapshotSaveState(EgWorldSaveBuffer *save_buffer);
+void EgWorld_SnapshotSaveState(TaskStateCreateEgWorldSaveBuffer *save_buffer);
 void EgWorld_SpawnSavePromptSprites(s32 show_left, s32 show_right);
 s32 EgWorld_LerpStepFloatTowards(f32 *value, f32 target, f32 ratio, f32 min_step);
 s32 EgWorld_LerpStepFloatClamped(f32 *value, f32 target, f32 ratio, f32 min_step, f32 max_step);

@@ -253,7 +253,7 @@ void EgActor_UpdateComboAttack(EgActorEntity *entity, EgActorAiState *ai_state) 
     EgActorBody *body = (EgActorBody *)entity;
     EgActorAiDetail *ai_detail = (EgActorAiDetail *)ai_state;
     EgActorStatsDetail *stats = body->profile->stats;
-    EgActorMotionCtrl *motion_ctrl;
+    MotionCalcWeightEgActorMotionCtrl *motion_ctrl;
 
     ai_detail->action_id = stats->attacks[ai_detail->attack_slot].action_id;
     EgEquip_ApplyDefaultMotionStep(entity, ai_state, (f64)(stats->action_rate * g_egactor_combo_speed_scale));

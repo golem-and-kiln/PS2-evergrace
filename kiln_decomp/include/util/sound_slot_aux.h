@@ -212,8 +212,19 @@ static inline EgUtilW12MovieRingFrame *egutil_w12_ring_frame_at(u32 dma_base, s3
 }
 
 static inline s32 egutil_w12_vsprintf(char *dst, const char *fmt, void *ap) {
+#if defined(_WIN32)
     va_list args = (va_list)ap;
     return vsprintf(dst, fmt, args);
+#else
+    if (ap == NULL) {
+        return sprintf(dst, "%s", fmt != NULL ? fmt : "");
+    }
+    va_list args;
+    va_copy(args, *(va_list *)ap);
+    s32 n = vsprintf(dst, fmt, args);
+    va_end(args);
+    return n;
+#endif
 }
 
 void EgUtil_EnablePadButtonRepeat(s32 port, s32 slot, u16 mask, u16 initial_delay, u16 repeat_interval);

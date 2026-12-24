@@ -12,7 +12,7 @@
 #define EG_ACTOR_W7_LOOKUP_COUNT 80
 #define EG_ACTOR_W7_RAND_INV_SCALE 0x1.0p-30f
 
-typedef struct EgActorEntity EgActorEntity;
+typedef struct EffectProjectileBeamEgActorEntity EgActorEntity;
 typedef struct EgActorTask EgActorTask;
 
 typedef void (*EgActorTaskCallback)(EgActorEntity *entity, EgActorTask *task);
@@ -43,7 +43,7 @@ typedef struct EgActorPushWork {
     f32 ground_w;
 } EgActorPushWork;
 
-struct EgActorEntity {
+struct EffectProjectileBeamEgActorEntity {
     EgActorVec4f pos;
     u8 reserved_010[0x10];
     EgActorVec4f rot;

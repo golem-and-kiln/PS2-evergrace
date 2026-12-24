@@ -63,7 +63,7 @@ s32 EgBoot_HasActiveSiblingWithChildren(EgBootSceneNode *node, EgBootSceneNode *
     return 0;
 }
 
-void EgBoot_ScaleVec4ByConst(const EgBootVec4 *src, s32 unused_param, EgBootVec4 *dst) {
+void EgBoot_ScaleVec4ByConst(const Vif1ChainBufferEgBootVec4 *src, s32 unused_param, Vif1ChainBufferEgBootVec4 *dst) {
     (void)unused_param;
     dst->x = src->x * g_egboot_vec4_scale.x;
     dst->y = src->y * g_egboot_vec4_scale.y;

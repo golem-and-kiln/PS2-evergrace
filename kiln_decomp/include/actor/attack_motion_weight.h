@@ -51,7 +51,7 @@ typedef struct {
     u8 pad_3c[0xD4];
     EgActorProfileW3 *profile;
     u32 pad_114;
-    EgActorMotionCtrl *motion_ctrl;
+    MotionCalcWeightEgActorMotionCtrl *motion_ctrl;
     u8 pad_11c[0x88];
     f32 ground_y;
     u8 pad_1a8[0x08];

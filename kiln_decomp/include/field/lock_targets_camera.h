@@ -9,10 +9,10 @@
 #define EGFIELD_W9_CLIP_DIST_ROWS    2
 #define EGFIELD_W9_CLIP_DIST_COLS    3
 
-typedef struct EgCoreQuadword {
+typedef struct LockTargetsCameraEgCoreQuadword {
     u64 low;
     u64 high;
-} EgCoreQuadword;
+} LockTargetsCameraEgCoreQuadword;
 
 typedef struct EgFieldW9Vec4 {
     f32 x;
@@ -286,15 +286,15 @@ typedef struct EgFieldW9MeshHost {
     void *scaled_mesh;
 } EgFieldW9MeshHost;
 
-typedef struct EgEquipWave4Actor {
+typedef struct LockTargetsCameraEgEquipWave4Actor {
     u8 raw[0x2C0];
-} EgEquipWave4Actor;
+} LockTargetsCameraEgEquipWave4Actor;
 
-typedef struct EgEquipWave4Vec3 {
+typedef struct LockTargetsCameraEgEquipWave4Vec3 {
     f32 x;
     f32 y;
     f32 z;
-} EgEquipWave4Vec3;
+} LockTargetsCameraEgEquipWave4Vec3;
 
 typedef struct EgUtilVec3 {
     f32 x;
@@ -308,7 +308,7 @@ typedef struct EgWorldVec3 {
     f32 z;
 } EgWorldVec3;
 
-extern EgCoreQuadword g_egcore_default_quad;
+extern LockTargetsCameraEgCoreQuadword g_egcore_default_quad;
 extern EgFieldW9Matrix4 g_egfield_identity_matrix;
 extern EgFieldW9Vec4 g_egmenu_fx_zero_vec;
 extern EgFieldW9Vec4 g_egfield_w8_cam_pos;
@@ -447,7 +447,7 @@ extern s32 EgUtil_StepAngleVec3Linear(EgUtilVec3 *target, EgUtilVec3 *current, f
 extern s32 EgUtil_StepAngleVec3Smooth(EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
 extern s32 EgWorld_ClampedLerpStepVec3Towards(void *target, void *current, f32 ratio, f32 min_step, f32 max_step);
 extern void EgField_ScaleMeshToScratchpad(EgFieldW9MeshHost *mesh_host, const EgFieldW9Vec4 *scale);
-extern void EgEquip_ApplyDamageAndEffects(EgEquipWave4Actor *actor, s32 damage, const EgEquipWave4Vec3 *hit_pos);
+extern void EgEquip_ApplyDamageAndEffects(LockTargetsCameraEgEquipWave4Actor *actor, s32 damage, const LockTargetsCameraEgEquipWave4Vec3 *hit_pos);
 extern void EgField_UpdateCameraRig(void);
 extern void EgField_UpdateSkyMatrices(void);
 extern void EgField_ApplyPushImpulses(EgFieldW9MoveEntity *entity, s32 skip_facing_update);
@@ -479,12 +479,12 @@ static inline EgFieldW9MeshHost *eg_field_w9_rig_to_mesh_host(EgFieldW9Rig *rig)
     return (EgFieldW9MeshHost *)(void *)rig;
 }
 
-static inline EgEquipWave4Actor *eg_field_w9_static_to_equip_actor(EgFieldW9StaticNode *node) {
-    return (EgEquipWave4Actor *)(void *)node;
+static inline LockTargetsCameraEgEquipWave4Actor *eg_field_w9_static_to_equip_actor(EgFieldW9StaticNode *node) {
+    return (LockTargetsCameraEgEquipWave4Actor *)(void *)node;
 }
 
-static inline const EgEquipWave4Vec3 *eg_field_w9_vec4_to_equip_vec3(const EgFieldW9Vec4 *v) {
-    return (const EgEquipWave4Vec3 *)(const void *)v;
+static inline const LockTargetsCameraEgEquipWave4Vec3 *eg_field_w9_vec4_to_equip_vec3(const EgFieldW9Vec4 *v) {
+    return (const LockTargetsCameraEgEquipWave4Vec3 *)(const void *)v;
 }
 
 static inline EgUtilVec3 *eg_field_w9_vec4_to_util3(EgFieldW9Vec4 *v) {
@@ -503,8 +503,8 @@ static inline EgWorldVec3 *eg_field_w9_vec4_to_world3(EgFieldW9Vec4 *v) {
     return (EgWorldVec3 *)(void *)v;
 }
 
-static inline void eg_field_w9_copy_quad_to_vec4(EgFieldW9Vec4 *dst, const EgCoreQuadword *src) {
-    *(EgCoreQuadword *)(void *)dst = *src;
+static inline void eg_field_w9_copy_quad_to_vec4(EgFieldW9Vec4 *dst, const LockTargetsCameraEgCoreQuadword *src) {
+    *(LockTargetsCameraEgCoreQuadword *)(void *)dst = *src;
 }
 
 static inline EgFieldW9Vec4 *eg_field_w9_mesh_normals(EgFieldW9MeshHeader *mesh) {

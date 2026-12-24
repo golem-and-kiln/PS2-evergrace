@@ -14,5 +14,7 @@
   "libretroSystem": "Sony_-_PlayStation_2",
   "libretroName": "Evergrace (USA)",
   "wikipediaSlug": "EverGrace",
-  "steamGridDbGameId": 5258768
+  "steamGridDbGameId": 5258768,
+  "isPlayable": false,
+  "isFinished": false
 }

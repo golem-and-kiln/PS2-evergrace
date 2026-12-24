@@ -28,21 +28,21 @@ typedef struct {
     u16 frame_count;
     u8 pad_0a[0x0A];
     EgActorMotionFrame *frame;
-} EgActorMotionCtrl;
+} MotionCalcWeightEgActorMotionCtrl;
 
 typedef struct {
     u8 action_id;
     u8 pad_01[0x0B];
     u8 cooldown;
     u8 pad_0d[0x0B];
-} EgActorAttackSpec;
+} MotionCalcWeightEgActorAttackSpec;
 
 typedef struct {
     u8 pad_00[0x74];
     f32 action_rate;
     f32 turn_rate;
     u8 pad_7c[0x04];
-    EgActorAttackSpec attacks[4];
+    MotionCalcWeightEgActorAttackSpec attacks[4];
 } EgActorStatsDetail;
 
 typedef struct {
@@ -61,7 +61,7 @@ typedef struct {
     u8 pad_28[0xE8];
     EgActorProfileDetail *profile;
     u32 pad_114;
-    EgActorMotionCtrl *motion_ctrl;
+    MotionCalcWeightEgActorMotionCtrl *motion_ctrl;
     u8 pad_11c[0x94];
 } EgActorBody;
 

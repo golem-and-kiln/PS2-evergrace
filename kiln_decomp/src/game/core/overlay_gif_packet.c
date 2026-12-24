@@ -73,11 +73,11 @@ s32 EgCore_HasMatchingSubEntry(const void *unused_ctx, const EgCoreMemberHolder 
     return -1;
 }
 
-void EgCore_RegisterActorAttachment(EgCoreEntityBody *entity, s32 param_id) {
+void EgCore_RegisterActorAttachment(OverlayGifPacketEgCoreEntityBody *entity, s32 param_id) {
     u32 i;
 
     for (i = 0; i < EGCORE_ATTACH_SLOT_COUNT; i++) {
-        EgCoreAttachSlot *slot = &g_egcore_attach_slots[i];
+        OverlayGifPacketEgCoreAttachSlot *slot = &g_egcore_attach_slots[i];
 
         if (slot->status == 1U && slot->owner == entity) {
             slot->status = 2U;

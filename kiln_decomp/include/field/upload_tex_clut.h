@@ -10,10 +10,10 @@
 #define EGFIELD_W8_STATIC_NODE_COUNT 32
 #define EGFIELD_W8_PUSH_CAP          64
 
-typedef struct EgCoreQuadword {
+typedef struct UploadTexClutEgCoreQuadword {
     u64 low;
     u64 high;
-} EgCoreQuadword;
+} UploadTexClutEgCoreQuadword;
 
 typedef struct EgFieldW8Vec4 {
     f32 x;
@@ -26,9 +26,9 @@ typedef struct EgFieldW8Matrix4 {
     EgFieldW8Vec4 rows[4];
 } EgFieldW8Matrix4;
 
-typedef struct EgFieldGsLoadImage {
+typedef struct UploadTexClutEgFieldGsLoadImage {
     u32 raw[16];
-} EgFieldGsLoadImage;
+} UploadTexClutEgFieldGsLoadImage;
 
 typedef struct EgFieldW8TexHeader {
     u32 end_offset;
@@ -137,7 +137,7 @@ typedef struct EgFieldW8AnimWork {
     EgFieldW8RootMotion *root_motion;
 } EgFieldW8AnimWork;
 
-typedef struct EgCoreModelUnit {
+typedef struct UploadTexClutEgCoreModelUnit {
     EgFieldW8Vec4 pos;
     u8 reserved_10[0x10];
     EgFieldW8Vec4 rot;
@@ -146,7 +146,7 @@ typedef struct EgCoreModelUnit {
     EgFieldW8Rig *rig;
     u32 reserved_114;
     EgFieldW8AnimWork *anim_work;
-} EgCoreModelUnit;
+} UploadTexClutEgCoreModelUnit;
 
 typedef struct EgFieldW8Actor {
     EgFieldW8Vec4 pos;
@@ -233,35 +233,35 @@ typedef struct EgFieldW8PushImpulses {
     EgFieldW8Actor *hit_actors[EGFIELD_W8_PUSH_CAP];
 } EgFieldW8PushImpulses;
 
-typedef struct EgFieldMeshHost {
+typedef struct UploadTexClutEgFieldMeshHost {
     u8 reserved_00[0x18];
     void *scaled_mesh;
-} EgFieldMeshHost;
+} UploadTexClutEgFieldMeshHost;
 
-typedef struct EgFieldVec4 {
+typedef struct UploadTexClutEgFieldVec4 {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} EgFieldVec4;
+} UploadTexClutEgFieldVec4;
 
-typedef struct EgUtilVec3 {
+typedef struct UploadTexClutEgUtilVec3 {
     f32 x;
     f32 y;
     f32 z;
-} EgUtilVec3;
+} UploadTexClutEgUtilVec3;
 
-typedef struct EgAiEntity {
+typedef struct UploadTexClutEgAiEntity {
     u8 raw[0x220];
-} EgAiEntity;
+} UploadTexClutEgAiEntity;
 
-typedef struct EgFieldDialogEntity {
+typedef struct UploadTexClutEgFieldDialogEntity {
     u8 raw[0x200];
-} EgFieldDialogEntity;
+} UploadTexClutEgFieldDialogEntity;
 
-extern EgFieldGsLoadImage g_egfield_w8_gs_load_image_a;
-extern EgFieldGsLoadImage g_egfield_w8_gs_load_image_b;
-extern EgCoreQuadword g_egcore_default_quad;
+extern UploadTexClutEgFieldGsLoadImage g_egfield_w8_gs_load_image_a;
+extern UploadTexClutEgFieldGsLoadImage g_egfield_w8_gs_load_image_b;
+extern UploadTexClutEgCoreQuadword g_egcore_default_quad;
 extern EgFieldW8Matrix4 g_egfield_identity_matrix;
 extern EgFieldW8Vec4 g_egfield_w8_bone_aim_axis_a;
 extern EgFieldW8Vec4 g_egfield_w8_bone_aim_axis_b;
@@ -294,8 +294,8 @@ extern s32 g_egfield_w8_tri_next_idx[3];
 extern s32 g_egfield_w8_quad_next_idx[4];
 
 extern s32 sceGsSyncPath(s32 mode, s32 timeout);
-extern void sceGsSetDefLoadImage(EgFieldGsLoadImage *lp, s16 dbp, s16 dbw, s16 dpsm, s16 x, s16 y, s16 w, s16 h);
-extern void sceGsExecLoadImage(EgFieldGsLoadImage *lp, u32 *src_addr);
+extern void sceGsSetDefLoadImage(UploadTexClutEgFieldGsLoadImage *lp, s16 dbp, s16 dbw, s16 dpsm, s16 x, s16 y, s16 w, s16 h);
+extern void sceGsExecLoadImage(UploadTexClutEgFieldGsLoadImage *lp, u32 *src_addr);
 extern void FlushCache(s32 mode);
 extern void sceVu0RotMatrixX(EgFieldW8Matrix4 *dst, const EgFieldW8Matrix4 *src, f32 angle);
 extern void sceVu0RotMatrixY(EgFieldW8Matrix4 *dst, const EgFieldW8Matrix4 *src, f32 angle);
@@ -309,12 +309,12 @@ extern f32 CRT__cosf(f32 x);
 
 extern f32 EgUtil_WrapAngle(f32 angle);
 extern s32 EgWorld_LerpStepFloatTowards(f32 *value, f32 target, f32 ratio, f32 min_step);
-extern s32 EgUtil_StepAngleVec3Linear(EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step);
-extern s32 EgUtil_StepAngleVec3Smooth(EgUtilVec3 *target, EgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
-extern void EgCore_UpdateModelMatrixAndQuad(EgCoreModelUnit *model_unit);
-extern void EgAi_CollectDropReward(EgAiEntity *entity);
-extern void EgField_OpenEntityText(EgFieldDialogEntity *entity);
-extern void EgField_ScaleMeshToScratchpad(EgFieldMeshHost *mesh_host, const EgFieldVec4 *scale);
+extern s32 EgUtil_StepAngleVec3Linear(UploadTexClutEgUtilVec3 *target, UploadTexClutEgUtilVec3 *current, f32 ratio, f32 min_step);
+extern s32 EgUtil_StepAngleVec3Smooth(UploadTexClutEgUtilVec3 *target, UploadTexClutEgUtilVec3 *current, f32 ratio, f32 min_step, f32 max_step);
+extern void EgCore_UpdateModelMatrixAndQuad(UploadTexClutEgCoreModelUnit *model_unit);
+extern void EgAi_CollectDropReward(UploadTexClutEgAiEntity *entity);
+extern void EgField_OpenEntityText(UploadTexClutEgFieldDialogEntity *entity);
+extern void EgField_ScaleMeshToScratchpad(UploadTexClutEgFieldMeshHost *mesh_host, const UploadTexClutEgFieldVec4 *scale);
 extern s32 EgWorld_ClampedLerpStepVec3Towards(void *target, void *current, f32 ratio, f32 min_step, f32 max_step);
 extern f32 EgUtil_AngleAbsDiff(f32 a, f32 b);
 
@@ -335,12 +335,12 @@ static inline void *eg_field_w8_tex_end(EgFieldW8TexHeader *tex_header) {
     return (void *)((u8 *)tex_header + tex_header->end_offset);
 }
 
-static inline void eg_field_w8_write_quad_to_vec4(EgFieldW8Vec4 *dst, const EgCoreQuadword *src) {
-    *(EgCoreQuadword *)(void *)dst = *src;
+static inline void eg_field_w8_write_quad_to_vec4(EgFieldW8Vec4 *dst, const UploadTexClutEgCoreQuadword *src) {
+    *(UploadTexClutEgCoreQuadword *)(void *)dst = *src;
 }
 
-static inline void eg_field_w8_write_quad_to_root(EgFieldW8RootMotion *dst, const EgCoreQuadword *src) {
-    *(EgCoreQuadword *)(void *)dst = *src;
+static inline void eg_field_w8_write_quad_to_root(EgFieldW8RootMotion *dst, const UploadTexClutEgCoreQuadword *src) {
+    *(UploadTexClutEgCoreQuadword *)(void *)dst = *src;
 }
 
 static inline EgFieldW8Vec4 eg_field_w8_vec_add_xyz(EgFieldW8Vec4 a, EgFieldW8Vec4 b) {
@@ -397,8 +397,8 @@ static inline void eg_field_w8_mat_mul(EgFieldW8Matrix4 *dst, const EgFieldW8Mat
     *dst = tmp;
 }
 
-static inline EgUtilVec3 *eg_field_w8_vec4_to_util3(EgFieldW8Vec4 *v) {
-    return (EgUtilVec3 *)(void *)v;
+static inline UploadTexClutEgUtilVec3 *eg_field_w8_vec4_to_util3(EgFieldW8Vec4 *v) {
+    return (UploadTexClutEgUtilVec3 *)(void *)v;
 }
 
 static inline EgFieldW8Vec4 *eg_field_w8_bone_delta_vec(EgFieldW8BoneTail *tail) {
@@ -417,26 +417,26 @@ static inline EgFieldW8Vec4 *eg_field_w8_mesh_normals(EgFieldW8MeshHeader *mesh)
     return (EgFieldW8Vec4 *)(void *)((u8 *)mesh + ((u32)mesh->normal_word_offset << 2));
 }
 
-static inline EgFieldMeshHost *eg_field_w8_rig_to_mesh_host(EgFieldW8Rig *rig) {
-    return (EgFieldMeshHost *)(void *)rig;
+static inline UploadTexClutEgFieldMeshHost *eg_field_w8_rig_to_mesh_host(EgFieldW8Rig *rig) {
+    return (UploadTexClutEgFieldMeshHost *)(void *)rig;
 }
 
-static inline const EgFieldVec4 *eg_field_w8_vec4_to_field_vec4(const EgFieldW8Vec4 *v) {
-    return (const EgFieldVec4 *)(const void *)v;
+static inline const UploadTexClutEgFieldVec4 *eg_field_w8_vec4_to_field_vec4(const EgFieldW8Vec4 *v) {
+    return (const UploadTexClutEgFieldVec4 *)(const void *)v;
 }
 
-static inline EgAiEntity *eg_field_w8_node_to_ai(EgFieldW8StaticNode *node) {
-    return (EgAiEntity *)(void *)node;
+static inline UploadTexClutEgAiEntity *eg_field_w8_node_to_ai(EgFieldW8StaticNode *node) {
+    return (UploadTexClutEgAiEntity *)(void *)node;
 }
 
-static inline EgFieldDialogEntity *eg_field_w8_node_to_dialog(EgFieldW8StaticNode *node) {
-    return (EgFieldDialogEntity *)(void *)node;
+static inline UploadTexClutEgFieldDialogEntity *eg_field_w8_node_to_dialog(EgFieldW8StaticNode *node) {
+    return (UploadTexClutEgFieldDialogEntity *)(void *)node;
 }
 
 void *EgField_UploadTexAndClut(EgFieldW8TexHeader *tex_header);
 void *EgField_UploadTexOnly(EgFieldW8TexHeader *tex_header);
 void EgField_EvalHermiteVec4(EgFieldW8Vec4 *out_vec, const EgFieldW8Vec4 *p0, const EgFieldW8Vec4 *p1, const EgFieldW8Vec4 *m0, const EgFieldW8Vec4 *m1, f32 t);
-s32 EgField_UpdateAnimAndModel(EgCoreModelUnit *actor, s32 anim_id);
+s32 EgField_UpdateAnimAndModel(UploadTexClutEgCoreModelUnit *actor, s32 anim_id);
 void EgField_FindTargetEntity(s32 mode);
 void EgField_ComputeBoneWorldTransform(EgFieldW8Actor *actor, EgFieldW8AnimBone *bone, EgFieldW8Vec4 *out_pos, EgFieldW8Vec4 *out_angles);
 void EgField_UpdateCameraRig(void);

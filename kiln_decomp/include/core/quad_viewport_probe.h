@@ -27,10 +27,10 @@ typedef struct EgCoreAnimJoint {
 } EgCoreAnimJoint;
 
 typedef struct EgCoreAnimQuadBlock {
-    EgCoreQuadword pad_00;
-    EgCoreQuadword first_quad;
-    EgCoreQuadword pad_20[2];
-    EgCoreQuadword second_quad;
+    OverlayGifPacketEgCoreQuadword pad_00;
+    OverlayGifPacketEgCoreQuadword first_quad;
+    OverlayGifPacketEgCoreQuadword pad_20[2];
+    OverlayGifPacketEgCoreQuadword second_quad;
 } EgCoreAnimQuadBlock;
 
 typedef struct EgCoreAnimClip {
@@ -61,8 +61,8 @@ typedef union EgCoreMeshTagWord {
 
 typedef struct EgCoreMeshFrameDetail {
     u8 lead_bytes[0x80];
-    EgCoreQuadword matrix_quad;
-    EgCoreQuadword aux_quad;
+    OverlayGifPacketEgCoreQuadword matrix_quad;
+    OverlayGifPacketEgCoreQuadword aux_quad;
     u8 mid_bytes[0x08];
     EgCoreMeshTagWord tag_word;
     u8 tail_bytes[0x10];
@@ -146,12 +146,12 @@ typedef struct EgCoreEntityProbe {
     f32 main_radius;
 } EgCoreEntityProbe;
 
-typedef struct EgCoreDisplayEnv {
+typedef struct QuadViewportProbeEgCoreDisplayEnv {
     u64 lead_qwords[0x0C];
     u64 primary_regs[8];
     u64 mid_qwords[0x26];
     u64 alt_regs[8];
-} EgCoreDisplayEnv;
+} QuadViewportProbeEgCoreDisplayEnv;
 
 typedef struct EgCoreGifEnvPacket {
     u32 gif_tag[4];
@@ -165,14 +165,14 @@ extern EgCoreVec4f g_egboot_vif_init_block_b[4];
 extern EgCoreDrawSlice *g_egcore_draw_slice_cursor;
 extern u32 *g_egcore_draw_pool_cursor;
 extern s32 g_egcore_display_env_flag;
-extern EgCoreDisplayEnv g_egcore_display_env;
+extern QuadViewportProbeEgCoreDisplayEnv g_egcore_display_env;
 
-extern s32 EgCore_AddEnvContact(EgCoreEntityProbe *entity, EgCoreProbeVolume *probe, EgCoreTaskSlot *slot, s32 slot_index, f32 radius, f32 half_height);
+extern s32 EgCore_AddEnvContact(EgCoreEntityProbe *entity, EgCoreProbeVolume *probe, OverlayGifPacketEgCoreTaskSlot *slot, s32 slot_index, f32 radius, f32 half_height);
 
 
 void EgCore_InitProbeVolume(const void *unused_ctx, EgCoreProbeVolume *probe);
 void EgCore_SelectModelAnimClip(EgCoreModelUnit *model_unit, s32 clip_id);
-void EgCore_UpdateActorAttachStatus(EgCoreEntityBody *entity, s32 new_status);
+void EgCore_UpdateActorAttachStatus(OverlayGifPacketEgCoreEntityBody *entity, s32 new_status);
 void EgCore_AllocDrawSlots(EgCoreDrawSlotPair *slot_pair, const EgCoreDrawDesc *desc, const void *unused_arg, s32 slice_index);
 s32 EgCore_IsIndexedQuadInViewport(const EgCoreIndexedVert *start, const EgCoreIndexedVert *end, const EgCoreScreenVec *coords);
 s32 EgCore_IsQuadListInViewport(const EgCoreScreenVec *start, const EgCoreScreenVec *end);
